@@ -1,0 +1,3 @@
+/kaggle/working/emcgcn-smoke/14res/seed0/20261129T183333645377Z/test_predictions.jsonl  (14res, 492 câu)
+  văn bản:  P 42.86  R 22.64  F1 29.62
+  chỉ số:   P 41.87  R 22.54  F1 29.30

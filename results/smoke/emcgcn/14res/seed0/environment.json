@@ -1,0 +1,14 @@
+{
+  "purpose": "smoke test",
+  "package_id": "c06d5e6d46d4",
+  "base_commit": "637e17fca67f82120635eea65a19a73c867312d1",
+  "working_tree_dirty": true,
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "gpu": "Tesla T4",
+  "dataset": "res14",
+  "seed": 0,
+  "epochs": 1,
+  "batch_size": 16
+}
