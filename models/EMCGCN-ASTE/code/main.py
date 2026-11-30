@@ -24,6 +24,17 @@ sys.path.insert(0, str(REPO_ROOT / "eval"))
 from aste_eval import IdLookup, read_gold, write_preds, evaluate_file
 
 
+def save_stats(path, stats):
+    if path is None:
+        return
+    stats_path = Path(path)
+    stats_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = stats_path.with_suffix(stats_path.suffix + ".tmp")
+    temporary_path.write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    temporary_path.replace(stats_path)
+    print("Metrics saved to:", stats_path)
+
+
 def export_test_predictions(metric, sentences, args):
     dataset_names = {
         "lap14": "14lap", "res14": "14res",
@@ -176,14 +187,17 @@ def train(args):
                     "epoch": i,
                     "dev_f1": joint_f1,
                 },
-                model_path,
+                model_path + ".tmp",
             )
+            os.replace(model_path + ".tmp", model_path)
             best_joint_f1 = joint_f1
             best_joint_epoch = i
     print('best epoch: {}\tbest dev {} f1: {:.5f}\n\n'.format(best_joint_epoch, args.task, best_joint_f1))
     if str(args.device).startswith("cuda"):
         torch.cuda.synchronize(args.device)
     return {
+        "training_completed": True,
+        "completed_epochs": args.epochs,
         "phut_train": (time.perf_counter() - train_start) / 60,
         "dev_f1": best_joint_f1 * 100,
         "best_epoch": best_joint_epoch,
@@ -356,9 +370,7 @@ if __name__ == '__main__':
              "batch_size": args.batch_size, "mode": args.mode}
     if args.mode == 'train':
         stats.update(train(args))
+        save_stats(args.stats_path, stats)
     stats.update(test(args))
-    if args.stats_path:
-        stats_path = Path(args.stats_path)
-        stats_path.parent.mkdir(parents=True, exist_ok=True)
-        stats_path.write_text(json.dumps(stats, indent=2), encoding="utf-8")
-        print("Metrics saved to:", stats_path)
+    stats["test_completed"] = True
+    save_stats(args.stats_path, stats)
