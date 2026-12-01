@@ -33,7 +33,7 @@ Các file chính đã có:
 | `notebooks/gts-test-t4.py` | Script Kaggle chạy checkpoint GTS đã lưu trên tập test để đo thời gian suy luận trên T4 |
 | `results/runs.csv` | Nhật ký mọi lần chạy |
 | `results/so-trich-tu-paper.md` | Số của các baseline trích từ paper |
-| `demo/app.py` | Demo Gradio: MvP chạy trực tiếp, các mô hình khác hiện dự đoán lưu sẵn |
+| `demo/app.py` | Demo Gradio: 2 mô hình MvP chạy trực tiếp (ASTE-Data-V2 và DMASTE zero-shot), 5 mô hình còn lại hiện dự đoán lưu sẵn |
 
 ## Nguồn mã
 

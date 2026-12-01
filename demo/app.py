@@ -39,17 +39,25 @@ DEFAULT_RUNS = ROOT / "results" / "runs" / "mvp"
 POLARITY = {"great": "positive", "bad": "negative", "ok": "neutral",
             "POS": "positive", "NEG": "negative", "NEU": "neutral"}
 
-# id token của t5-base, giống bảng trong src/main.py
-TO_ID = {"OT": [667], "AT": [188], "SP": [134], "AC": [254], "SS": [4256],
-         "EP": [8569], "[": [784], "]": [908], "it": [34], "null": [206, 195]}
-
-# Nhãn hiển thị của bốn mô hình, theo tên ở quy ước mục 1
+# Nhãn hiển thị. "mvp" và "mvp-dmaste" chạy trực tiếp từ checkpoint; phần còn lại
+# hiện dự đoán đã lưu trong results/preds (không nạp bốn bộ thư viện khác nhau).
 MODELS = [("mvp", "MvP (T5-base, chạy trực tiếp)"),
+          ("mvp-dmaste", "MvP zero-shot trên DMASTE"),
           ("span-aste", "Span-ASTE (BERT)"),
           ("gts-bert", "GTS-BERT"),
           ("emcgcn", "EMC-GCN"),
           ("rule", "Luật cú pháp"),
           ("crf", "CRF + hồi quy logistic")]
+
+# chỉ hai mô hình này chạy trực tiếp; còn lại đọc file dự đoán đã lưu
+LIVE = {"mvp", "mvp-dmaste"}
+
+# 4 domain đích của DMASTE (zero-shot, không train lại)
+DMASTE_DOMAINS = ["book", "pet", "toy", "grocery"]
+
+# id token của t5-base, giống bảng trong src/main.py
+TO_ID = {"OT": [667], "AT": [188], "SP": [134], "AC": [254], "SS": [4256],
+         "EP": [8569], "[": [784], "]": [908], "it": [34], "null": [206, 195]}
 
 
 def _log(msg: str) -> None:
@@ -62,11 +70,12 @@ def _log(msg: str) -> None:
 def load_saved(preds_dir: pathlib.Path = PREDS) -> dict[str, dict[str, list]]:
     """{tên mô hình: {câu (chữ thường, gộp khoảng trắng): [(aspect, opinion, pol)]}}.
 
-    Chỉ đọc `seed0` cho nhẹ; demo không cần cả hai seed.
+    Chỉ đọc `seed0` cho nhẹ; demo không cần cả hai seed. Mô hình nào không có file
+    thì bỏ qua, không làm hỏng demo.
     """
     saved: dict[str, dict[str, list]] = {}
     for model, _ in MODELS:
-        if model == "mvp":
+        if model in LIVE:
             continue
         found: dict[str, list] = {}
         for path in sorted((preds_dir / model).glob("*/seed0.jsonl")):
@@ -86,11 +95,16 @@ def load_saved(preds_dir: pathlib.Path = PREDS) -> dict[str, dict[str, list]]:
                         o = t["opinion_text"]
                     else:
                         o = " ".join(rec["tokens"][t["opinion"][0]:t["opinion"][1] + 1])
+                    # bỏ bộ ba rỗng kiểu ('null','null',...) nếu file còn sót
+                    if a.strip().lower() == "null" and o.strip().lower() == "null":
+                        continue
                     triplets.append((a, o, pol))
                 found[key] = triplets
         if found:
             saved[model] = found
             _log(f"[demo] {model}: {len(found)} câu có dự đoán lưu sẵn")
+        else:
+            _log(f"[demo] {model}: chưa có file dự đoán trong results/preds/{model}/")
     return saved
 
 
@@ -208,12 +222,19 @@ class MvP:
         return model, tok
 
     def predict(self, sentence: str, name: str, k: int = 5,
-                constrained: bool = True):
+                constrained: bool = True, domain: str = "aste"):
+        """Sinh bộ ba cho một câu.
+
+        domain = "aste"  -> checkpoint ASTE-Data-V2, max_seq_length 200
+        domain = "book", "pet", "toy", "grocery" -> zero-shot DMASTE, 256
+        """
         from const import optim_orders_all                       # noqa: PLC0415
         from eval_utils import extract_spans_para                 # noqa: PLC0415
 
         model, tok = self._load(name)
-        max_len = 200
+        # DMASTE dài hơn ASTE (câu + prompt tới 242 token) nên phải 256,
+        # giống con số dùng khi chấm điểm ở notebook.
+        max_len = 200 if domain == "aste" else 256
         tokens = sentence.lower().split()
         orders = optim_orders_all["aste"]["laptop14"][:max(1, min(int(k), 6))]
 
@@ -222,7 +243,7 @@ class MvP:
             for order in orders:
                 prompt = " ".join(tokens + order.split())
                 enc = tok.batch_encode_plus([prompt], max_length=max_len,
-                                            padding="max_length", truncation=True,
+                                            padding="longest", truncation=True,
                                             return_tensors="pt")
                 src_ids = enc["input_ids"].to(self.device)
                 fn = partial(prefix_allowed_tokens, self._force_tokens, src_ids) \
@@ -250,10 +271,20 @@ class MvP:
 
 
 def discover_checkpoints(runs: pathlib.Path) -> dict[str, str]:
-    out = {}
+    """{tên hiển thị: đường dẫn final/}.
+
+    Tìm trong `runs` trước; nếu rỗng thì tìm trong `/kaggle/input` (Kaggle Dataset
+    hoặc output session trước đã Add Input), vì checkpoint không nằm trong git.
+    """
+    out: dict[str, str] = {}
     if runs.exists():
         for final in sorted(runs.glob("*/seed*/final")):
             out[f"{final.parent.parent.name} ({final.parent.name})"] = str(final)
+    if out:
+        return out
+    for final in sorted(pathlib.Path("/kaggle/input").glob("**/runs/mvp/*/seed*/final")):
+        name = "%s (%s)" % (final.parent.parent.name, final.parent.name)
+        out.setdefault(name, str(final))
     return out
 
 
@@ -305,10 +336,15 @@ def build_demo(repo: pathlib.Path, runs: pathlib.Path, use_mvp: bool = True):
             mvp = MvP(repo, runs)
         except SystemExit as exc:
             _log(f"[demo] MvP không chạy được ({exc}) — chỉ hiện dự đoán lưu sẵn")
+        except Exception as exc:                    # noqa: BLE001
+            # thiếu transformers/torch, checkpoint hỏng, GPU không có... đều không
+            # được làm chết demo: các mô hình khác vẫn hiện dự đoán lưu sẵn
+            _log(f"[demo] MvP lỗi ({type(exc).__name__}: {exc}) — "
+                 "chỉ hiện dự đoán lưu sẵn")
 
     choices = list(mvp.checkpoints) if mvp else []
 
-    def run(sentence, ckpt, k, constrained, trim):
+    def run(sentence, ckpt, k, constrained, trim, domain):
         if not sentence or not sentence.strip():
             return "", "Hãy nhập một câu.", []
 
@@ -317,11 +353,30 @@ def build_demo(repo: pathlib.Path, runs: pathlib.Path, use_mvp: bool = True):
         for model, label in MODELS:
             if model == "mvp":
                 if mvp is None:
+                    notes.append("MvP: không có checkpoint để nạp")
                     continue
-                triplets, raws = mvp.predict(sentence, ckpt, k, constrained)
+                triplets, raws = mvp.predict(sentence, ckpt, k, constrained,
+                                             domain=domain)
                 extra = f"{len(raws)} góc nhìn, bỏ phiếu ≥ {len(raws) / 2:.1f}"
+                if domain != "aste":
+                    extra += f", DMASTE {domain}"
+            elif model == "mvp-dmaste":
+                # dùng chính checkpoint MvP nhưng chạy trên domain DMASTE đã chọn
+                if mvp is None:
+                    notes.append("MvP zero-shot: không có checkpoint để nạp")
+                    continue
+                if domain == "aste":
+                    notes.append("MvP zero-shot: chọn một domain DMASTE ở ô bên trái")
+                    continue
+                triplets, raws = mvp.predict(sentence, ckpt, k, constrained,
+                                             domain=domain)
+                extra = f"zero-shot, {len(raws)} góc nhìn, domain {domain}"
             else:
-                triplets = saved.get(model, {}).get(key)
+                if model not in saved:
+                    # chưa có file dự đoán cho mô hình này (A/B chưa chạy xong)
+                    notes.append(f"{label}: chưa có file dự đoán trong repo")
+                    continue
+                triplets = saved[model].get(key)
                 if triplets is None:
                     notes.append(f"{label}: câu không có trong tập test")
                     continue
@@ -335,21 +390,26 @@ def build_demo(repo: pathlib.Path, runs: pathlib.Path, use_mvp: bool = True):
         msg = "\n".join(notes) if notes else "Đã chạy xong."
         return "\n".join(html), msg, rows
 
-    with gr.Blocks(title="ASTE — so sánh bốn mô hình") as demo:
+    with gr.Blocks(title="ASTE — so sánh các mô hình") as demo:
         gr.Markdown(
             "# Trích xuất bộ ba khía cạnh – ý kiến – cảm xúc\n"
-            "MvP chạy trực tiếp; các mô hình còn lại hiện dự đoán đã lưu sẵn trên "
-            "tập test (nên chỉ trả lời được câu có trong tập test).")
+            "Hai mô hình MvP chạy trực tiếp từ checkpoint (cần GPU); các mô hình còn "
+            "lại hiện dự đoán đã lưu sẵn trên tập test, nên chỉ trả lời được câu có "
+            "trong tập test. Đổi **Domain** sang một domain DMASTE để xem MvP "
+            "zero-shot (câu nào cũng chạy).")
         with gr.Row():
             with gr.Column(scale=3):
                 sentence = gr.Textbox(
                     label="Câu đánh giá", lines=3,
-                    value="Battery life is great and the keyboard feels solid.")
+                    value="The battery life is excellent , the display is excellent , "
+                          "and downloading apps is a breeze .")
                 with gr.Row():
                     ckpt = gr.Dropdown(choices, value=choices[0] if choices else None,
                                        label="Checkpoint MvP")
                     k = gr.Slider(1, 6, value=5, step=1, label="Số góc nhìn K")
                 with gr.Row():
+                    domain = gr.Dropdown(["aste"] + DMASTE_DOMAINS, value="aste",
+                                         label="Domain (aste = tập gốc, còn lại DMASTE)")
                     constrained = gr.Checkbox(value=True, label="Giải mã có ràng buộc")
                     trim = gr.Slider(0, 10, value=0, step=1,
                                      label="Giới hạn số bộ ba (0 = không)")
@@ -360,18 +420,35 @@ def build_demo(repo: pathlib.Path, runs: pathlib.Path, use_mvp: bool = True):
                 table = gr.Dataframe(headers=["Mô hình", "Khía cạnh", "Ý kiến", "Cảm xúc"],
                                      datatype=["str"] * 4, interactive=False,
                                      label="Bộ ba dự đoán")
-        button.click(run, [sentence, ckpt, k, constrained, trim],
+        button.click(run, [sentence, ckpt, k, constrained, trim, domain],
                      [rendered, status, table])
-        sentence.submit(run, [sentence, ckpt, k, constrained, trim],
+        sentence.submit(run, [sentence, ckpt, k, constrained, trim, domain],
                         [rendered, status, table])
+        gr.Examples(
+            examples=[[s, "aste"] for s in DEMO_SENTENCES],
+            inputs=[sentence, domain],
+            label="Câu có trong tập test — bấm để thử (5 mô hình lưu sẵn chỉ trả lời "
+                  "được những câu này)")
     return demo
 
 
+# câu thật trong tập test (để self-test kiểm tra được cả MvP lẫn các mô hình đã lưu)
 SELF_TEST = {
-    "laptop14": "Battery life is great and the keyboard feels solid.",
-    "rest14": "The staff was very friendly and the pasta was delicious, "
-              "but the room was too noisy.",
+    "laptop14": "The battery life is excellent , the display is excellent , "
+                "and downloading apps is a breeze .",
+    "rest14": "I have to say they have one of the fastest delivery times in the city .",
 }
+
+# gợi ý trên UI: câu THẬT trong tập test, để bấm là ra kết quả của cả 7 mô hình.
+# Câu ngoài danh sách này vẫn chạy được với MvP, chỉ 5 mô hình lưu sẵn là không.
+DEMO_SENTENCES = [
+    "The battery life is excellent , the display is excellent , "
+    "and downloading apps is a breeze .",
+    "Boot time is super fast , around anywhere from 35 seconds to 1 minute .",
+    "Set up was easy .",
+    "Food is always fresh and hot ready to eat !",
+    "Did I mention that the coffee is OUTSTANDING ?",
+]
 
 
 def self_test(args) -> int:
@@ -382,8 +459,10 @@ def self_test(args) -> int:
     sentence = args.sentence or SELF_TEST["rest14"]
 
     _log(f"[self-test] checkpoint = {name}")
+    _log(f"[self-test] domain     = {args.domain}")
     _log(f"[self-test] sentence   = {sentence}")
-    triplets, raws = mvp.predict(sentence, name, args.views, not args.no_constrained)
+    triplets, raws = mvp.predict(sentence, name, args.views,
+                                 not args.no_constrained, domain=args.domain)
     for i, r in enumerate(raws, 1):
         _log(f"[self-test] góc nhìn {i}: {r}")
     for a, o, p in triplets:
@@ -410,6 +489,8 @@ def main(argv=None) -> int:
     ap.add_argument("--sentence", default=None)
     ap.add_argument("--views", type=int, default=5)
     ap.add_argument("--no-constrained", action="store_true")
+    ap.add_argument("--domain", default="aste",
+                    help="aste (mặc định) hoặc một domain DMASTE: " + ", ".join(DMASTE_DOMAINS))
     args = ap.parse_args(argv)
 
     if args.self_test:
