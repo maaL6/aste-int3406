@@ -1,20 +1,4 @@
-"""Chuyển DMASTE (Xu et al., Findings ACL 2023) sang format của Span-ASTE. Chỉ dùng thư viện chuẩn.
 
-    git clone --depth 1 https://github.com/NJUNLP/DMASTE /tmp/DMASTE
-    python models/Span-ASTE/prepare_dmaste.py --dmaste /tmp/DMASTE
-
-Tạo hai bản trong models/Span-ASTE/aste/data/ (thư mục này đã bị .gitignore của repo tác giả bỏ qua):
-
-1. dmaste_zs/{book,pet,toy,grocery}/{dev,test}.txt — cho phần zero-shot theo kế hoạch nhóm. Lấy từ
-   dataset/ gốc, bỏ bộ ba có khía cạnh ẩn ([-1]) và bỏ câu không còn bộ ba nào: đúng quy tắc của
-   models/multi-view-prompting/prepare_dmaste.py (C), nên Span-ASTE và MvP được chấm trên cùng dữ liệu
-   (book 260 câu, pet 253, toy 297, grocery 299).
-2. dmaste_ia/{8 miền}/{train,dev,test}.txt — cho phần train trong miền (mở rộng, giống paper DMASTE).
-   Lấy từ ia-dataset/ của tác giả DMASTE: mỗi câu có token "[ia]" ở đầu, khía cạnh ẩn trỏ vào token này.
-   Đây là cách chính tác giả DMASTE chạy Span-ASTE với khía cạnh ẩn. Tổng 28.233 bộ ba, khớp Bảng 1 của paper.
-
-Cả hai: bỏ token rỗng (vài câu thừa dấu cách cuối câu) và dời chỉ số cho đúng.
-"""
 import argparse
 import ast
 import os

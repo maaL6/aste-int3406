@@ -1,27 +1,4 @@
-"""Gán loại lỗi cho từng bộ ba, theo docs/quy-uoc-chung.md mục 10.
 
-Lỗi được đếm theo phía đáp án: mỗi bộ ba vàng không được dự đoán đúng nhận đúng một loại
-trong bốn loại dưới đây, nên tổng bốn loại = số bộ ba vàng bị lỡ (FN). Bộ ba dự đoán sai mà
-không gắn với bộ ba vàng nào là "Dự đoán thừa".
-
-Trong mỗi câu:
-  1. Ghép các bộ ba khớp hoàn toàn -> đúng.
-  2. Ghép một-một các cặp (vàng, dự đoán) gần đúng, xét lần lượt:
-       Sai cảm xúc   khía cạnh và ý kiến đều đúng, sai nhãn
-       Sai biên      một bên đúng, bên kia chỉ chồng lấn một phần (thừa hoặc thiếu từ),
-                     hoặc cả hai bên chỉ chồng lấn một phần
-     Mỗi cặp như vậy dùng hết một bộ ba dự đoán, nên dự đoán đó không bị đếm là thừa nữa.
-  3. Bộ ba vàng còn lại:
-       Sai cặp       khía cạnh của nó và ý kiến của nó đều có trong các dự đoán của câu,
-                     nhưng mô hình ghép chúng với phần tử khác
-       Bỏ sót        còn lại
-  4. Bộ ba dự đoán còn lại: Dự đoán thừa.
-  "Sai định dạng" (đầu ra không đọc được thành bộ ba) không có trong file dự đoán: riêng MvP đếm.
-
-"Đúng" / "chồng lấn" so theo chỉ số khi mọi mô hình trong lần chạy đều có chỉ số, ngược lại so
-theo văn bản đã chuẩn hoá (chồng lấn = có chung ít nhất một từ). Bộ ba trùng khoá so khớp chỉ
-tính một lần, giống `aste_eval.py`, nên P/R/F1 ở đây khớp đúng với script đánh giá chung.
-"""
 from dataclasses import dataclass, field
 from typing import List, Optional
 

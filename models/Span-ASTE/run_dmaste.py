@@ -1,28 +1,4 @@
-"""Span-ASTE trên DMASTE. Cần chạy prepare_dmaste.py trước. Chạy từ gốc repo bằng Python 3.7.
 
-1. Zero-shot (kế hoạch nhóm, so được với mvp-dmaste): checkpoint train trên ASTE-Data-V2 chạy thẳng
-   lên 4 miền đích, không train lại, bỏ bộ ba có khía cạnh ẩn.
-
-    /tmp/mc/bin/python models/Span-ASTE/run_dmaste.py zeroshot --tap 14lap --seed 0
-    # checkpoint nằm chỗ khác (vd. output Kaggle cũ, chỉ đọc):
-    /tmp/mc/bin/python models/Span-ASTE/run_dmaste.py zeroshot --tap 14lap --seed 0 --model-dir /kaggle/input/.../outputs/14lap/seed_0
-
-   Ghi: results/preds/span-aste-dmaste/{miền}/seed{n}.jsonl, results/logs/span-aste-dmaste/{miền}/seed{n}.stats.json,
-        results/SPANASTE_DMASTE.csv (cùng cột với results/MVP_DMASTE.csv).
-
-2. Trong miền (mở rộng, cấu hình của paper DMASTE: train riêng từng miền, giữ khía cạnh ẩn qua token [ia]),
-   rồi đem mô hình đó dự đoán 4 miền đích (liên miền):
-
-    /tmp/mc/bin/python models/Span-ASTE/run_dmaste.py indomain --domain beauty --seed 0
-    # dùng lại lần chạy cũ (thư mục có pred.txt và pred_dm_{miền}.txt), không cần GPU:
-    /tmp/mc/bin/python models/Span-ASTE/run_dmaste.py indomain --domain beauty --seed 0 --from-dir /kaggle/input/.../outputs/dm_beauty/seed_0
-
-   Ghi: results/preds/span-aste-dmaste-ia/{miền}/seed{n}.jsonl, .../{nguồn}-to-{đích}/seed{n}.jsonl,
-        một dòng mỗi cặp vào results/SPANASTE_DMASTE_INDOMAIN.csv.
-
-Chấm như models/multi-view-prompting/eval_dmaste.py: so trên văn bản (chữ thường, gộp khoảng trắng),
-trong một câu các bộ ba có cùng văn bản tính là một, P/R/F1 gộp trên cả tập. Khía cạnh ẩn mang văn bản "[ia]".
-"""
 import argparse
 import ast
 import csv

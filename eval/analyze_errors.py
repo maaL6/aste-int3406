@@ -1,23 +1,4 @@
-"""Công cụ phân tích lỗi dùng chung (B). Loại lỗi theo docs/quy-uoc-chung.md mục 10.
 
-Đọc file dự đoán đúng format chung ở results/preds/{mô hình}/{tập}/seed{n}.jsonl, nên P/R/F1 khớp
-đúng với eval/aste_eval.py. Cách gán loại lỗi: xem eval/error_analysis/classify.py.
-
-Chạy từ thư mục gốc của repo (Python 3.8+, cần pandas và matplotlib):
-
-    # một mô hình, 4 tập, ghi báo cáo markdown
-    python eval/phan_tich_loi.py --models span-aste --md results/SPANASTE_ERRORS.md
-
-    # so sánh chéo trên 14lap và 14res (so trên văn bản, vì mvp không có chỉ số)
-    python eval/phan_tich_loi.py --models span-aste emcgcn mvp gts-bert gts-bilstm rule crf \
-        --taps 14lap 14res --md results/PHAN_TICH_LOI.md
-
-    # tập ngoài ASTE-Data-V2 (DMASTE): chỉ rõ file đáp án, {tap} được thay bằng tên tập
-    python eval/phan_tich_loi.py --models span-aste-dmaste --taps book pet toy grocery \
-        --gold "models/Span-ASTE/aste/data/dmaste_zs/{tap}/test.txt" --md results/SPANASTE_DMASTE_ERRORS.md
-
-Kết quả chi tiết (CSV, biểu đồ) ghi vào --out (mặc định results/error_analysis/).
-"""
 import argparse
 import sys
 from pathlib import Path

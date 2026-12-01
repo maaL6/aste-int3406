@@ -1,4 +1,4 @@
-# Span-ASTE trong repo nhóm (B)
+# Span-ASTE
 
 Phần này do nhóm viết; README gốc của tác giả nằm ở cuối file. Mọi chỉnh sửa so với mã gốc (commit `b252f8b` của tác giả) nằm trong các commit `span-aste: ...`.
 
@@ -11,7 +11,7 @@ python models/Span-ASTE/prepare_dmaste.py --dmaste /tmp/DMASTE
 /tmp/mc/bin/python models/Span-ASTE/run_dmaste.py zeroshot --tap 14lap --seed 0
 /tmp/mc/bin/python models/Span-ASTE/run_dmaste.py indomain --domain beauty --seed 0
 python models/Span-ASTE/fill_runs_csv.py --dmaste                       # thêm dòng vào results/runs.csv
-python eval/phan_tich_loi.py --models span-aste --md results/SPANASTE_ERRORS.md
+python eval/analyze_errors.py --models span-aste --md results/SPANASTE_ERRORS.md
 ```
 
 ## 1. Ý tưởng chính
@@ -54,7 +54,7 @@ Checkpoint do tác giả phát hành cho 14lap đạt 60.42 trong cùng môi tr�
 
 ## 5. Lỗi điển hình
 
-Bảng đầy đủ: `results/SPANASTE_ERRORS.md` (sinh bằng `eval/phan_tich_loi.py`). Các điểm chính từ lần phân tích đầu:
+Bảng đầy đủ: `results/SPANASTE_ERRORS.md` (sinh bằng `eval/analyze_errors.py`). Các điểm chính từ lần phân tích đầu:
 
 - Lỗi chủ yếu là không tìm ra bộ ba (bỏ sót, dự đoán thừa); ghép sai cặp hiếm, vì mỗi cặp span được phân loại trực tiếp.
 - Ý kiến nhiều từ là điểm yếu lớn nhất (F1 27–51, so với 62–74 khi ý kiến một từ): span chỉ được biểu diễn qua hai đầu mút nên khó với cụm phủ định ("not fix"), và bước cắt tỉa chọn nhầm giữa span ngắn và dài chồng nhau ("more" thay vì "much more").

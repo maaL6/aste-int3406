@@ -29,7 +29,7 @@ Các file chính đã có:
 | `notebooks/gts-test-t4.py` | Script Kaggle chạy checkpoint GTS đã lưu trên tập test để đo thời gian suy luận trên T4 |
 | `notebooks/span-aste.ipynb` | Notebook Span-ASTE trên Kaggle: train (hoặc dùng lại lần train cũ), DMASTE zero-shot và trong miền, ghi runs.csv, phân tích lỗi |
 | `models/Span-ASTE/README.md` | Phần nhóm sửa trong Span-ASTE, kết quả, DMASTE, lỗi điển hình |
-| `eval/phan_tich_loi.py` | Công cụ phân tích lỗi dùng chung (B), cách gán loại lỗi ở `eval/error_analysis/README.md` |
+| `eval/analyze_errors.py` | Công cụ phân tích lỗi dùng chung (B), cách gán loại lỗi ở `eval/error_analysis/README.md` |
 | `results/SPANASTE_ERRORS.md`, `results/SPANASTE_DMASTE.csv` | Phân tích lỗi Span-ASTE; Span-ASTE trên DMASTE (zero-shot) |
 | `results/runs.csv` | Nhật ký mọi lần chạy |
 | `results/so-trich-tu-paper.md` | Số của các baseline trích từ paper |

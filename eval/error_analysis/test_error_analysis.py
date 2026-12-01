@@ -1,4 +1,4 @@
-"""Kiểm thử cách gán loại lỗi trên các ca dựng tay. Chạy từ gốc repo: python eval/error_analysis/test_phan_tich_loi.py"""
+
 import sys
 from pathlib import Path
 

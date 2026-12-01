@@ -1,24 +1,4 @@
-"""Huấn luyện Span-ASTE cho một tập và một seed, rồi ghi kết quả theo quy ước nhóm.
 
-Chạy từ thư mục gốc của repo nhóm bằng Python 3.7 đã dựng bởi kaggle_setup.sh:
-
-    /tmp/mc/bin/python models/Span-ASTE/run_aste.py --tap 14lap --seed 0
-
-Dùng lại một lần train cũ (không train lại; chỉ dự đoán lại tập test để đo thời gian suy luận
-và kiểm tra dự đoán trùng với pred.txt cũ):
-
-    /tmp/mc/bin/python models/Span-ASTE/run_aste.py --tap 14lap --seed 0 \
-        --from-dir /kaggle/input/<output-cu>/Span-ASTE/outputs/14lap/seed_0 \
-        --old-results /kaggle/input/<output-cu>/results_spanaste.jsonl
-
-Ghi ra (docs/quy-uoc-chung.md, mục 3 và 6):
-    results/preds/span-aste/{tap}/seed{n}.jsonl        dự đoán tập test, format chung
-    results/logs/span-aste/{tap}/seed{n}.log           log huấn luyện của allennlp
-    results/logs/span-aste/{tap}/seed{n}.stats.json    dev_f1, phut_train, ms_moi_cau, trieu_tham_so, mb_gpu, test_f1_repo
-    outputs/span-aste/{tap}/seed_{n}/weights/model.tar.gz   checkpoint (không commit; đưa lên Kaggle Dataset aste-ckpt-span-aste)
-
-Siêu tham số giữ nguyên training_config/config.jsonnet của tác giả (10 epoch, batch 1, chọn epoch có F1 dev cao nhất).
-"""
 import argparse
 import datetime
 import json

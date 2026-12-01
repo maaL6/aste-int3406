@@ -1,6 +1,6 @@
-# Công cụ phân tích lỗi (B)
+# Công cụ phân tích lỗi
 
-Lệnh chạy: `eval/phan_tich_loi.py` (xem docstring đầu file). Cần Python 3.8+, `pandas`, `matplotlib` (có sẵn trên Kaggle, không dùng Python 3.7 của Span-ASTE).
+Lệnh chạy: `eval/analyze_errors.py`. Cần Python 3.8+, `pandas`, `matplotlib` (có sẵn trên Kaggle, không dùng Python 3.7 của Span-ASTE).
 
 | File | Nội dung |
 |---|---|
@@ -8,7 +8,7 @@ Lệnh chạy: `eval/phan_tich_loi.py` (xem docstring đầu file). Cần Python
 | `classify.py` | Gán loại lỗi theo `docs/quy-uoc-chung.md` mục 10 |
 | `analyze.py` | P/R/F1, đếm loại lỗi, F1 theo nhóm, ma trận nhầm lẫn, danh sách lỗi của một file |
 | `plots.py` | Biểu đồ so sánh loại lỗi và F1 theo nhóm giữa các mô hình |
-| `test_phan_tich_loi.py` | Kiểm thử trên các ca dựng tay |
+| `test_error_analysis.py` | Kiểm thử trên các ca dựng tay |
 
 ## Cách gán loại lỗi
 
@@ -24,7 +24,6 @@ Lệnh chạy: `eval/phan_tich_loi.py` (xem docstring đầu file). Cần Python
 
 Mỗi dự đoán chỉ ghép với một bộ ba của đáp án. "Chồng lấn" = có chung ít nhất một từ. Mặc định so trên văn bản (như cột `test_f1` của `runs.csv`); `--mode idx` so trên chỉ số khi mọi file đều có chỉ số. Bộ ba trùng khoá so khớp chỉ tính một lần, nên P/R/F1 khớp đúng với `eval/aste_eval.py` (đã kiểm tra trên file của Span-ASTE và MvP).
 
-"Sai định dạng" không có trong file dự đoán (bộ ba hỏng đã bị bỏ trước khi ghi), riêng MvP đếm bằng `error_report.py` của C.
 
 ## Nhóm trong phần "F1 theo nhóm"
 

@@ -1,4 +1,4 @@
-"""Biểu đồ (matplotlib, ảnh PNG để chèn vào báo cáo/slide)."""
+
 import matplotlib
 
 matplotlib.use("Agg")

@@ -1,14 +1,4 @@
-"""Thêm các lần chạy Span-ASTE vào results/runs.csv (docs/quy-uoc-chung.md, mục 7).
 
-Số test lấy từ script đánh giá chung (eval/aste_eval.py), các số chi phí lấy từ
-results/logs/{mô hình}/{tập}/seed{n}.stats.json do run_aste.py / run_dmaste.py ghi.
-Chỉ dùng thư viện chuẩn. Chạy từ gốc repo:
-
-    python models/Span-ASTE/fill_runs_csv.py                 # span-aste trên 4 tập ASTE-Data-V2
-    python models/Span-ASTE/fill_runs_csv.py --dmaste        # thêm cả các dòng span-aste-dmaste (zero-shot)
-
-Dòng đã có (cùng mô hình, tập, seed, người chạy) thì bỏ qua; muốn ghi thêm dòng chạy lại thì --append.
-"""
 import argparse
 import csv
 import json

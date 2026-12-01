@@ -1,10 +1,4 @@
-"""Đọc file dự đoán theo quy ước chung (docs/quy-uoc-chung.md, mục 4) cùng với đáp án.
 
-- Tập ASTE-Data-V2 (14lap, 14res, 15res, 16res): file được kiểm tra bằng `aste_eval.read_preds`,
-  đáp án lấy bằng `aste_eval.read_gold`, nên số liệu khớp đúng với script đánh giá chung.
-- Tập khác (DMASTE): truyền thêm file đáp án dạng `câu####[([a], [o], 'POS'), ...]`
-  (chấp nhận cả dấu phân cách `#### #### ####` của Span-ASTE).
-"""
 import ast
 import json
 import re
