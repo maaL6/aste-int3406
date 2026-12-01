@@ -74,8 +74,7 @@ def read_gold_file(path) -> List[dict]:
         for line in f:
             if not line.strip():
                 continue
-            sent, trip = line.rstrip("\n").rsplit("####", 1)
-            sent = sent[:-len("#### ####")] if sent.endswith("#### ####") else sent
+            sent, trip = re.split(r"####(?: #### ####)?", line.rstrip("\n"), maxsplit=1)[:2]
             tokens = [t for t in sent.split(" ") if t != ""]
             items = []
             for a, o, s in ast.literal_eval(trip):
