@@ -66,12 +66,6 @@ models/multi-view-prompting` là danh sách đầy đủ.
 | 6 | Bỏ checkpoint trung gian (`--save_top_k 0`), chỉ giữ `final/` | Tiết kiệm đĩa; quy ước chọn checkpoint của MvP là epoch cuối, không phải F1 dev cao nhất |
 | 7 | Sửa `scripts/run_main.sh` cho chạy đủ 4 tập × 2 seed, ghi `results/`, và thêm `MODE=infer` để suy luận lại không train | Đúng yêu cầu mục 3 của `docs/phan-cong-cong-viec.md`. Giữ nguyên cách repo gốc tách `run_main.sh` (có `--do_train`) và `eval_unified.sh` (không có) |
 
-Chạy trên **2 GPU song song**, mỗi run một GPU riêng (không DDP). Kaggle tính 1 giờ
-trên 2 GPU là 1 giờ quota nên song song chỉ lãi thời gian; kết quả giống hệt chạy tuần
-tự vì mỗi run độc lập. Vòng lặp nằm trong notebook (`PARALLEL = 2`): xong run nào thì
-nhận run tiếp theo, mỗi tiến trình nhận `CUDA_VISIBLE_DEVICES=0` hoặc `1` (vì `main.py`
-luôn gọi `cuda:0`, đặt biến này là cách duy nhất để nó thấy đúng card).
-
 ## 3. Kết quả so với paper và lý do chênh lệch
 
 Số của nhóm lấy từ `eval/aste_eval.py` (so trên văn bản), không lấy số repo in ra:
@@ -265,6 +259,9 @@ Hai tham số phải đổi so với ASTE-Data-V2, nếu không kết quả sẽ
 - **`EVAL_BATCH_SIZE=32`.** 256 token × batch 64 dễ OOM trên T4 15 GB.
 
 ### Kết quả
+
+Bảng dưới là **số nhóm tự chạy** (không có số paper để trích — paper không báo MvP trên
+4 domain này). 1 seed (0), vì zero-shot không cần đo dao động seed.
 
 | Domain | P | R | F1 (nhóm) | F1 (repo) | ms/câu | MB GPU |
 |---|---:|---:|---:|---:|---:|---:|
