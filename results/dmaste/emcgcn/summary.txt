@@ -1,0 +1,111 @@
+NHIỆM VỤ 3 — KẾT QUẢ EMC-GCN TRÊN DMASTE
+Cập nhật: 05/12/2026
+
+1. MỤC TIÊU VÀ THIẾT LẬP
+
+Đánh giá khả năng chuyển miền của EMC-GCN từ ASTE-Data-V2/14res sang
+hai miền Beauty và Electronics của DMASTE theo thiết lập zero-shot.
+Mỗi lượt dùng checkpoint tốt nhất theo F1 dev của lượt huấn luyện 100 epoch
+ở Nhiệm vụ 2. Hai seed nguồn là 0 và 1; không huấn luyện thêm trên DMASTE.
+
+- Backbone: bert-base-uncased; batch suy luận: 16.
+- Phần cứng: Tesla T4 trên Kaggle.
+- Môi trường: Python 3.13.16, PyTorch 2.11.0+cu130, Transformers 5.20.2.
+- Parser: spaCy 3.8.16, mô hình en_core_web_sm 3.8.0.
+- Commit mã nguồn dùng để chạy:
+  360f88bc10e804b00cd2a44129e7030a54111d9d
+- Commit dữ liệu DMASTE:
+  1be462cd7dd1479b314cc85234a59e8bc7cdf89b
+
+2. PHẠM VI DỮ LIỆU VÀ COVERAGE
+
+Giữ nguyên chỉ số từ của dữ liệu gốc. Bộ chuyển đổi loại cả câu nếu có
+aspect hoặc opinion ẩn, span không hợp lệ, quá 102 BERT token hoặc
+tokenization không khớp. Giới hạn 102 token bao gồm các token đặc biệt.
+POS và cây phụ thuộc được tạo bằng spaCy trên danh sách từ gốc.
+
+Miền         Câu test gốc  Loại do ẩn  Loại do dài  Câu giữ lại  Bộ ba giữ lại  Coverage
+Beauty                154          129            2           23             79    14.94%
+Electronics           399          297           18           84            205    21.05%
+
+Coverage = số câu giữ lại / số câu test gốc × 100%.
+Các lý do loại được đếm theo thứ tự kiểm tra: câu đã bị loại do thành phần
+ẩn không được đếm thêm ở bước kiểm tra độ dài. Hai lượt không có câu bị
+loại vì span lỗi hoặc tokenization không khớp. Cả hai seed dùng cùng tập con.
+
+3. KẾT QUẢ TỪNG SEED
+
+P, R và F1 dưới đây được tính theo văn bản đã chuẩn hóa bằng bộ chấm chung
+của nhóm. Một dự đoán đúng phải khớp aspect, opinion và sentiment.
+F1 span yêu cầu khớp thêm đúng vị trí các span trong câu. Các số đều tính
+trên thang 0–100; tính điểm từ toàn bộ bộ ba của tập con (micro).
+
+Miền         Seed       P       R      F1 văn bản    F1 span
+Beauty          0    41.67   18.99          26.09      26.09
+Beauty          1    36.17   21.52          26.98      26.77
+Electronics     0    37.84   20.49          26.58      26.58
+Electronics     1    34.96   20.98          26.22      26.22
+
+4. TỔNG HỢP HAI SEED VÀ ĐỐI CHIẾU TẬP NGUỒN
+
+Miền         F1 văn bản TB ± nửa khoảng cách    F1 span TB ± nửa khoảng cách
+Beauty                         26.54 ± 0.45                    26.43 ± 0.34
+Electronics                    26.40 ± 0.18                    26.40 ± 0.18
+
+Tính F1 của từng seed trước, sau đó lấy trung bình hai giá trị chưa làm tròn.
+Giá trị sau dấu ± = |F1_seed0 − F1_seed1| / 2, là nửa khoảng cách giữa
+hai seed; không phải độ lệch chuẩn hoặc khoảng tin cậy.
+
+F1 văn bản trên test 14res của cùng hai checkpoint:
+- Seed 0: 70.90; seed 1: 70.18.
+- Trung bình: 70.54 ± 0.36.
+- Chênh lệch trung bình so với Beauty: 44.01 điểm F1.
+- Chênh lệch trung bình so với Electronics: 44.14 điểm F1.
+
+Các chênh lệch được tính từ số gốc trước khi làm tròn.
+
+Đây là đối chiếu mô tả giữa các tập đánh giá khác nhau. Thí nghiệm chưa
+tách riêng ảnh hưởng của chuyển miền, thay đổi parser và việc lọc tập câu.
+
+5. NHẬN XÉT VÀ GIỚI HẠN
+
+EMC-GCN đạt F1 khoảng 26.4–26.5 trên hai tập con DMASTE, thấp hơn kết quả
+trên 14res. Recall nằm trong khoảng 18.99–21.52%, cho thấy mô hình còn bỏ sót nhiều
+bộ ba trong các câu được giữ lại.
+
+Coverage thấp và số câu đánh giá ít, đặc biệt Beauty chỉ có 23 câu.
+Kết quả chỉ mô tả tập con có aspect và opinion tường minh trong giới hạn
+độ dài đã nêu. Hai seed cũng chưa đủ để kết luận về độ ổn định thống kê.
+
+Tỷ lệ nhãn dependency ngoài vocabulary nguồn, tính trên số từ, là 38.34%
+ở Beauty và 36.16% ở Electronics; tỷ lệ cặp POS ngoài vocabulary lần lượt là
+0.33% và 0.35%. Các đặc trưng này được ánh xạ sang UNK. Sự khác biệt
+đặc trưng cú pháp có thể ảnh hưởng đến chất lượng; cần thí nghiệm riêng
+để xác định mức ảnh hưởng.
+
+Số đo thời gian trong metrics.json chưa có bước warm-up riêng và bao gồm
+chuyển batch, forward, argmax, chuyển kết quả về CPU. Khi lập bảng chi phí
+chuẩn hóa, cần đo lại theo cùng quy trình warm-up và phạm vi tính thời gian.
+
+6. KIỂM CHỨNG VÀ CÁC FILE KÈM THEO
+
+Đã kiểm chứng cả hai lượt chạy thực tế:
+- ID, token, span và nhãn gold khớp dữ liệu DMASTE gốc.
+- Dự đoán đủ số câu; điểm chấm lại khớp metrics.json và summary.csv.
+- Dữ liệu gốc, input và gold giống nhau giữa hai seed.
+- Cấu hình tiền xử lý, vocabulary và mã suy luận khớp giữa hai lượt.
+- SHA256 checkpoint khớp checkpoint tương ứng của Nhiệm vụ 2.
+
+Các đường dẫn dưới đây tính từ thư mục chứa file summary.txt này:
+- 14res-seed0/ và 14res-seed1/: kết quả riêng của từng seed.
+- Trong mỗi thư mục seed:
+  + beauty/, electronics/: predictions.jsonl và metrics.json.
+  + converted/: input, gold, câu bị loại, coverage và provenance.
+  + raw/: dữ liệu test gốc được dùng trong lượt chạy.
+  + metadata/: cấu hình môi trường, lệnh chạy, log và manifest mã nguồn.
+  + summary.csv: bảng điểm từng miền của lượt chạy.
+
+Kiểm tra lại từ thư mục gốc D:\aste-int3406:
+python eval/import_emcgcn_dmaste.py --check --source 14res
+
+Lệnh trên chỉ kiểm tra và in bảng; không ghi đè bản tổng kết này.

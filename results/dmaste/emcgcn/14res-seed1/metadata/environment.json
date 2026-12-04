@@ -1,0 +1,24 @@
+{
+  "experiment": "zero-shot",
+  "source_dataset": "res14",
+  "source_seed": 1,
+  "domains": [
+    "beauty",
+    "electronics"
+  ],
+  "batch_size": 16,
+  "package_id": "a6261b25fea8",
+  "base_commit": "360f88bc10e804b00cd2a44129e7030a54111d9d",
+  "working_tree_dirty": false,
+  "checkpoint_sha256": "029c66d06dba387dbbbf9e1adfacb92adf2738bf53722dc985bcaef4c088dd6c",
+  "checkpoint_path": "/kaggle/input/datasets/thuzhyen0406/aste-ckpt-emcgcn/14res-seed1.pt",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "spacy": "3.8.16",
+  "spacy_model": "en_core_web_sm",
+  "spacy_model_version": "3.8.0",
+  "gpu": "Tesla T4",
+  "upstream_commit": "1be462cd7dd1479b314cc85234a59e8bc7cdf89b",
+  "scope": "explicit-only, <=102 BERT tokens"
+}

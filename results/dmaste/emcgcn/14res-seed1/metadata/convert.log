@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+beauty/test: 23/154 sentences retained (14.94%)
+electronics/test: 84/399 sentences retained (21.05%)
+Prepared data: /kaggle/working/emcgcn-dmaste/20261204T215616252272+0700/converted

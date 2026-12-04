@@ -1,0 +1,42 @@
+[
+  {
+    "domain": "beauty",
+    "split": "test",
+    "input_sentences": 154,
+    "kept_sentences": 23,
+    "rejected_sentences": 131,
+    "blank_lines": 0,
+    "input_triplets": 637,
+    "kept_triplets": 79,
+    "coverage_percent": 14.935064935064934,
+    "malformed_record": 0,
+    "empty_sentence": 0,
+    "invalid_triplet": 0,
+    "invalid_sentiment": 0,
+    "invalid_span": 0,
+    "implicit": 129,
+    "too_long": 2,
+    "tokenization_mismatch": 0,
+    "source_sha256": "a9d2b1eca11af4703ecd5eb435852374e382f7173488c912fa50c40a4d2e461c"
+  },
+  {
+    "domain": "electronics",
+    "split": "test",
+    "input_sentences": 399,
+    "kept_sentences": 84,
+    "rejected_sentences": 315,
+    "blank_lines": 0,
+    "input_triplets": 1545,
+    "kept_triplets": 205,
+    "coverage_percent": 21.05263157894737,
+    "malformed_record": 0,
+    "empty_sentence": 0,
+    "invalid_triplet": 0,
+    "invalid_sentiment": 0,
+    "invalid_span": 0,
+    "implicit": 297,
+    "too_long": 18,
+    "tokenization_mismatch": 0,
+    "source_sha256": "9b73c580fb1fe7a682c803a15972bca5be4df456ee0eae56a3f415a81446ebbb"
+  }
+]

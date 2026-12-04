@@ -1,0 +1,17 @@
+[
+  "/usr/bin/python3",
+  "-u",
+  "dmaste.py",
+  "--checkpoint",
+  "/kaggle/input/datasets/thuzhyen0406/aste-ckpt-emcgcn/14res-seed0.pt",
+  "--input-json",
+  "/kaggle/working/emcgcn-dmaste/20261204T235729398617+0700/converted/beauty/test.json",
+  "--gold",
+  "/kaggle/working/emcgcn-dmaste/20261204T235729398617+0700/converted/beauty/test.gold.jsonl",
+  "--output-dir",
+  "/kaggle/working/emcgcn-dmaste/20261204T235729398617+0700/results/dmaste/emcgcn/14res-seed0/beauty",
+  "--batch-size",
+  "16",
+  "--device",
+  "cuda"
+]

@@ -1,0 +1,45 @@
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2644.69it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+{
+  "evaluation": "zero-shot, DMASTE explicit-only filtered subset",
+  "source_dataset": "res14",
+  "source_seed": 1,
+  "checkpoint_sha256": "029c66d06dba387dbbbf9e1adfacb92adf2738bf53722dc985bcaef4c088dd6c",
+  "vocab_sha256": {
+    "vocab_post.vocab": "7f317378f7699ef3c7568fce91372ccf934177605fe88135f9df4114c0e508c8",
+    "vocab_deprel.vocab": "d4b41e343f801dbabef5e11bb9e5fba28bed78d2ad25571b30defd8df88af091",
+    "vocab_postag.vocab": "8639bb814a95acb5083f4696016872c2f11092521a12c79866e99c7d4607ddd8",
+    "vocab_synpost.vocab": "d7e87156e2b2550c824a07fbf0504c1976bd4b95e84d8e5856a2842e3a8bd875"
+  },
+  "input_sha256": "fb73c5462b5355c2b9802c70ac6755e005d0caf63d8c837947e27c1b716fb025",
+  "gold_sha256": "6727986346c174cfac98c63ab2c4b6d349d631d14e2c83d34b8863c477d48bbf",
+  "so_cau": 84,
+  "test_p": 34.959349593495936,
+  "test_r": 20.975609756097562,
+  "test_f1": 26.21951219512195,
+  "test_p_chi_so": 34.959349593495936,
+  "test_r_chi_so": 20.975609756097562,
+  "test_f1_chi_so": 26.21951219512195,
+  "batch_size": 16,
+  "max_sequence_len": 102,
+  "ms_moi_cau": 9.466070095238402,
+  "latency_scope": "batch transfer, model, argmax, CPU transfer; excludes preprocessing/decoding",
+  "unknown_dependencies": 1241,
+  "dependency_count": 3432,
+  "unknown_pos_pairs": 562,
+  "pos_pair_count": 161780
+}
