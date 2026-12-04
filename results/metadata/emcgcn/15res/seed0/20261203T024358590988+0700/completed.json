@@ -1,0 +1,8 @@
+{
+  "run_id": "20261203T024358590988+0700",
+  "dataset": "15res",
+  "seed": 0,
+  "epochs": 100,
+  "test_f1": 59.94236311239193,
+  "reload_predictions_equal": true
+}

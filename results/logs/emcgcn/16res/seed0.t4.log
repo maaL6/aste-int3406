@@ -1,0 +1,23 @@
+Evaluation on testset:
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2684.38it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Predictions saved to: /kaggle/working/emcgcn-runs/16res/seed0/20261203T111431270185+0700/metadata/test_predictions_reloaded.jsonl
+Aspect term	P:0.72777	R:0.88914	F1:0.80040
+Opinion term	P:0.80309	R:0.87764	F1:0.83871
+triplet		P:0.60469	R:0.70370	F1:0.65045
+
+Metrics saved to: /kaggle/working/emcgcn-runs/16res/seed0/20261203T111431270185+0700/results/logs/emcgcn/16res/seed0.t4.stats.json

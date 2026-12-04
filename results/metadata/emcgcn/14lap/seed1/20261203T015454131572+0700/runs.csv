@@ -1,0 +1,2 @@
+mo_hinh,tap,seed,nguoi_chay,ngay,commit,dev_f1,test_p,test_r,test_f1,test_f1_chi_so,test_f1_repo,phut_train,ms_moi_cau,trieu_tham_so,mb_gpu,ghi_chu
+emcgcn,14lap,1,Huyen,2026-12-03,cd655e8dc7def7a30168ff6447f2eed94aa4da9d,57.14,57.41,57.30,57.35,57.01,56.83,35.77,7.60,111.19,4207.64,"100 epochs | batch=16 | package=bb8639f075cb | run=20261203T015454131572+0700 | latency gồm chia batch/chuyển thiết bị/forward/argmax, loại tiền xử lý và giải mã bộ ba | mb_gpu tính theo MiB"

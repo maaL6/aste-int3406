@@ -1,0 +1,3 @@
+/kaggle/working/emcgcn-runs/15res/seed0/20261203T024358590988+0700/results/preds/emcgcn/15res/seed0.jsonl  (15res, 322 câu)
+  văn bản:  P 56.12  R 64.33  F1 59.94
+  chỉ số:   P 55.71  R 64.33  F1 59.71

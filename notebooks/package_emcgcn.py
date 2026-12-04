@@ -65,10 +65,14 @@ def validate_source():
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--task", choices=["train", "dmaste"], default="train")
     parser.add_argument(
-        "--output", type=Path, default=ROOT / "outputs/emcgcn-kaggle.zip"
+        "--output", type=Path, default=None
     )
     args = parser.parse_args()
+    if args.output is None:
+        filename = "emcgcn-dmaste.zip" if args.task == "dmaste" else "emcgcn-kaggle.zip"
+        args.output = ROOT / "outputs" / filename
     validate_source()
 
     paths = [
@@ -78,6 +82,8 @@ def main():
         ROOT / "notebooks/package_emcgcn.py",
         ROOT / "models/EMCGCN-ASTE/LICENSE",
     ]
+    if args.task == "dmaste":
+        paths.append(ROOT / "notebooks/emcgcn-dmaste.ipynb")
     for directory in (
         "models/EMCGCN-ASTE/code",
         "models/EMCGCN-ASTE/data/D2",
@@ -97,10 +103,12 @@ def main():
             compile(content, str(path), "exec")
         contents[path.relative_to(ROOT).as_posix()] = content
 
-    notebook = json.loads(contents["notebooks/emcgcn.ipynb"])
-    for index, cell in enumerate(notebook["cells"]):
-        if cell["cell_type"] == "code":
-            compile("".join(cell["source"]), f"notebook cell {index}", "exec")
+    for name, content in contents.items():
+        if name.endswith(".ipynb"):
+            notebook = json.loads(content)
+            for index, cell in enumerate(notebook["cells"]):
+                if cell["cell_type"] == "code":
+                    compile("".join(cell["source"]), f"{name} cell {index}", "exec")
 
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
@@ -113,6 +121,7 @@ def main():
         "base_commit": commit,
         "working_tree_dirty": dirty,
         "source": "current working tree",
+        "task": args.task,
         "files": {
             name: hashlib.sha256(content).hexdigest()
             for name, content in contents.items()
