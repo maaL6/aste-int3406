@@ -1,0 +1,29 @@
+{
+  "source_ref": "1be462cd7dd1479b314cc85234a59e8bc7cdf89b",
+  "source_directory": "/kaggle/working/emcgcn-dmaste/20261204T215616252272+0700/raw",
+  "domains": [
+    "beauty",
+    "electronics"
+  ],
+  "splits": [
+    "test"
+  ],
+  "bert_model_path": "bert-base-uncased",
+  "max_sequence_len": 102,
+  "spacy_model": "en_core_web_sm",
+  "spacy_model_version": "3.8.0",
+  "spacy_version": "3.8.16",
+  "transformers_version": "5.20.2",
+  "subset": "entire sentences with explicit aspect and opinion, valid spans and aligned BERT tokenization",
+  "filter_order": [
+    "malformed_record",
+    "empty_sentence",
+    "invalid_triplet",
+    "invalid_sentiment",
+    "invalid_span",
+    "implicit",
+    "too_long",
+    "tokenization_mismatch"
+  ],
+  "triplet_count_note": "Malformed records whose annotations cannot be parsed have unknown triplet counts; inspect rejected records."
+}

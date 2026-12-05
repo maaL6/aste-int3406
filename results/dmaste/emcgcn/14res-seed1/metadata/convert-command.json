@@ -1,0 +1,22 @@
+[
+  "/usr/bin/python3",
+  "-u",
+  "convert_dmaste.py",
+  "--source",
+  "/kaggle/working/emcgcn-dmaste/20261204T215616252272+0700/raw",
+  "--output",
+  "/kaggle/working/emcgcn-dmaste/20261204T215616252272+0700/converted",
+  "--domains",
+  "beauty",
+  "electronics",
+  "--splits",
+  "test",
+  "--bert_model_path",
+  "bert-base-uncased",
+  "--max_sequence_len",
+  "102",
+  "--spacy_model",
+  "en_core_web_sm",
+  "--source_ref",
+  "1be462cd7dd1479b314cc85234a59e8bc7cdf89b"
+]

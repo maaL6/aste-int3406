@@ -1,0 +1,22 @@
+{
+  "mo_hinh": "emcgcn",
+  "dataset": "res14",
+  "seed": 0,
+  "epochs": 100,
+  "batch_size": 16,
+  "mode": "test",
+  "trieu_tham_so": 111.190176,
+  "ms_moi_cau": 8.958625707317346,
+  "test_p_repo": 71.11111111111111,
+  "test_r_repo": 71.617497456765,
+  "test_f1_repo": 71.36340598074,
+  "tap": "14res",
+  "so_cau": 492,
+  "test_p": 71.0819009100101,
+  "test_r": 70.72434607645876,
+  "test_f1": 70.90267271810389,
+  "test_p_chi_so": 70.9090909090909,
+  "test_r_chi_so": 70.62374245472837,
+  "test_f1_chi_so": 70.76612903225806,
+  "test_completed": true
+}

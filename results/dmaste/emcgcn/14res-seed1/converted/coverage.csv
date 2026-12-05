@@ -1,0 +1,3 @@
+domain,split,input_sentences,kept_sentences,rejected_sentences,blank_lines,input_triplets,kept_triplets,coverage_percent,malformed_record,empty_sentence,invalid_triplet,invalid_sentiment,invalid_span,implicit,too_long,tokenization_mismatch,source_sha256
+beauty,test,154,23,131,0,637,79,14.935064935064934,0,0,0,0,0,129,2,0,a9d2b1eca11af4703ecd5eb435852374e382f7173488c912fa50c40a4d2e461c
+electronics,test,399,84,315,0,1545,205,21.05263157894737,0,0,0,0,0,297,18,0,9b73c580fb1fe7a682c803a15972bca5be4df456ee0eae56a3f415a81446ebbb

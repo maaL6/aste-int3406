@@ -1,0 +1,17 @@
+{
+  "purpose": "formal training",
+  "package_id": "bb8639f075cb",
+  "base_commit": "cd655e8dc7def7a30168ff6447f2eed94aa4da9d",
+  "working_tree_dirty": false,
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "gpu": "Tesla T4",
+  "dataset": "res15",
+  "seed": 1,
+  "epochs": 100,
+  "batch_size": 16,
+  "runner": "Huyen",
+  "notes": "",
+  "start_time": "2026-12-03T02:48:20.268337+07:00"
+}

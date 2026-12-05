@@ -192,9 +192,9 @@ class Instance(object):
             for j in range(start, end + 1):
                 s, e = self.token_range[self.head[i] - 1] if self.head[i] != 0 else (0, 0)
                 for k in range(s, e + 1):
-                    self.word_pair_deprel[j][k] = deprel_vocab.stoi.get(self.deprel[i])
-                    self.word_pair_deprel[k][j] = deprel_vocab.stoi.get(self.deprel[i])
-                    self.word_pair_deprel[j][j] = deprel_vocab.stoi.get('self')
+                    self.word_pair_deprel[j][k] = deprel_vocab.stoi.get(self.deprel[i], deprel_vocab.unk_index)
+                    self.word_pair_deprel[k][j] = deprel_vocab.stoi.get(self.deprel[i], deprel_vocab.unk_index)
+                    self.word_pair_deprel[j][j] = deprel_vocab.stoi.get('self', deprel_vocab.unk_index)
         
         """3. generate POS tag index of the word pair"""
         self.word_pair_pos = torch.zeros(args.max_sequence_len, args.max_sequence_len).long()
@@ -204,7 +204,7 @@ class Instance(object):
                 s, e = self.token_range[j][0], self.token_range[j][1]
                 for row in range(start, end + 1):
                     for col in range(s, e + 1):
-                        self.word_pair_pos[row][col] = postag_vocab.stoi.get(tuple(sorted([self.postag[i], self.postag[j]])))
+                        self.word_pair_pos[row][col] = postag_vocab.stoi.get(tuple(sorted([self.postag[i], self.postag[j]])), postag_vocab.unk_index)
                         
         """4. generate synpost index of the word pair"""
         self.word_pair_synpost = torch.zeros(args.max_sequence_len, args.max_sequence_len).long()

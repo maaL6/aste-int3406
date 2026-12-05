@@ -1,0 +1,3 @@
+/kaggle/working/emcgcn-runs/14lap/seed0/20261203T015302161672+0700/results/preds/emcgcn/14lap/seed0.jsonl  (14lap, 328 câu)
+  văn bản:  P 58.17  R 58.60  F1 58.38
+  chỉ số:   P 57.56  R 58.41  F1 57.98

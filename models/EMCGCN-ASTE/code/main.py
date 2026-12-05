@@ -3,7 +3,9 @@
 import json, os
 import random
 import argparse
-
+import sys
+import time
+from pathlib import Path
 import torch
 import torch.nn.functional as F
 from tqdm import trange
@@ -15,8 +17,51 @@ import utils
 import numpy as np
 
 from prepare_vocab import VocabHelp
-from transformers import AdamW
+from torch.optim import AdamW
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT / "eval"))
+from aste_eval import IdLookup, read_gold, write_preds, evaluate_file
+
+
+def save_stats(path, stats):
+    if path is None:
+        return
+    stats_path = Path(path)
+    stats_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = stats_path.with_suffix(stats_path.suffix + ".tmp")
+    temporary_path.write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    temporary_path.replace(stats_path)
+    print("Metrics saved to:", stats_path)
+
+
+def export_test_predictions(metric, sentences, args):
+    dataset_names = {
+        "lap14": "14lap", "res14": "14res",
+        "res15": "15res", "res16": "16res",
+    }
+    dataset_name = dataset_names[args.dataset]
+    lookup = IdLookup(dataset_name)
+    ordered_predictions = [None] * len(read_gold(dataset_name, "test"))
+    _, _, _, _, predictions = metric.score_uniontags_print()
+    sentiment_names = {7: "NEG", 8: "NEU", 9: "POS"}
+
+    if len(sentences) != len(predictions):
+        raise ValueError("Sentence and prediction counts differ")
+    for sentence, triplets in zip(sentences, predictions):
+        sentence_id = lookup.get(sentence)
+        row_index = int(sentence_id.rsplit("-", 1)[1])
+        if ordered_predictions[row_index] is not None:
+            raise ValueError("Duplicate prediction for " + sentence_id)
+        ordered_predictions[row_index] = [
+            (a_start, a_end, o_start, o_end, sentiment_names[sentiment])
+            for a_start, a_end, o_start, o_end, sentiment in triplets
+        ]
+
+    if any(prediction is None for prediction in ordered_predictions):
+        raise ValueError("Missing test sentence predictions")
+    write_preds(args.pred_path, dataset_name, ordered_predictions)
+    print("Predictions saved to:", args.pred_path)
 
 def get_bert_optimizer(model, args):
     # # Prepare optimizer and schedule (linear warmup and decay)
@@ -82,10 +127,18 @@ def train(args):
     optimizer = get_bert_optimizer(model, args)
 
     # label = ['N', 'B-A', 'I-A', 'A', 'B-O', 'I-O', 'O', 'negative', 'neutral', 'positive']
-    weight = torch.tensor([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0]).float().cuda()
+    weight = torch.tensor(
+        [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0],
+        dtype=torch.float,
+        device=args.device,
+    )
 
-    best_joint_f1 = 0
+    best_joint_f1 = -1.0
     best_joint_epoch = 0
+    if str(args.device).startswith("cuda"):
+        torch.cuda.synchronize(args.device)
+        torch.cuda.reset_peak_memory_stats(args.device)
+    train_start = time.perf_counter()
     for i in range(args.epochs):
         print('Epoch:{}'.format(i))
         for j in trange(trainset.batch_count):
@@ -123,14 +176,37 @@ def train(args):
         joint_precision, joint_recall, joint_f1 = eval(model, devset, args)
 
         if joint_f1 > best_joint_f1:
-            model_path = args.model_dir + 'bert' + args.task + '.pt'
-            torch.save(model, model_path)
+            model_path = os.path.join(
+                args.model_dir,
+                f"{args.dataset}-seed{args.seed}.pt",
+            )
+            torch.save(
+                {
+                    "model_state_dict": model.state_dict(),
+                    "model_args": vars(args).copy(),
+                    "epoch": i,
+                    "dev_f1": joint_f1,
+                },
+                model_path + ".tmp",
+            )
+            os.replace(model_path + ".tmp", model_path)
             best_joint_f1 = joint_f1
             best_joint_epoch = i
     print('best epoch: {}\tbest dev {} f1: {:.5f}\n\n'.format(best_joint_epoch, args.task, best_joint_f1))
+    if str(args.device).startswith("cuda"):
+        torch.cuda.synchronize(args.device)
+    return {
+        "training_completed": True,
+        "completed_epochs": args.epochs,
+        "phut_train": (time.perf_counter() - train_start) / 60,
+        "dev_f1": best_joint_f1 * 100,
+        "best_epoch": best_joint_epoch,
+        "mb_gpu": (torch.cuda.max_memory_allocated(args.device) / 1024**2
+                   if str(args.device).startswith("cuda") else 0),
+    }
 
 
-def eval(model, dataset, args, FLAG=False):
+def eval(model, dataset, args, FLAG=False, export_predictions=False, stats=None):
     model.eval()
     with torch.no_grad():
         all_ids = []
@@ -140,6 +216,9 @@ def eval(model, dataset, args, FLAG=False):
         all_lengths = []
         all_sens_lengths = []
         all_token_ranges = []
+        if str(args.device).startswith("cuda"):
+            torch.cuda.synchronize(args.device)
+        inference_start = time.perf_counter()
         for i in range(dataset.batch_count):
             sentence_ids, sentences, tokens, lengths, masks, sens_lens, token_ranges, aspect_tags, tags, \
             word_pair_position, word_pair_deprel, word_pair_pos, word_pair_synpost, tags_symmetry = dataset.get_batch(i)
@@ -154,12 +233,20 @@ def eval(model, dataset, args, FLAG=False):
             all_ids.extend(sentence_ids)
             all_sentences.extend(sentences)
 
+        if str(args.device).startswith("cuda"):
+            torch.cuda.synchronize(args.device)
+        if stats is not None:
+            stats["ms_moi_cau"] = (
+                (time.perf_counter() - inference_start) * 1000 / len(all_sentences)
+            )
         all_preds = torch.cat(all_preds, dim=0).cpu().tolist()
         all_labels = torch.cat(all_labels, dim=0).cpu().tolist()
         all_lengths = torch.cat(all_lengths, dim=0).cpu().tolist()
 
         metric = utils.Metric(args, all_preds, all_labels, all_lengths, all_sens_lengths, all_token_ranges, ignore_index=-1)
         precision, recall, f1 = metric.score_uniontags()
+        if export_predictions and args.pred_path:
+            export_test_predictions(metric, all_sentences, args)
         aspect_results = metric.score_aspect()
         opinion_results = metric.score_opinion()
         print('Aspect term\tP:{:.5f}\tR:{:.5f}\tF1:{:.5f}'.format(aspect_results[0], aspect_results[1],
@@ -177,8 +264,22 @@ def eval(model, dataset, args, FLAG=False):
 
 def test(args):
     print("Evaluation on testset:")
-    model_path = args.model_dir + 'bert' + args.task + '.pt'
-    model = torch.load(model_path).to(args.device)
+    model_path = os.path.join(
+        args.model_dir,
+        f"{args.dataset}-seed{args.seed}.pt",
+    )
+    checkpoint = torch.load(
+        model_path,
+        map_location="cpu",
+        weights_only=True,
+    )
+
+    model_args = argparse.Namespace(**checkpoint["model_args"])
+    model_args.device = args.device
+
+    model = EMCGCN(model_args)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model = model.to(args.device)
     model.eval()
 
     sentence_packs = json.load(open(args.prefix + args.dataset + '/test.json'))
@@ -186,16 +287,24 @@ def test(args):
     deprel_vocab = VocabHelp.load_vocab(args.prefix + args.dataset + '/vocab_deprel.vocab')
     postag_vocab = VocabHelp.load_vocab(args.prefix + args.dataset + '/vocab_postag.vocab')
     synpost_vocab = VocabHelp.load_vocab(args.prefix + args.dataset + '/vocab_synpost.vocab')
-    instances = load_data_instances(sentence_packs, post_vocab, deprel_vocab, postag_vocab, synpost_vocab, args)
+    instances = load_data_instances(sentence_packs, post_vocab, deprel_vocab, postag_vocab, synpost_vocab, model_args)
     testset = DataIterator(instances, args)
-    eval(model, testset, args, False)
+    stats = {"trieu_tham_so": sum(p.numel() for p in model.parameters()) / 1e6}
+    precision, recall, f1 = eval(
+        model, testset, args, export_predictions=True, stats=stats,
+    )
+    stats.update({"test_p_repo": precision * 100, "test_r_repo": recall * 100,
+                  "test_f1_repo": f1 * 100})
+    if args.pred_path:
+        stats.update(evaluate_file(args.pred_path))
+    return stats
 
 
 if __name__ == '__main__':
     # torch.set_printoptions(precision=None, threshold=float("inf"), edgeitems=None, linewidth=None, profile=None)
     parser = argparse.ArgumentParser()
 
-    parser.add_argument('--prefix', type=str, default="../data/D1/",
+    parser.add_argument('--prefix', type=str, default="../data/D2/",
                         help='dataset and embedding path prefix')
     parser.add_argument('--model_dir', type=str, default="savemodel/",
                         help='model path prefix')
@@ -235,8 +344,15 @@ if __name__ == '__main__':
     parser.add_argument('--gcn_dim', type=int, default=300, help='dimension of GCN')
     parser.add_argument('--relation_constraint', default=True, action='store_true')
     parser.add_argument('--symmetry_decoding', default=False, action='store_true')
+    parser.add_argument('--pred_path', type=str, default=None,
+                        help='Output test predictions in the shared JSONL format')
+    parser.add_argument('--stats_path', type=str, default=None,
+                        help='Output metrics and runtime measurements as JSON')
 
     args = parser.parse_args()
+    if args.epochs < 1 or args.batch_size < 1:
+        parser.error("epochs and batch_size must be positive")
+    args.prefix = os.path.join(args.prefix, "")
 
     if args.seed is not None:
         random.seed(args.seed)
@@ -249,8 +365,12 @@ if __name__ == '__main__':
     if args.task == 'triplet':
         args.class_num = len(label2id)
 
+    stats = {"mo_hinh": "emcgcn", "dataset": args.dataset,
+             "seed": args.seed, "epochs": args.epochs,
+             "batch_size": args.batch_size, "mode": args.mode}
     if args.mode == 'train':
-        train(args)
-        test(args)
-    else:
-        test(args)
+        stats.update(train(args))
+        save_stats(args.stats_path, stats)
+    stats.update(test(args))
+    stats["test_completed"] = True
+    save_stats(args.stats_path, stats)

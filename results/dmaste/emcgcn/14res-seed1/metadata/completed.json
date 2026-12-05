@@ -1,0 +1,10 @@
+{
+  "run_id": "20261204T215616252272+0700",
+  "source_dataset": "14res",
+  "source_seed": 1,
+  "domains": [
+    "beauty",
+    "electronics"
+  ],
+  "scope": "explicit-only, <=102 BERT tokens"
+}

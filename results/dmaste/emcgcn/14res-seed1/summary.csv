@@ -1,0 +1,3 @@
+source_dataset,source_seed,domain,split,scope,input_sentences,kept_sentences,coverage_pct,precision,recall,f1,f1_index,checkpoint_sha256
+14res,1,beauty,test,"explicit-only, <=102 BERT tokens",154,23,14.94,36.17021276595745,21.518987341772153,26.984126984126988,26.77165354330709,029c66d06dba387dbbbf9e1adfacb92adf2738bf53722dc985bcaef4c088dd6c
+14res,1,electronics,test,"explicit-only, <=102 BERT tokens",399,84,21.05,34.959349593495936,20.975609756097562,26.21951219512195,26.21951219512195,029c66d06dba387dbbbf9e1adfacb92adf2738bf53722dc985bcaef4c088dd6c
