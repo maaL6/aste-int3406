@@ -19,7 +19,7 @@ bash models/multi-view-prompting/scripts/run_main.sh rest16 1
 PARALLEL=2 bash models/multi-view-prompting/scripts/run_main.sh
 
 # suy luận lại với K khác, dùng checkpoint đã train (không train lại)
-MODE=infer NUM_PATH=3 SAVE_DIR_TAG=/k3 \
+MODE=infer NUM_PATH=3 SAVE_DIR_TAG=.k3 \
 CKPT=results/runs/mvp/laptop14/seed0/final \
   bash models/multi-view-prompting/scripts/run_main.sh laptop14 0
 
@@ -27,6 +27,9 @@ CKPT=results/runs/mvp/laptop14/seed0/final \
 MODE=infer DATA_OVERRIDE=dmaste_book MAX_SEQ_LENGTH=256 EVAL_BATCH_SIZE=32 \
 CKPT=results/runs/mvp/laptop14/seed0/final \
   bash models/multi-view-prompting/scripts/run_main.sh dmaste_book 0
+
+# chứng minh fast padding không đổi kết quả (chạy trên CPU, exit 0 = PASS)
+cd models/multi-view-prompting/src && python ../check_fast_padding.py
 
 # demo (MvP chạy trực tiếp, ba mô hình còn lại hiện dự đoán lưu sẵn)
 python demo/app.py --share
@@ -53,8 +56,10 @@ nghĩ ra sẽ bị loại.
 Siêu tham số theo bảng mục 2 của `docs/quy-uoc-chung.md`: `t5-base`, 20 epoch, batch
 16, lr 1e-4, chọn checkpoint epoch cuối, 5 góc nhìn, bỏ phiếu. Không dò siêu tham số.
 
-Mọi thay đổi đều có nhãn `MvP-ASTE-TOOLKIT` trong mã, nên `git diff fd5f5cf --
-models/multi-view-prompting` là danh sách đầy đủ.
+Mỗi khối sửa đều có nhãn `MvP-ASTE-TOOLKIT` (đặt ở dòng đầu của khối, không phải từng
+dòng), nên `git diff fd5f5cf -- models/multi-view-prompting` là danh sách đầy đủ. Các
+file `.py` thêm mới trong thư mục này (`export_preds.py`, `eval_dmaste.py`, ...) thì
+không cần nhãn vì cả file là của nhóm.
 
 | # | Sửa gì | Vì sao |
 |---|---|---|
@@ -65,6 +70,9 @@ models/multi-view-prompting` là danh sách đầy đủ.
 | 5 | Bỏ phiếu giữ khía cạnh ẩn; giải mã ràng buộc cho phép token `it` | ASTE-Data-V2 không có khía cạnh ẩn nên hành vi trên bốn tập không đổi; DMASTE thì có |
 | 6 | Bỏ checkpoint trung gian (`--save_top_k 0`), chỉ giữ `final/` | Tiết kiệm đĩa; quy ước chọn checkpoint của MvP là epoch cuối, không phải F1 dev cao nhất |
 | 7 | Sửa `scripts/run_main.sh` cho chạy đủ 4 tập × 2 seed, ghi `results/`, và thêm `MODE=infer` để suy luận lại không train | Đúng yêu cầu mục 3 của `docs/phan-cong-cong-viec.md`. Giữ nguyên cách repo gốc tách `run_main.sh` (có `--do_train`) và `eval_unified.sh` (không có) |
+| 8 | Loại `[C]` khỏi tập token được phép khi `task=aste` | ASTE không có aspect category, nên `[C]` không bao giờ hợp lệ. Trước đây nếu mô hình sinh ra `[C]` thì `cate_tokens[data_name]` ném `KeyError` với dataset không có trong bảng (DMASTE) |
+| 9 | Bỏ `src/force_tokens.json` khỏi git, để `main.py` sinh lại lúc chạy | Đây là file sinh ra, phụ thuộc danh sách dataset. Bản commit từ upstream thiếu domain DMASTE nên gây lỗi ở mục 8 |
+| 10 | Lọc bộ ba rỗng (`[A] null [O] null [S] x`) khi xuất file dự đoán | Sinh ra khi câu quá dài, mô hình không tìm được span nào. Không bao giờ khớp đáp án nên chỉ làm giảm precision giả tạo (`pet`: 424 → 348 dự đoán, hit và recall không đổi) |
 
 ## 3. Kết quả so với paper và lý do chênh lệch
 
