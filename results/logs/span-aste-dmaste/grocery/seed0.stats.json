@@ -1,0 +1,13 @@
+{
+  "nguon": "14lap/seed0",
+  "test_p": 25.0,
+  "test_r": 22.61,
+  "test_f1": 23.75,
+  "test_f1_repo": 23.47,
+  "ms_moi_cau": 47.62,
+  "trieu_tham_so": 110.25,
+  "mb_gpu": 847.1,
+  "so_cau": 299,
+  "ngay": "2026-12-01",
+  "ghi_chu": ""
+}

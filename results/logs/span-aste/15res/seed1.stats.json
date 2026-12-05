@@ -1,0 +1,15 @@
+{
+  "dev_f1": 68.7,
+  "best_epoch": 9,
+  "phut_train": 10.05,
+  "ms_moi_cau": 9.11,
+  "trieu_tham_so": 110.25,
+  "mb_gpu": 1873.9,
+  "test_f1_repo": 64.81,
+  "n_test": 322,
+  "ngay": "2026-12-01",
+  "gpu": "Tesla T4",
+  "python": "3.7.10",
+  "torch": "1.7.0",
+  "ghi_chu": "dùng lại lần train trước, dự đoán lại tập test để đo ms/câu; dự đoán lại trùng khớp pred.txt cũ"
+}

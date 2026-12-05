@@ -19,5 +19,8 @@ savemodel/
 outputs/
 model_outputs/
 
-# Gradio tu tao khi chay demo
+# Gradio tự tạo khi chạy demo
 .gradio/
+
+# trọng số allennlp (Span-ASTE)
+*.th

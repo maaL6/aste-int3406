@@ -31,6 +31,10 @@ Các file chính đã có:
 | `results/MVP_ERRORS.md` | Phân tích lỗi MvP (nhãn theo quy ước mục 10) |
 | `results/MVP_ABLATION.md` | Bảng F1 theo số góc nhìn K |
 | `notebooks/gts-test-t4.py` | Script Kaggle chạy checkpoint GTS đã lưu trên tập test để đo thời gian suy luận trên T4 |
+| `notebooks/span-aste.ipynb` | Notebook Span-ASTE trên Kaggle: train (hoặc dùng lại lần train cũ), DMASTE zero-shot và trong miền, ghi runs.csv, phân tích lỗi |
+| `models/Span-ASTE/README.md` | Phần nhóm sửa trong Span-ASTE, kết quả, DMASTE, lỗi điển hình |
+| `eval/analyze_errors.py` | Công cụ phân tích lỗi dùng chung (B), cách gán loại lỗi ở `eval/error_analysis/README.md` |
+| `results/SPANASTE_ERRORS.md`, `results/SPANASTE_DMASTE.csv` | Phân tích lỗi Span-ASTE; Span-ASTE trên DMASTE (zero-shot) |
 | `results/runs.csv` | Nhật ký mọi lần chạy |
 | `results/so-trich-tu-paper.md` | Số của các baseline trích từ paper |
 | `demo/app.py` | Demo Gradio: 2 mô hình MvP chạy trực tiếp (ASTE-Data-V2 và DMASTE zero-shot), 5 mô hình còn lại hiện dự đoán lưu sẵn |
