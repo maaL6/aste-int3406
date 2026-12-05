@@ -239,7 +239,9 @@ Ba điểm cần biết khi chạy trên Kaggle:
   đoán lưu sẵn, chỉ hai dòng MvP báo "không có checkpoint để nạp".
 - **Checkpoint không nằm trong git** (`.gitignore` chặn `*.bin`). Phải Add Input
   Kaggle Dataset `aste-ckpt-mvp` hoặc output session đã train; `discover_checkpoints`
-  tự tìm trong `/kaggle/input` nếu `results/runs/` rỗng.
+  tự tìm trong `/kaggle/input` nếu `results/runs/` rỗng. Nhận cả hai layout:
+  `.../runs/mvp/{tập}/seed{n}/final` (output session) và
+  `aste-ckpt-mvp/{tập}-seed{n}` (dataset đóng gói theo docs §3).
 - **`force_tokens.json`** phải khớp task đang chạy. Script tự tạo file này nếu thiếu,
   nhưng nếu file cũ còn sót từ lần chạy DMASTE thì chuỗi `[A] x [O] y [S] z` vẫn đúng
   nên không ảnh hưởng.

@@ -14,7 +14,9 @@ Chạy trên Kaggle, trong venv Python 3.8 có torch/transformers:
     python demo/app.py --share
     python demo/app.py --self-test          # kiểm tra backend, không cần Gradio
 
-MvP lấy checkpoint ở `results/runs/mvp/*/seed*/final` (hoặc `--runs`).
+MvP lấy checkpoint ở `results/runs/mvp/*/seed*/final` (hoặc `--runs`). Dataset
+đóng gói theo docs §3 (`aste-ckpt-mvp/laptop14-seed0`) cũng được: `discover_checkpoints`
+đọc cả hai layout.
 Không import `src/main.py`: file đó kéo PyTorch Lightning, mà Lightning 1.9.5
 xung đột pydantic của Gradio 4. Phần giải mã có ràng buộc được chép nguyên từ
 `src/main.py` nên kết quả trùng với lúc chấm điểm.
@@ -270,21 +272,45 @@ class MvP:
         return sorted(set(triplets)), raws
 
 
-def discover_checkpoints(runs: pathlib.Path) -> dict[str, str]:
+def _checkpoint_name(path: pathlib.Path) -> str:
+    """`.../laptop14/seed0/final` -> `laptop14 (seed0)`."""
+    return "%s (%s)" % (path.parent.parent.name, path.parent.name)
+
+
+def _add_flat(out: dict[str, str], root: pathlib.Path) -> None:
+    """Layout docs §3: dataset `aste-ckpt-*` chứa thư mục `{tập}-seed{n}`."""
+    for d in sorted(root.glob("**/aste-ckpt-*/*-seed*")):
+        tap, _, seed = d.name.rpartition("-")
+        if not seed.startswith("seed") or not seed[4:].isdigit():
+            continue
+        if not (d / "config.json").exists():       # bỏ qua thư mục rỗng/hỏng
+            continue
+        out.setdefault("%s (%s)" % (tap, seed), str(d))
+
+
+def discover_checkpoints(runs: pathlib.Path,
+                         search_root: pathlib.Path | None = None) -> dict[str, str]:
     """{tên hiển thị: đường dẫn final/}.
 
     Tìm trong `runs` trước; nếu rỗng thì tìm trong `/kaggle/input` (Kaggle Dataset
     hoặc output session trước đã Add Input), vì checkpoint không nằm trong git.
+    Nhận cả hai layout: `runs/mvp/{tập}/seed{n}/final` (output session đã train) và
+    `aste-ckpt-{mô hình}/{tập}-seed{n}` (dataset đóng gói theo docs §3).
     """
     out: dict[str, str] = {}
     if runs.exists():
+        if "-seed" in runs.name and (runs / "config.json").exists():
+            tap, _, seed = runs.name.rpartition("-")
+            out.setdefault("%s (%s)" % (tap, seed), str(runs))
         for final in sorted(runs.glob("*/seed*/final")):
-            out[f"{final.parent.parent.name} ({final.parent.name})"] = str(final)
+            out.setdefault(_checkpoint_name(final), str(final))
     if out:
         return out
-    for final in sorted(pathlib.Path("/kaggle/input").glob("**/runs/mvp/*/seed*/final")):
-        name = "%s (%s)" % (final.parent.parent.name, final.parent.name)
-        out.setdefault(name, str(final))
+    root = pathlib.Path(search_root) if search_root else pathlib.Path("/kaggle/input")
+    for final in sorted(root.glob("**/runs/mvp/*/seed*/final")):
+        out.setdefault(_checkpoint_name(final), str(final))
+    if not out:
+        _add_flat(out, root)
     return out
 
 
