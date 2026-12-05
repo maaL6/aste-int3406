@@ -61,8 +61,22 @@ laptop_aspect_cate_list = [
     'laptop price'
 ]
 
-with open("force_tokens.json", 'r') as f:
-    force_tokens = json.load(f)
+def _load_force_tokens():
+    """Doc force_tokens.json; tra ve dict rong neu chua co.
+
+    File nay do main.py sinh ra trong lan chay dau (prefix_allowed_tokens_fn), nhung
+    const.py lai duoc import TRUOC khi code do chay. Neu file khong ton tai thi
+    `import const` chet voi FileNotFoundError. Tra dict rong de main.py tu sinh lai.
+    """
+    try:
+        with open("force_tokens.json", 'r') as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"cate_tokens": {}, "all_tokens": {},
+                "sentiment_tokens": {}, "special_tokens": []}
+
+
+force_tokens = _load_force_tokens()
 
 cate_list = {
     "rest14": rest_aspect_cate_list,
@@ -199,3 +213,21 @@ heuristic_orders = {
     'asqp': ['[A] [O] [C] [S]'],
     'acos': ['[A] [O] [C] [S]'],
 }
+
+# === MvP-ASTE-TOOLKIT: DMASTE registration ===
+# In-domain domains of DMASTE (Xu et al., Findings ACL 2023).  The four target
+# domains (book/pet/toy/grocery) only have dev/test splits and are listed for
+# completeness so that cross-domain evaluation can be configured later.
+DMASTE_ASTE_DOMAINS = [
+    "dmaste_electronics", "dmaste_fashion", "dmaste_beauty", "dmaste_home",
+    "dmaste_book", "dmaste_pet", "dmaste_toy", "dmaste_grocery",
+]
+_DMASTE_ORDERS = [
+    "[A] [O] [S]", "[O] [A] [S]", "[O] [S] [A]",
+    "[A] [S] [O]", "[S] [O] [A]", "[S] [A] [O]",
+]
+for _dmaste_data in DMASTE_ASTE_DOMAINS:
+    optim_orders_all.setdefault("aste", {})[_dmaste_data] = list(_DMASTE_ORDERS)
+    force_words.setdefault("aste", {})[_dmaste_data] = (
+        list(senttag2opinion.values()) + ["[SSEP]"])
+# === end MvP-ASTE-TOOLKIT ===
