@@ -48,11 +48,12 @@ def main():
 
     print("1. Zero-shot (bỏ khía cạnh ẩn)")
     ok = True
-    for d in TARGET:
+    # 4 miền đích theo kế hoạch nhóm; 4 miền nguồn thêm vào để benchmark đủ 8 miền của DMASTE
+    for d in TARGET + [x for x in ALL if x not in TARGET]:
         for split in ("dev", "test"):
             n, t, imp = convert(root / "dataset" / d / "{}.txt".format(split), OUT / "dmaste_zs" / d / "{}.txt".format(split), True)
-            print("   {:<8} {:<5} {:4d} câu  {:5d} bộ ba  (bỏ {} bộ ba ẩn)".format(d, split, n, t, imp))
-            if split == "test" and n != EXPECT_ZS[d]:
+            print("   {:<12} {:<5} {:4d} câu  {:5d} bộ ba  (bỏ {} bộ ba ẩn)".format(d, split, n, t, imp))
+            if split == "test" and d in EXPECT_ZS and n != EXPECT_ZS[d]:
                 ok = False
                 print("   !! khác số câu của MvP ({})".format(EXPECT_ZS[d]))
 

@@ -60,6 +60,10 @@ def predict_and_time(model, path_test, path_pred, work):
     lines = open(str(path_test), encoding="utf-8").readlines()
     one = work / "one_sentence.txt"
     one.write_text(lines[0], encoding="utf-8")
+    # Lần gọi đầu tiên còn gánh việc khởi động GPU và nạp cache BERT, nên chậm hơn hẳn các lần sau.
+    # Nếu lấy nó làm t_1_câu thì hiệu (t_cả_tập - t_1_câu) có thể âm (đã gặp: -8.58 ms ở 14lap seed 0).
+    # Gọi trước một lần không đo để hai lần đo sau cùng điều kiện.
+    model.predict(path_in=str(one), path_out=str(work / "one_pred.txt"))
     t0 = time.time()
     model.predict(path_in=str(one), path_out=str(work / "one_pred.txt"))
     t_one = time.time() - t0
@@ -88,6 +92,7 @@ def main():
     ap.add_argument("--tap", required=True, choices=["14lap", "14res", "15res", "16res"])
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--from-dir", help="thư mục một lần train cũ (chứa weights/model.tar.gz và pred.txt)")
+    ap.add_argument("--ckpt", help="chỉ dự đoán: file model.tar.gz (hoặc thư mục đã giải nén) của checkpoint đã train")
     ap.add_argument("--old-results", help="results_spanaste.jsonl cũ, để lấy bộ nhớ GPU đã đo lúc train")
     ap.add_argument("--keep-th", action="store_true", help="giữ các file .th (mặc định xoá, chỉ giữ model.tar.gz)")
     args = ap.parse_args()
@@ -99,7 +104,23 @@ def main():
     out_stats = out_log.with_name("seed{}.stats.json".format(seed))
     notes = []
 
-    if args.from_dir:
+    if args.ckpt:
+        # Chỉ có checkpoint, không có metrics.json/out.log/pred.txt của lần train: dự đoán lại tập test.
+        save_dir = ROOT / "outputs" / "span-aste" / tap / "seed_{}".format(seed)
+        if save_dir.exists():
+            shutil.rmtree(str(save_dir))
+        (save_dir / "weights").mkdir(parents=True)
+        dst = save_dir / "weights" / "model.tar.gz"
+        if Path(args.ckpt).is_dir():  # Kaggle có thể tự giải nén .tar.gz khi tạo Dataset: nén lại
+            import tarfile
+            with tarfile.open(str(dst), "w:gz", compresslevel=1) as tar:
+                for f in sorted(Path(args.ckpt).iterdir()):
+                    tar.add(str(f), arcname=f.name)
+        else:
+            shutil.copyfile(args.ckpt, str(dst))
+        mb_gpu = None
+        notes.append("chỉ dự đoán lại tập test từ checkpoint đã train")
+    elif args.from_dir:
         # /kaggle/input chỉ đọc, mà SpanModel.predict ghi temp_data/ vào thư mục mô hình: chép sang outputs/
         save_dir = ROOT / "outputs" / "span-aste" / tap / "seed_{}".format(seed)
         if save_dir.exists():
@@ -123,9 +144,11 @@ def main():
         mb_gpu = round(torch.cuda.max_memory_allocated() / 2 ** 20, 1)
 
     weights = save_dir / "weights"
-    metrics = json.load(open(str(weights / "metrics.json"), encoding="utf-8"))
+    metrics = {}
+    if (weights / "metrics.json").exists():
+        metrics = json.load(open(str(weights / "metrics.json"), encoding="utf-8"))
     phut_train = parse_duration(metrics.get("training_duration"))
-    if phut_train is None and not args.from_dir:
+    if phut_train is None and not args.from_dir and not args.ckpt:
         phut_train = round(wall, 2)
         notes.append("phut_train đo bằng đồng hồ quanh fit(), gồm cả nạp dữ liệu")
 
@@ -133,7 +156,10 @@ def main():
     work = ROOT / "outputs" / "span-aste" / "tmp_predict"
     work.mkdir(parents=True, exist_ok=True)
     new_pred = work / "{}_seed{}_pred.txt".format(tap, seed)
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
     ms = predict_and_time(model, path_test, new_pred, work)
+    mb_gpu_infer = round(torch.cuda.max_memory_allocated() / 2 ** 20, 1) if torch.cuda.is_available() else None
     preds = read_pred_file(new_pred)
     if args.from_dir and (save_dir / "pred.txt").exists():
         old = read_pred_file(save_dir / "pred.txt")
@@ -148,12 +174,14 @@ def main():
 
     clean_log(weights / "out.log", out_log)
     stats = {
-        "dev_f1": round(100 * metrics["best_validation_MEAN__relation_f1"], 2),
+        "dev_f1": (round(100 * metrics["best_validation_MEAN__relation_f1"], 2)
+                   if "best_validation_MEAN__relation_f1" in metrics else None),
         "best_epoch": metrics.get("best_epoch"),
         "phut_train": phut_train,
         "ms_moi_cau": ms,
         "trieu_tham_so": count_params(weights / "model.tar.gz"),
         "mb_gpu": mb_gpu,
+        "mb_gpu_infer": mb_gpu_infer,
         "test_f1_repo": test_f1_repo,
         "n_test": len(preds),
         "ngay": datetime.date.today().isoformat(),

@@ -82,7 +82,7 @@ def zeroshot(args):
     work = ROOT / "outputs" / "span-aste-dmaste" / "tmp"
     work.mkdir(parents=True, exist_ok=True)
     rows = []
-    for d in TARGET:
+    for d in (args.domains or TARGET):
         test = ZS / d / "test.txt"
         gold = read_gold(test)
         torch.cuda.reset_peak_memory_stats()
@@ -164,6 +164,8 @@ def main():
     z.add_argument("--tap", default="14lap", choices=["14lap", "14res", "15res", "16res"])
     z.add_argument("--seed", type=int, default=0)
     z.add_argument("--model-dir")
+    z.add_argument("--domains", nargs="+", choices=TARGET + IN_DOMAIN,
+                   help="các miền DMASTE cần chạy (mặc định: 4 miền đích)")
     i = sub.add_parser("indomain")
     i.add_argument("--domain", required=True, choices=IN_DOMAIN)
     i.add_argument("--seed", type=int, required=True)
