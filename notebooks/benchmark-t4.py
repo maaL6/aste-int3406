@@ -27,6 +27,10 @@ SMOKE = False        # True: chạy thử 14lap seed 0, một lượt, một mi�
 BRANCH = "main"
 REPEATS = 3
 RUN_DMASTE = True
+# Chạy ngoài Kaggle (ví dụ Colab): đặt ASTE_MODEL, ASTE_SMOKE, ASTE_INPUT, ASTE_WORK.
+MODEL = os.environ.get("ASTE_MODEL", MODEL)
+SMOKE = os.environ.get("ASTE_SMOKE", str(SMOKE)) in ("1", "True", "true")
+INPUT = os.environ.get("ASTE_INPUT", "/kaggle/input")
 
 TAPS = ["14lap", "14res", "15res", "16res"]
 SEEDS = [0, 1]
@@ -35,7 +39,7 @@ DMASTE_COMMIT = "1be462cd7dd1479b314cc85234a59e8bc7cdf89b"
 if SMOKE:
     TAPS, SEEDS, REPEATS, DOMAINS = ["14lap"], [0], 1, ["beauty"]
 
-WORK = "/kaggle/working"
+WORK = os.environ.get("ASTE_WORK", "/kaggle/working")
 TMP = "/tmp/aste-bench"
 ROOT = TMP + "/aste"            # repo nhóm, để ngoài /kaggle/working cho output gọn
 OUT = WORK + "/results"
@@ -120,15 +124,15 @@ def copy(src, dst):
 
 
 def find_input(pattern):
-    return sorted(glob.glob("/kaggle/input/**/" + pattern, recursive=True))
+    return sorted(glob.glob(INPUT + "/**/" + pattern, recursive=True))
 
 
 def setup():
     os.makedirs(TMP, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
     sh("nvidia-smi")
-    sh("find /kaggle/input -maxdepth 4 | head -80", check=False)
-    sh("df -h /tmp /kaggle/working | cat", check=False)
+    sh("find {} -maxdepth 4 | head -80".format(INPUT), check=False)
+    sh("df -h /tmp {} | cat".format(WORK), check=False)
     sh("rm -rf {0} && GIT_TERMINAL_PROMPT=0 git clone -q -b {1} https://github.com/maaL6/aste-int3406.git {0}".format(ROOT, BRANCH))
     commit = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], text=True).strip()
     gpu = subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True).strip().splitlines()
