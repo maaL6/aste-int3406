@@ -24,3 +24,6 @@ model_outputs/
 
 # trọng số allennlp (Span-ASTE)
 *.th
+
+# trọng số đã fine-tune (tải về để benchmark lại), không đưa vào git
+checkpoints/
