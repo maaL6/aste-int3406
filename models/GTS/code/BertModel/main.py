@@ -123,6 +123,8 @@ def test(args):
     with torch.no_grad():
         _, tokens, _, masks, _, _, _, _ = testset.get_batch(0)
         model(tokens, masks)
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
     test_start = time.time()
     precision, recall, f1, sentence_ids, triplets = eval(model, testset, args)
     test_seconds = time.time() - test_start
@@ -131,6 +133,8 @@ def test(args):
     common.save_stats(args, {
         'ms_moi_cau': 1000 * test_seconds / len(sentence_packs),
         'test_f1_repo': 100 * f1,
+        # đỉnh bộ nhớ GPU chỉ của phần dự đoán tập test
+        'mb_gpu_infer': torch.cuda.max_memory_allocated() / 2 ** 20 if torch.cuda.is_available() else 0,
     })
 
 
