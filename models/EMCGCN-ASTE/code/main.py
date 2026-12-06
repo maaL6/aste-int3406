@@ -290,9 +290,15 @@ def test(args):
     instances = load_data_instances(sentence_packs, post_vocab, deprel_vocab, postag_vocab, synpost_vocab, model_args)
     testset = DataIterator(instances, args)
     stats = {"trieu_tham_so": sum(p.numel() for p in model.parameters()) / 1e6}
+    cuda = str(args.device).startswith("cuda")
+    if cuda:
+        torch.cuda.reset_peak_memory_stats(args.device)
     precision, recall, f1 = eval(
         model, testset, args, export_predictions=True, stats=stats,
     )
+    # đỉnh bộ nhớ GPU chỉ của phần dự đoán tập test
+    stats["mb_gpu_infer"] = (torch.cuda.max_memory_allocated(args.device) / 1024**2
+                             if cuda else 0)
     stats.update({"test_p_repo": precision * 100, "test_r_repo": recall * 100,
                   "test_f1_repo": f1 * 100})
     if args.pred_path:

@@ -110,6 +110,8 @@ def main():
     output = []
     model_seconds = 0.0
     cuda = str(options.device).startswith("cuda")
+    if cuda:
+        torch.cuda.reset_peak_memory_stats(options.device)
     with torch.inference_mode():
         for batch_index in range(dataset.batch_count):
             if cuda:
@@ -144,6 +146,7 @@ def main():
         "test_p_chi_so": index_p, "test_r_chi_so": index_r, "test_f1_chi_so": index_f1,
         "batch_size": options.batch_size, "max_sequence_len": model_args.max_sequence_len,
         "ms_moi_cau": model_seconds * 1000 / len(gold),
+        "mb_gpu_infer": torch.cuda.max_memory_allocated(options.device) / 1024**2 if cuda else 0,
         "latency_scope": "batch transfer, model, argmax, CPU transfer; excludes preprocessing/decoding",
         "unknown_dependencies": unknown_dependencies, "dependency_count": dependency_count,
         "unknown_pos_pairs": unknown_pos_pairs, "pos_pair_count": pos_pair_count,

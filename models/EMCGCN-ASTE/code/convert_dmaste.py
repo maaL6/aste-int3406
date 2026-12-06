@@ -26,8 +26,12 @@ class RejectedRecord(ValueError):
         self.triplet_count = triplet_count
 
 
-def parse_record(line):
-    """Return tokens and inclusive endpoint triplets; reject an entire invalid sentence."""
+def parse_record(line, implicit_mode="reject"):
+    """Return tokens and inclusive endpoint triplets; reject an entire invalid sentence.
+
+    implicit_mode="reject" loại cả câu có thành phần ẩn (cách cũ). "drop" chỉ bỏ các bộ ba
+    ẩn và giữ câu nếu còn ít nhất một bộ ba, giống cách lọc của MvP và Span-ASTE.
+    """
     parts = line.rstrip("\r\n").split("####")
     if len(parts) != 3:
         raise RejectedRecord("malformed_record", "Expected sentence####triplets####subdomain")
@@ -52,6 +56,7 @@ def parse_record(line):
         if not isinstance(sentiment, str) or sentiment not in SENTIMENTS:
             raise RejectedRecord("invalid_sentiment", repr(sentiment), count)
         endpoints = []
+        triple_implicit = False
         for span in (aspect, opinion):
             if not isinstance(span, (list, tuple)) or len(span) not in (1, 2):
                 raise RejectedRecord("invalid_span", "Span must contain one index or two endpoints", count)
@@ -59,15 +64,20 @@ def parse_record(line):
                 raise RejectedRecord("invalid_span", "Span indices must be integers", count)
             if list(span) == [-1]:
                 implicit = True
+                triple_implicit = True
                 endpoints.extend([-1, -1])
                 continue
             start, end = span[0], span[-1]
             if not 0 <= start <= end < len(tokens):
                 raise RejectedRecord("invalid_span", f"Invalid endpoints {span} for {len(tokens)} tokens", count)
             endpoints.extend([start, end])
+        if triple_implicit and implicit_mode == "drop":
+            continue
         parsed.append(endpoints + [sentiment])
-    if implicit:
+    if implicit and implicit_mode == "reject":
         raise RejectedRecord("implicit", "At least one aspect or opinion is implicit", count)
+    if implicit and not parsed:
+        raise RejectedRecord("implicit", "Every triplet has an implicit aspect or opinion", count)
     return {"sentence": sentence.strip(), "tokens": tokens, "triplets": parsed,
             "subdomain": subdomain.strip()}
 
@@ -117,7 +127,8 @@ def make_records(record, sentence_id, parse_syntax):
     return model, gold
 
 
-def convert_split(source_path, output_dir, domain, split, tokenizer, parse_syntax, max_sequence_len):
+def convert_split(source_path, output_dir, domain, split, tokenizer, parse_syntax, max_sequence_len,
+                  implicit_mode="reject"):
     models, golds, rejected = [], [], []
     counts = Counter()
     source_bytes = source_path.read_bytes()
@@ -128,7 +139,7 @@ def convert_split(source_path, output_dir, domain, split, tokenizer, parse_synta
         sentence_id = f"dmaste-{domain}-{split}-{row_index}"
         counts["input_sentences"] += 1
         try:
-            record = parse_record(line)
+            record = parse_record(line, implicit_mode)
             check_tokenization(record, tokenizer, max_sequence_len)
         except RejectedRecord as error:
             counts[error.reason] += 1
@@ -169,6 +180,8 @@ def main():
     parser.add_argument("--bert_model_path", default="bert-base-uncased")
     parser.add_argument("--max_sequence_len", type=int, default=102)
     parser.add_argument("--spacy_model", default="en_core_web_sm")
+    parser.add_argument("--implicit", choices=["reject", "drop"], default="reject",
+                        help="reject: loại cả câu có thành phần ẩn; drop: chỉ bỏ bộ ba ẩn")
     parser.add_argument("--source_ref", default=None, help="Optional upstream commit used to download source")
     args = parser.parse_args()
     if args.max_sequence_len < 3:
@@ -206,7 +219,7 @@ def main():
         rows = []
         for domain, split, source_path in jobs:
             row = convert_split(source_path, stage / domain, domain, split, tokenizer,
-                                parse_syntax, args.max_sequence_len)
+                                parse_syntax, args.max_sequence_len, args.implicit)
             rows.append(row)
             print(f"{domain}/{split}: {row['kept_sentences']}/{row['input_sentences']} sentences retained ({row['coverage_percent']:.2f}%)", flush=True)
         (stage / "coverage.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
@@ -221,6 +234,7 @@ def main():
             "spacy_model": args.spacy_model, "spacy_model_version": nlp.meta.get("version"),
             "spacy_version": spacy.__version__,
             "transformers_version": importlib.metadata.version("transformers"),
+            "implicit_mode": args.implicit,
             "subset": "entire sentences with explicit aspect and opinion, valid spans and aligned BERT tokenization",
             "filter_order": list(REASONS),
             "triplet_count_note": "Malformed records whose annotations cannot be parsed have unknown triplet counts; inspect rejected records.",
