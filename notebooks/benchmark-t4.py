@@ -38,6 +38,8 @@ DOMAINS = ["electronics", "beauty", "fashion", "home", "book", "pet", "toy", "gr
 DMASTE_COMMIT = "1be462cd7dd1479b314cc85234a59e8bc7cdf89b"
 if SMOKE:
     TAPS, SEEDS, REPEATS, DOMAINS = ["14lap"], [0], 1, ["beauty"]
+if os.environ.get("ASTE_TAPS"):      # chia việc cho nhiều máy: mỗi máy một phần các tập
+    TAPS = os.environ["ASTE_TAPS"].split(",")
 
 WORK = os.environ.get("ASTE_WORK", "/kaggle/working")
 TMP = "/tmp/aste-bench"
