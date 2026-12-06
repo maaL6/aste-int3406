@@ -375,6 +375,11 @@ def run_span():
     span = ROOT + "/models/Span-ASTE"
     py = "/tmp/mc/bin/python"
     sh("bash models/Span-ASTE/kaggle_setup.sh", cwd=ROOT)
+    if os.environ.get("ASTE_SPAN_TORCH"):
+        # torch 1.7.0+cu102 không có kernel cho GPU đời mới (A100 = sm_80); ví dụ ASTE_SPAN_TORCH=1.7.1+cu110
+        sh("{} -m pip install -q torch=={} -f https://download.pytorch.org/whl/torch_stable.html".format(
+            py, os.environ["ASTE_SPAN_TORCH"]))
+        sh(py + " -c \"import torch; print('torch', torch.__version__, torch.cuda.get_arch_list())\"", check=False)
     sh("rm -rf {0}/results/preds/span-aste-dmaste {0}/results/logs/span-aste-dmaste".format(ROOT))
 
     def find_ckpt(tap, seed):
