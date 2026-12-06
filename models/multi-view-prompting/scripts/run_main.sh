@@ -21,6 +21,7 @@ set -ex
 #   OUT                   thư mục gốc ghi kết quả (mặc định: results/ của repo)
 #   NUM_PATH              số góc nhìn K (mặc định 5, paper dùng 5)
 #   PARALLEL              số run chạy cùng lúc (mặc định 1)
+#   GPU_ID                GPU của job đầu tiên (mặc định 0)
 #   MAX_SEQ_LENGTH        mặc định 200; DMASTE cần 256
 #   EVAL_BATCH_SIZE       mặc định 64; DMASTE để 32 cho khỏi OOM trên T4
 #   SAVE_DIR_TAG          thêm hậu tố vào thư mục run (dùng cho ablation theo K)
@@ -137,7 +138,7 @@ fi
 # chạy theo lô PARALLEL, mỗi job một GPU; lô xong mới sang lô tiếp.
 # Job chạy nền nên PHẢI tự ghi lại exit code: nếu main.py chết mà không ai kiểm tra
 # thì script vẫn "xong" và bước export chỉ báo MISSING, che mất lỗi thật trong log.
-gpu=0
+gpu=${GPU_ID:-0}   # GPU_ID: GPU cho job đầu tiên (dùng khi gọi từng job một trên máy 2 GPU)
 n=0
 LAST_SEED=0
 FAIL_MARK=$(mktemp)
