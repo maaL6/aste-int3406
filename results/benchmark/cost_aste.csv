@@ -1,0 +1,6 @@
+mo_hinh,so_lan_chay,so_checkpoint,ms_moi_cau_tb,ms_moi_cau_min,ms_moi_cau_max,mb_gpu_infer_dinh,smi_mb_dinh,smi_util_tb_khi_ban,smi_util_dinh,trieu_tham_so
+mvp,24,8,591.57,530.61,732.95,5323.21,14205,34.88,100,222.90
+span-aste,24,8,31.26,29.50,35.59,843.60,1947,22.51,42,110.25
+emcgcn,24,8,7.62,7.31,7.87,1793.49,2067,69.12,98,111.19
+gts-bert,24,8,28.26,25.91,30.96,6200.15,6431,89.55,100,111.88
+gts-bilstm,24,8,1.15,1.11,1.21,199.24,529,7.02,73,3.32

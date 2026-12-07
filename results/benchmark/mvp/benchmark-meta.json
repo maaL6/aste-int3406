@@ -1,0 +1,29 @@
+{
+ "mo_hinh_nhom": "mvp",
+ "commit": "f8e2e39",
+ "gpu": [
+  "Tesla T4"
+ ],
+ "smoke": false,
+ "repeats": 3,
+ "taps": [
+  "14lap",
+  "14res"
+ ],
+ "seeds": [
+  0,
+  1
+ ],
+ "domains": [
+  "electronics",
+  "beauty",
+  "fashion",
+  "home",
+  "book",
+  "pet",
+  "toy",
+  "grocery"
+ ],
+ "dmaste_commit": "1be462cd7dd1479b314cc85234a59e8bc7cdf89b",
+ "ngay": "2026-12-06 15:37:41 UTC"
+}

@@ -1,0 +1,31 @@
+{
+ "mo_hinh_nhom": "span-aste",
+ "commit": "ae81421",
+ "gpu": [
+  "Tesla T4"
+ ],
+ "smoke": false,
+ "repeats": 3,
+ "taps": [
+  "14lap",
+  "14res",
+  "15res",
+  "16res"
+ ],
+ "seeds": [
+  0,
+  1
+ ],
+ "domains": [
+  "electronics",
+  "beauty",
+  "fashion",
+  "home",
+  "book",
+  "pet",
+  "toy",
+  "grocery"
+ ],
+ "dmaste_commit": "1be462cd7dd1479b314cc85234a59e8bc7cdf89b",
+ "ngay": "2026-12-06 13:48:10 UTC"
+}
