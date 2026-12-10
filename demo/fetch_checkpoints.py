@@ -55,12 +55,13 @@ def fetch(model, tap, root=ROOT / "checkpoints"):
     download(url, archive)
     unpacked = path.parent / "final.part"
     shutil.rmtree(str(unpacked), ignore_errors=True)
+    unpacked.mkdir()
     with tarfile.open(str(archive)) as tar:
         for member in tar.getmembers():      # chỉ nhận file thường nằm ngay trong gói
             name = member.name[2:] if member.name.startswith("./") else member.name
             if member.isfile() and name and "/" not in name and not name.startswith("."):
-                member.name = name
-                tar.extract(member, str(unpacked))
+                with tar.extractfile(member) as source, open(str(unpacked / name), "wb") as out:
+                    shutil.copyfileobj(source, out, 1 << 20)
     unpacked.replace(path)
     archive.unlink()
     return path

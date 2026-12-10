@@ -85,20 +85,17 @@ def prefix_allowed_tokens(force_tokens, source_ids, batch_id, input_ids):
     return ret + tip["["] + [1]
 
 
-def ensure_force_tokens(tokenizer):
-    """const.py mở force_tokens.json ngay khi import; tạo trước nếu thiếu."""
-    path = SRC / "force_tokens.json"
-    if path.exists():
-        return
+def build_force_tokens(tokenizer):
+    """Bảng token dùng cho giải mã có ràng buộc, tính như `src/main.py` (không đọc force_tokens.json:
+    const.py tìm file đó theo thư mục hiện hành nên ở đây sẽ ra bảng rỗng)."""
     sentiment, special = [], []
     for w in ["great", "ok", "bad"]:
         sentiment.extend(tokenizer(w, return_tensors="pt")["input_ids"].tolist()[0])
     for w in ["[O", "[A", "[S", "[C", "[SS"]:
         special.extend(tokenizer(w, return_tensors="pt")["input_ids"].tolist()[0])
-    special = [t for t in special if t != 784]
-    path.write_text(json.dumps({"cate_tokens": {}, "all_tokens": {},
-                                "sentiment_tokens": {"aste": sentiment},
-                                "special_tokens": special}, indent=4), encoding="utf-8")
+    # bỏ "[" và, vì ASTE không có danh mục khía cạnh, bỏ cả "C"
+    special = [t for t in special if t != 784 and t not in TO_ID["AC"]]
+    return {"sentiment_tokens": {"aste": sentiment}, "special_tokens": special}
 
 
 class Worker(object):
@@ -121,9 +118,7 @@ class Worker(object):
         tokenizer = T5Tokenizer.from_pretrained(path)
         model = MyT5ForConditionalGeneration.from_pretrained(path).to(self.device).eval()
         if self.force_tokens is None:
-            ensure_force_tokens(tokenizer)
-            from const import force_tokens
-            self.force_tokens = force_tokens
+            self.force_tokens = build_force_tokens(tokenizer)
         self.models[tap] = (model, tokenizer)
         return self.models[tap]
 
