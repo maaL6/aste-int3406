@@ -106,12 +106,12 @@ def card(tokens, result):
         for t in result["triplets"]:
             chips.append(
                 '<span style="background:{};color:#111;border-radius:10px;padding:1px 8px;'
-                'margin-right:6px;white-space:nowrap">{} → {} · {}</span>'.format(
+                'display:inline-block;margin:2px 6px 2px 0;white-space:nowrap">{} → {} · {}</span>'.format(
                     COLORS[t["sentiment"]][0], html.escape(t["aspect"]), html.escape(t["opinion"]),
                     SENTIMENT_NAME[t["sentiment"]]))
         body = highlight(tokens, result["triplets"])
         body += '<div style="margin-top:6px;line-height:1.9">{}</div>'.format(
-            "".join(chips) or '<span style="opacity:.7">không tìm thấy bộ ba nào</span>')
+            " ".join(chips) or '<span style="opacity:.7">không tìm thấy bộ ba nào</span>')
         meta = "{:.0f} ms".format(result["ms"]) if result["ms"] >= 1 else "{:.2f} ms".format(result["ms"])
         if result["note"]:
             meta += " · " + result["note"]
