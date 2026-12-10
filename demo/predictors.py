@@ -347,12 +347,20 @@ class MvpPredictor(object):
 
 
 def find_span(tokens, text):
-    """Vị trí đầu tiên của cụm `text` trong câu (không phân biệt hoa thường), None nếu không thấy."""
-    words = text.lower().split()
+    """Vị trí đầu tiên của cụm `text` trong câu, None nếu không thấy. Không phân biệt hoa thường
+    và bỏ qua khoảng trắng, vì MvP sinh chữ nên "calf 's liver" có thể ra thành "calf's liver"."""
+    target = "".join(text.lower().split())
     lowered = [t.lower() for t in tokens]
-    for i in range(len(lowered) - len(words) + 1):
-        if words and lowered[i:i + len(words)] == words:
-            return (i, i + len(words) - 1)
+    if not target:
+        return None
+    for start in range(len(lowered)):
+        joined = ""
+        for end in range(start, len(lowered)):
+            joined += lowered[end]
+            if joined == target:
+                return (start, end)
+            if not target.startswith(joined):
+                break
     return None
 
 
