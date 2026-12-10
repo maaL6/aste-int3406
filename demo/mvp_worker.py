@@ -38,7 +38,7 @@ TO_ID = {"OT": [667], "AT": [188], "SP": [134], "AC": [254], "SS": [4256],
 
 
 def prefix_allowed_tokens(force_tokens, source_ids, batch_id, input_ids):
-    """Giải mã có ràng buộc — chép từ `src/main.py` (nhánh ASTE)."""
+    """Giải mã có ràng buộc: nhánh ASTE của `prefix_allowed_tokens_fn` trong `src/main.py`."""
     tip = TO_ID
     left = (input_ids == tip["["][0]).nonzero()
     right = (input_ids == tip["]"][0]).nonzero()
@@ -48,7 +48,8 @@ def prefix_allowed_tokens(force_tokens, source_ids, batch_id, input_ids):
     cur_id = input_ids[-1]
 
     if cur_id in tip["["]:
-        return force_tokens["special_tokens"]
+        # ASTE không có danh mục khía cạnh nên không cho sinh [C]
+        return [t for t in force_tokens["special_tokens"] if t not in tip["AC"]]
     if cur_id in tip["AT"] + tip["OT"] + tip["EP"] + tip["SP"] + tip["AC"]:
         return tip["]"]
     if cur_id in tip["SS"]:
@@ -60,15 +61,13 @@ def prefix_allowed_tokens(force_tokens, source_ids, batch_id, input_ids):
     cur_term = input_ids[last_left + 1]
 
     if cur_term in tip["SP"]:
-        ret = force_tokens["sentiment_tokens"]["aste"]
-    elif cur_term in tip["AT"]:
+        ret = list(force_tokens["sentiment_tokens"]["aste"])
+    elif cur_term in tip["AT"] or cur_term in tip["OT"]:
         ret = source_ids[batch_id].tolist()
     elif cur_term in tip["SS"]:
-        return [3] + tip["]"] + [1]
+        ret = [3] + tip["]"] + [1]
     elif cur_term in tip["AC"]:
-        raise ValueError("AC không dùng cho ASTE")
-    elif cur_term in tip["OT"]:
-        ret = source_ids[batch_id].tolist()
+        ret = list(tip["]"])
     else:
         raise ValueError(cur_term)
 
@@ -93,8 +92,7 @@ def build_force_tokens(tokenizer):
         sentiment.extend(tokenizer(w, return_tensors="pt")["input_ids"].tolist()[0])
     for w in ["[O", "[A", "[S", "[C", "[SS"]:
         special.extend(tokenizer(w, return_tensors="pt")["input_ids"].tolist()[0])
-    # bỏ "[" và, vì ASTE không có danh mục khía cạnh, bỏ cả "C"
-    special = [t for t in special if t != 784 and t not in TO_ID["AC"]]
+    special = [t for t in special if t != 784]
     return {"sentiment_tokens": {"aste": sentiment}, "special_tokens": special}
 
 
@@ -129,21 +127,20 @@ class Worker(object):
         tokens = sentence.lower().split()
         # thứ tự góc nhìn đã chọn cho đúng tập mà checkpoint được huấn luyện
         orders = optim_orders_all["aste"][MVP_NAME[tap]][:max(1, min(int(views), 6))]
-        raws = []
+        # mỗi góc nhìn là một dòng của batch, sinh một lượt như lúc chấm điểm
+        prompts = [" ".join(tokens + order.split()) for order in orders]
         with self.torch.no_grad():
-            for order in orders:
-                prompt = " ".join(tokens + order.split())
-                enc = tokenizer.batch_encode_plus([prompt], max_length=MAX_LENGTH, padding="longest",
-                                                  truncation=True, return_tensors="pt")
-                source_ids = enc["input_ids"].to(self.device)
-                allowed = partial(prefix_allowed_tokens, self.force_tokens, source_ids) \
-                    if constrained else None
-                outs = model.generate(input_ids=source_ids,
-                                      attention_mask=enc["attention_mask"].to(self.device),
-                                      max_length=MAX_LENGTH, num_beams=1, early_stopping=True,
-                                      return_dict_in_generate=True, output_scores=True,
-                                      prefix_allowed_tokens_fn=allowed)
-                raws.append(tokenizer.decode(outs.sequences[0], skip_special_tokens=True))
+            enc = tokenizer.batch_encode_plus(prompts, max_length=MAX_LENGTH, padding="longest",
+                                              truncation=True, return_tensors="pt")
+            source_ids = enc["input_ids"].to(self.device)
+            allowed = partial(prefix_allowed_tokens, self.force_tokens, source_ids) \
+                if constrained else None
+            outs = model.generate(input_ids=source_ids,
+                                  attention_mask=enc["attention_mask"].to(self.device),
+                                  max_length=MAX_LENGTH, num_beams=1, early_stopping=True,
+                                  return_dict_in_generate=True, output_scores=True,
+                                  prefix_allowed_tokens_fn=allowed)
+        raws = [tokenizer.decode(ids, skip_special_tokens=True) for ids in outs.sequences]
         quads = []
         for raw in raws:
             quads.extend(extract_spans_para(seq=raw, seq_type="pred"))
