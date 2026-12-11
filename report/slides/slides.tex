@@ -1,0 +1,474 @@
+% Slide thuyết trình bài tập lớn INT3406 (khoảng 10 phút).
+% Biên dịch: pdflatex slides.tex (chạy 2 lần), hoặc latexmk -pdf slides.tex
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+% ---------- thông tin nhóm: ĐIỀN TÊN THẬT VÀ MÃ SINH VIÊN ----------
+\newcommand{\tvA}{Thành viên A}  % GitHub: thuzhyen0406  (EMC-GCN)
+\newcommand{\tvB}{Thành viên B}  % GitHub: phuongphuongnguyen (Span-ASTE)
+\newcommand{\tvC}{Thành viên C}  % GitHub: Hezu06 (MvP)
+\newcommand{\tvD}{Thành viên D}  % GitHub: maaL (GTS, baseline, đánh giá)
+
+% ---------- giao diện ----------
+\definecolor{chinh}{HTML}{14284B}
+\definecolor{nhan}{HTML}{8B1A1A}
+\definecolor{xam}{HTML}{5A6270}
+\definecolor{nen}{HTML}{F2F4F7}
+\definecolor{tot}{HTML}{2F6B4F}
+\usetheme{Madrid}
+\useinnertheme{rectangles}
+\usecolortheme[named=chinh]{structure}
+\usefonttheme{professionalfonts}
+\usefonttheme[onlymath]{serif}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize items}[square]
+\setbeamertemplate{itemize subitem}{--}
+\setbeamercolor{block title}{fg=white,bg=chinh}
+\setbeamercolor{block body}{bg=nen}
+\setbeamercolor{author in head/foot}{fg=white,bg=chinh}
+\setbeamercolor{title in head/foot}{fg=chinh,bg=nen}
+\setbeamercolor{date in head/foot}{fg=chinh,bg=nen}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamerfont{title}{series=\bfseries,size=\Large}
+\setbeamerfont{footline}{size=\tiny}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
+\setlength{\tabcolsep}{5pt}
+\AtBeginSection[]{}
+
+\newcommand{\nhan}[1]{\textcolor{nhan}{\textbf{#1}}}
+\newcommand{\mo}[1]{\textcolor{xam}{#1}}
+\newcommand{\tb}[1]{\textbf{#1}}
+% khối bốn mục dùng chung cho các slide phương pháp
+\newcommand{\muc}[1]{\textcolor{chinh}{\textbf{#1}}}
+\newcommand{\dung}[1]{\textcolor{tot}{\textbf{#1}}}
+
+\title[So sánh các phương pháp ASTE]{So sánh các phương pháp trích xuất bộ ba\\khía cạnh -- ý kiến -- cảm xúc}
+\subtitle{Aspect Sentiment Triplet Extraction trên ASTE-Data-V2}
+\author[Nhóm 5]{\tvA \and \tvB \and \tvC \and \tvD}
+\institute[INT3406]{Bài tập lớn môn Xử lý ngôn ngữ tự nhiên (INT3406)\\[2pt]Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}
+\date{Tháng 12 năm 2026}
+
+\begin{document}
+
+% ------------------------------------------------------------------ 1
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+
+% ------------------------------------------------------------------ 2
+\section{Bài toán và dữ liệu}
+\begin{frame}{Bài toán: Aspect Sentiment Triplet Extraction}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \muc{Phát biểu.} Cho câu $X=(w_1,\dots,w_n)$, tìm tập
+      \[ T=\{(a_k,\,o_k,\,s_k)\}_{k=1}^{m},\quad s_k\in\{\mathrm{POS},\mathrm{NEG},\mathrm{NEU}\} \]
+      với $a_k$, $o_k$ là span khía cạnh và span ý kiến trong $X$.
+
+      \begin{block}{Ví dụ (14lap)}
+        \small\textit{Strong \textbf{build} though which really adds to its \textbf{durability} .}
+
+        \vspace{3pt}
+        $\rightarrow$ (build, strong, POS)\\
+        $\rightarrow$ (durability, strong, POS)
+      \end{block}
+
+      Ba bài toán con phải đúng đồng thời:
+      \begin{itemize}
+        \item tìm đúng \tb{biên} của khía cạnh và ý kiến;
+        \item \tb{ghép} đúng khía cạnh với ý kiến;
+        \item gán đúng \tb{cảm xúc} (POS, NEG, NEU).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \muc{Dữ liệu.} ASTE-Data-V2
+
+      \vspace{4pt}
+      \small
+      \begin{tabular}{lrrr}
+        \toprule
+        Tập & Train & Dev & Test \\
+        \midrule
+        14lap & 906 & 219 & 328 \\
+        14res & 1266 & 310 & 492 \\
+        15res & 605 & 148 & 322 \\
+        16res & 857 & 210 & 326 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{3pt}
+      \mo{\footnotesize Số câu. Laptop và nhà hàng, tiếng Anh.}
+
+      \vspace{8pt}
+      \normalsize\muc{Độ đo.} $P$, $R$, $F_1$ vi mô trên tập test; bộ ba đúng khi khớp \tb{cả ba} thành phần.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 3
+\section{Các phương pháp và giả thuyết}
+\begin{frame}{Bốn hướng tiếp cận}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Hướng & Phương pháp & Nguồn & Mô hình nền \\
+    \midrule
+    Cổ điển & Luật cú pháp + từ điển & nhóm tự viết & không mô hình nền \\
+                  & CRF + hồi quy logistic & nhóm tự viết & không mô hình nền \\
+    \addlinespace
+    Gán nhãn lưới & GTS-BiLSTM & Findings of EMNLP 2020 & GloVe + BiLSTM \\
+                  & GTS-BERT & Findings of EMNLP 2020 & BERT-base \\
+                  & \tb{EMC-GCN} & ACL 2022 & BERT-base \\
+    \addlinespace
+    Trích xuất theo span & \tb{Span-ASTE} & ACL 2021 & BERT-base \\
+    \addlinespace
+    Sinh văn bản & \tb{MvP} & ACL 2023 & T5-base \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{6pt}
+  \normalsize
+  \begin{itemize}
+    \item Ba paper chính (in đậm) đại diện ba hướng học sâu; GTS là mốc đời trước của hướng gán nhãn.
+    \item \tb{Luật}: 5 quan hệ trên cây phụ thuộc + từ điển Hu \& Liu. \nhan{Giả thuyết:} vài quan hệ cú pháp trực tiếp là đủ. Không cần dữ liệu, nhưng ý kiến chỉ dài một từ.
+    \item \tb{CRF}: CRF trích span, hai hồi quy logistic ghép cặp và gán cảm xúc. \nhan{Giả thuyết:} đặc trưng thủ công đủ để học biên và cặp. Rất nhanh, nhưng lỗi cộng dồn qua ba bước.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 4
+
+
+% ------------------------------------------------------------------ 5
+\begin{frame}{GTS: gán nhãn lưới (Wu và cs., 2020)}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \muc{Ý tưởng}
+      \begin{itemize}
+        \item Lập lưới từ $\times$ từ (nửa trên). Mỗi ô nhận một nhãn trong \{A, O, POS, NEU, NEG, N\}.
+        \item Ô trên đường chéo cho biết từ thuộc khía cạnh hay ý kiến; ô ngoài đường chéo cho biết cảm xúc của cặp.
+        \item Một mô hình, một bước; có vài vòng suy luận lặp để các ô tham khảo nhau.
+      \end{itemize}
+      \nhan{Giả thuyết:} gộp ba việc vào một lần gán nhãn sẽ tránh lỗi cộng dồn của cách làm nhiều bước.
+
+      \vspace{4pt}
+      \tb{Ưu điểm:} đơn giản, nhanh (BiLSTM: 1{,}2 ms/câu, 3{,}3 triệu tham số)\\
+      \tb{Hạn chế:} mỗi ô chỉ nhìn một cặp \emph{từ}: cụm nhiều từ phải đúng mọi ô mới ra đúng span
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.95cm,y=0.95cm,font=\scriptsize]
+        \foreach \w [count=\i from 0] in {battery,life,is,long}{
+          \node[anchor=east] at (-0.1,-\i-0.5) {\w};
+          \node[rotate=45,anchor=south west] at (\i+0.3,0.05) {\w};
+        }
+        \foreach \i/\j/\l/\c in {0/0/A/chinh!25,1/0/A/chinh!25,2/0/N/white,3/0/POS/tot!30,
+                                 1/1/A/chinh!25,2/1/N/white,3/1/POS/tot!30,
+                                 2/2/N/white,3/2/N/white,3/3/O/nhan!30}{
+          \draw[fill=\c] (\i,-\j) rectangle ++(1,-1);
+          \node at (\i+0.5,-\j-0.5) {\l};
+        }
+      \end{tikzpicture}
+
+      \vspace{2pt}
+      {\footnotesize\mo{(battery life, long, POS)}}
+
+      \vspace{8pt}
+      \raggedright\small Hai bản: \tb{GTS-BiLSTM} (GloVe) và \tb{GTS-BERT}. Chênh lệch giữa hai bản đo phần đóng góp của BERT.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 6
+\begin{frame}{EMC-GCN: lưới + cú pháp (Chen và cs., ACL 2022)}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \muc{Ý tưởng}
+      \begin{itemize}
+        \item Vẫn gán nhãn lưới, nhưng có \tb{10 loại quan hệ} giữa hai từ (thêm nhãn đầu/giữa span).
+        \item Biaffine attention tạo một đồ thị cho \emph{mỗi} loại quan hệ; GCN đa kênh lan truyền thông tin trên các đồ thị đó.
+        \item Đưa thêm 4 đặc trưng ngôn ngữ vào lưới: quan hệ phụ thuộc, tổ hợp từ loại, khoảng cách trên cây, khoảng cách vị trí.
+        \item Bước tinh chỉnh: dùng kết quả trích khía cạnh/ý kiến để sửa nhãn của cặp.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{block}{Giả thuyết}
+        Cú pháp và từ loại giúp nối đúng khía cạnh với ý kiến, nhất là khi hai bên \tb{ở xa nhau} hoặc một khía cạnh có nhiều ý kiến.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{8pt}
+  \tb{Ưu điểm:} nhanh nhất trong các mô hình BERT (7{,}6 ms/câu); nhãn đầu/giữa giúp tách span liền kề\\[2pt]
+  \tb{Hạn chế:} cần bộ phân tích cú pháp khi suy luận (câu phân tích lỗi thì không chạy được); vẫn quyết định theo từng cặp từ
+\end{frame}
+
+% ------------------------------------------------------------------ 7
+\begin{frame}{Span-ASTE: xét cả cụm từ (Xu và cs., ACL 2021)}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \muc{Ý tưởng}
+      \begin{itemize}
+        \item Liệt kê \tb{mọi span} đến độ dài cho trước; biểu diễn span = từ đầu + từ cuối + độ rộng.
+        \item Phân loại từng span: khía cạnh, ý kiến hay không hợp lệ.
+        \item \tb{Cắt tỉa hai kênh}: chỉ giữ các ứng viên khía cạnh và ý kiến có điểm cao nhất.
+        \item Ghép từng cặp (khía cạnh, ý kiến) còn lại, phân loại POS / NEG / NEU / không hợp lệ.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{block}{Giả thuyết}
+        Quyết định trên \tb{cả cụm} thay vì từng từ sẽ cho biên span chính xác hơn và cảm xúc nhất quán hơn với cụm nhiều từ.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{8pt}
+  \tb{Ưu điểm:} biên span là một quyết định duy nhất; ghép cặp nhìn được toàn bộ cụm\\[2pt]
+  \tb{Hạn chế:} số span tăng theo bình phương độ dài câu nên phải cắt tỉa: span bị loại sớm là mất hẳn; huấn luyện với batch 1
+\end{frame}
+
+% ------------------------------------------------------------------ 8
+\begin{frame}{MvP: sinh văn bản nhiều góc nhìn (Gou và cs., ACL 2023)}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \muc{Ý tưởng}
+      \begin{itemize}
+        \item T5 đọc câu và \tb{sinh ra} chuỗi bộ ba:\\
+          {\small\texttt{[A] battery life [O] long [S] great}}
+        \item Thứ tự các phần tử (\texttt{[A][O][S]}, \texttt{[O][A][S]}, \dots) là một ``góc nhìn''. Huấn luyện với nhiều thứ tự.
+        \item Suy luận: sinh với 5 thứ tự, \tb{bỏ phiếu}, giữ bộ ba được quá nửa số góc nhìn đồng ý.
+        \item Giải mã có ràng buộc: chỉ được sinh từ có trong câu.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{block}{Giả thuyết}
+        Mô hình sinh huấn luyện sẵn hiểu ngữ nghĩa tốt hơn; mỗi thứ tự sai một kiểu khác nhau nên bỏ phiếu sẽ \tb{loại được lỗi lẻ}.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{8pt}
+  \tb{Ưu điểm:} không cần thiết kế nhãn hay cắt tỉa; tận dụng tri thức của T5\\[2pt]
+  \tb{Hạn chế:} chậm (5 lượt sinh, 592 ms/câu), 223 triệu tham số; đầu ra là văn bản, không có vị trí trong câu
+\end{frame}
+
+% ------------------------------------------------------------------ 9
+\section{Thiết lập và kết quả}
+\begin{frame}{Thiết lập thực nghiệm}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \muc{Huấn luyện}
+      \begin{itemize}
+        \item Mã nguồn chính thức của tác giả, hyperparameters mặc định.
+        \item 4 tập $\times$ 2 seed (0 và 1) $=$ 8 lần chạy mỗi mô hình; 40 checkpoint.
+        \item Chọn checkpoint theo dev.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \muc{Đánh giá}
+      \begin{itemize}
+        \item Một script chung chấm mọi file dự đoán; không lấy số do từng repo in ra.
+        \item Báo cáo: trung bình 2 seed $\pm$ nửa khoảng cách hai seed.
+        \item Chỉ kết luận A hơn B khi \tb{cả hai seed} của A cao hơn cả hai seed của B.
+      \end{itemize}
+      \muc{Chi phí suy luận}
+      \begin{itemize}
+        \item Chạy lại cả 40 checkpoint trên cùng GPU Tesla T4, 3 lượt; dự đoán \tb{trùng khớp 40/40} với lần huấn luyện.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+% ------------------------------------------------------------------ 10
+\begin{frame}{Kết quả: F1 trên tập test và chi phí suy luận}
+  \small
+  {\footnotesize\tb{Bảng 1.} F1 (\%), trung bình 2 seed $\pm$ nửa khoảng cách hai seed; nhóm tự chạy toàn bộ. ms/câu đo trên Tesla T4.}\\[3pt]
+  \begin{tabular}{l@{\hspace{8pt}}cccc@{\hspace{10pt}}c@{\hspace{10pt}}r}
+    \toprule
+    Phương pháp & 14lap & 14res & 15res & 16res & Trung bình & ms/câu \\
+    \midrule
+    Luật cú pháp & 33.46 & 48.51 & 38.97 & 49.59 & 42.63 & -- \\
+    CRF & 44.94 & 57.34 & 50.21 & 57.45 & 52.49 & 0.3 \mo{(CPU)} \\
+    \addlinespace
+    GTS-BiLSTM & 44.72 {\scriptsize$\pm$ 0.81} & 63.48 {\scriptsize$\pm$ 0.15} & 53.15 {\scriptsize$\pm$ 0.69} & 60.81 {\scriptsize$\pm$ 0.70} & 55.54 & 1.2 \\
+    GTS-BERT & 54.77 {\scriptsize$\pm$ 0.66} & 68.83 {\scriptsize$\pm$ 1.85} & 58.30 {\scriptsize$\pm$ 0.36} & 66.14 {\scriptsize$\pm$ 0.09} & 62.01 & 28.3 \\
+    EMC-GCN & 57.87 {\scriptsize$\pm$ 0.51} & 70.54 {\scriptsize$\pm$ 0.36} & 60.00 {\scriptsize$\pm$ 0.06} & 67.25 {\scriptsize$\pm$ 2.08} & 63.92 & 7.6 \\
+    Span-ASTE & 58.22 {\scriptsize$\pm$ 0.18} & 72.51 {\scriptsize$\pm$ 0.18} & 63.31 {\scriptsize$\pm$ 1.50} & 69.25 {\scriptsize$\pm$ 0.71} & 65.82 & 31.3 \\
+    \tb{MvP} & \tb{63.09} {\scriptsize$\pm$ 0.09} & \tb{74.33} {\scriptsize$\pm$ 0.42} & \tb{66.40} {\scriptsize$\pm$ 0.07} & \tb{74.57} {\scriptsize$\pm$ 0.33} & \tb{69.60} & 591.6 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{6pt}
+  \normalsize
+  \begin{itemize}
+    \item \tb{MvP đứng đầu cả 4 tập}, cả hai seed đều cao hơn mọi mô hình khác; nhưng chậm hơn EMC-GCN \tb{78 lần}.
+    \item Thứ hạng trung bình: MvP $>$ Span-ASTE $>$ EMC-GCN $>$ GTS-BERT $>$ GTS-BiLSTM $>$ CRF $>$ luật.
+    \item Theo quy tắc hai seed: Span-ASTE chỉ hơn hẳn EMC-GCN ở 14res, 15res; EMC-GCN chỉ hơn hẳn GTS-BERT ở 14lap, 15res.
+    \item EMC-GCN cân bằng tốt nhất giữa tốc độ và điểm; CRF ngang GTS-BiLSTM trên 14lap.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 11
+
+
+% ------------------------------------------------------------------ 12
+\section{So sánh với kết quả công bố}
+\begin{frame}{So sánh với kết quả công bố}
+  \small
+  {\footnotesize\tb{Bảng 2.} Chênh lệch F1 giữa kết quả của nhóm và số công bố.}\\[3pt]
+  \begin{tabular}{l@{\hspace{10pt}}cccc@{\hspace{10pt}}c}
+    \toprule
+    & \multicolumn{4}{c}{F1 của nhóm $-$ F1 trong paper (điểm)} & \\
+    \cmidrule(lr){2-5}
+    Mô hình & 14lap & 14res & 15res & 16res & F1 paper (4 tập) \\
+    \midrule
+    GTS-BiLSTM & $-1.59$ & $+1.75$ & $+0.49$ & $+0.02$ & 46.31 / 61.73 / 52.66 / 60.79 \\
+    GTS-BERT & $+0.41$ & $+1.33$ & $-1.85$ & $-1.79$ & 54.36 / 67.50 / 60.15 / 67.93 \\
+    EMC-GCN & $-0.94$ & $-1.24$ & $-1.93$ & $-1.08$ & 58.81 / 71.78 / 61.93 / 68.33 \\
+    Span-ASTE & $-1.16$ & $+0.66$ & $+0.04$ & $-1.01$ & 59.38 / 71.85 / 63.27 / 70.26 \\
+    MvP & $-0.24$ & $+0.28$ & $+0.51$ & $+1.09$ & 63.33 / 74.05 / 65.89 / 73.48 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{3pt}
+  {\footnotesize\mo{Số của GTS trên V2 lấy từ paper Span-ASTE (paper gốc của GTS dùng bộ dữ liệu khác).}}
+
+  \vspace{8pt}
+  \normalsize
+  \begin{itemize}
+    \item \tb{Dựng lại được}: mọi ô lệch dưới 2 điểm, thứ hạng các mô hình giống paper.
+    \item MvP, Span-ASTE, GTS lệch cả hai chiều: cỡ dao động giữa các seed.
+    \item EMC-GCN thấp hơn đều ở cả 4 tập (0{,}9 đến 1{,}9 điểm). Nhóm chưa xác định được nguyên nhân duy nhất.
+    \item Khác biệt về điều kiện: nhóm chạy 2 seed (paper: 5 seed), thư viện mới hơn, và chấm bằng script chung so trên văn bản.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 13
+\section{Phân tích lỗi và giải thích kết quả}
+\begin{frame}{Phân tích lỗi: phân bố loại lỗi theo phương pháp}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          xbar stacked, width=7.4cm, height=5.8cm, bar width=8pt,
+          xmin=0, xmax=1650, xlabel={Số bộ ba đáp án bị lỡ (gộp 4 tập test, 2534 bộ ba)},
+          label style={font=\scriptsize}, tick label style={font=\scriptsize},
+          symbolic y coords={Luật,CRF,GTS-BiLSTM,GTS-BERT,EMC-GCN,Span-ASTE,MvP},
+          ytick=data, y dir=reverse,
+          legend style={font=\scriptsize,at={(0.98,0.03)},anchor=south east,draw=none,fill=white,fill opacity=0.8,text opacity=1},
+          legend cell align=left, reverse legend,
+          xmajorgrids, grid style={gray!20},
+        ]
+          \addplot[fill=xam!45,draw=none] coordinates {(1256,Luật) (864,CRF) (908,GTS-BiLSTM) (505,GTS-BERT) (429.5,EMC-GCN) (510.5,Span-ASTE) (353.5,MvP)};
+          \addplot[fill=chinh,draw=none] coordinates {(239,Luật) (199,CRF) (222,GTS-BiLSTM) (272.5,GTS-BERT) (225.5,EMC-GCN) (137,Span-ASTE) (195,MvP)};
+          \addplot[fill=nhan,draw=none] coordinates {(56,Luật) (152,CRF) (123.5,GTS-BiLSTM) (168.5,GTS-BERT) (165.5,EMC-GCN) (189,Span-ASTE) (132,MvP)};
+          \addplot[fill=tot,draw=none] coordinates {(7,Luật) (34,CRF) (11.5,GTS-BiLSTM) (21.5,GTS-BERT) (21.5,EMC-GCN) (22.5,Span-ASTE) (57,MvP)};
+          \legend{Bỏ sót,Sai biên,Sai cảm xúc,Sai cặp}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \begin{itemize}
+        \item \tb{Bỏ sót} quyết định thứ hạng: 1256 (luật) $\rightarrow$ 505 (GTS-BERT) $\rightarrow$ 354 (MvP).
+        \item \tb{BERT} thay GloVe: bỏ sót giảm 44\% (908 $\rightarrow$ 505), recall tăng 12 điểm.
+        \item \tb{Span-ASTE} ít sai biên nhất (137, bằng nửa GTS-BERT), nhưng bỏ sót ngang GTS-BERT: cái giá của cắt tỉa.
+        \item \tb{EMC-GCN} bỏ sót ít hơn GTS-BERT, đổi lại dự đoán thừa nhiều nhất trong các mô hình BERT (577).
+        \item \tb{MvP} sai cặp nhiều gấp 2{,}5 lần các mô hình khác (57): đầu ra không gắn với vị trí trong câu.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 14
+
+
+% ------------------------------------------------------------------ 15
+\begin{frame}{Đối chiếu giả thuyết với kết quả}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}p{1.7cm}>{\raggedright}p{4.0cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}
+    \toprule
+    Phương pháp & Giả thuyết & Kết quả \\
+    \midrule
+    Luật & Vài quan hệ cú pháp là đủ & \nhan{Không đủ}: P 50, R 38; bỏ sót chiếm 81\% số lỗi; ý kiến nhiều từ F1 $=0$ \\
+    CRF & Đặc trưng thủ công học được biên và cặp & \tb{Một phần}: hơn luật 10 điểm, ngang GTS-BiLSTM trên 14lap, nhưng dự đoán thừa nhiều nhất (632) \\
+    GTS & Gán nhãn một bước tránh lỗi cộng dồn & \tb{Một phần}: BiLSTM chỉ hơn CRF 3 điểm; phần lớn lợi ích đến từ BERT ($+6{,}5$ điểm) \\
+    EMC-GCN & Cú pháp giúp cặp xa và một--nhiều & \dung{Đúng}, mức vừa phải: $+3{,}6$ và $+4{,}9$ so với GTS-BERT; trung bình $+1{,}9$ \\
+    Span-ASTE & Xét cả cụm cho biên chính xác hơn & \dung{Đúng}: sai biên ít nhất; ý kiến nhiều từ hơn EMC-GCN 3{,}8 điểm; đổi lại bỏ sót nhiều \\
+    MvP & T5 + bỏ phiếu loại lỗi lẻ & \dung{Đúng} về tổng thể ($+3{,}8$ so với Span-ASTE); riêng bỏ phiếu đóng góp nhỏ: K=1 $\rightarrow$ K=5 chỉ $+0{,}8$ điểm \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{8pt}
+  \normalsize
+  \nhan{Kết luận chính:} thứ hạng chủ yếu do \tb{mô hình nền} quyết định (không có $\rightarrow$ BERT $\rightarrow$ T5); cách đóng khung bài toán (lưới, span, sinh) quyết định \tb{kiểu lỗi}.
+\end{frame}
+
+% ------------------------------------------------------------------ 16
+
+
+% ------------------------------------------------------------------ 17
+\section{Kết luận và phân công}
+\begin{frame}{Kết luận}
+  \begin{itemize}
+    \setlength{\itemsep}{5pt}
+    \item Dựng lại được 5 mô hình của 4 paper trên ASTE-Data-V2, mọi kết quả lệch \tb{dưới 2 điểm F1} so với công bố.
+    \item \tb{MvP tốt nhất} trên cả 4 tập (F1 trung bình 69{,}6), nhưng chậm hơn EMC-GCN 78 lần.
+    \item \tb{EMC-GCN} là lựa chọn hợp lý khi cần tốc độ; \tb{Span-ASTE} khi cần biên span chính xác.
+    \item Mô hình nền quyết định điểm số, cách đóng khung quyết định kiểu lỗi.
+    \item Phần còn khó với mọi mô hình: ý kiến nhiều từ, cặp ở xa nhau, nhãn NEU.
+    \item Phần mở rộng: thử số góc nhìn của MvP; demo Gradio trên Colab chạy trực tiếp 6 phương pháp trên câu tự nhập.
+  \end{itemize}
+
+  \vspace{10pt}
+  \muc{Hạn chế}
+  \begin{itemize}
+    \item Chỉ 2 seed mỗi cấu hình, nên nhiều cặp mô hình chưa phân biệt được.
+    \item Không dò siêu tham số; GTS huấn luyện trên GPU khác nên không so được thời gian huấn luyện.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 18
+\begin{frame}{Phân chia công việc}
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}p{2.6cm}p{3.6cm}p{7.2cm}@{}}
+    \toprule
+    Thành viên & Mô hình phụ trách & Việc khác \\
+    \midrule
+    \tvA & EMC-GCN & Sửa mã cho thư viện mới, huấn luyện 8 lần chạy; chuẩn bị dữ liệu và chạy EMC-GCN trên DMASTE \\
+    \tvB & Span-ASTE & Dựng môi trường Python 3.7; công cụ phân tích lỗi dùng chung; Span-ASTE trên DMASTE \\
+    \tvC & MvP & Thử số góc nhìn K; phân tích lỗi MvP; MvP trên DMASTE; bản demo đầu tiên \\
+    \tvD & GTS-BiLSTM, GTS-BERT, luật, CRF & Script đánh giá chung và quy ước; chạy lại 40 checkpoint trên T4, bảng so sánh và chi phí; demo Gradio/Colab; ghép báo cáo, slide \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{8pt}
+  \normalsize
+  Mỗi người tự viết phần báo cáo và giải thích lỗi của mô hình mình chạy.
+
+  \vspace{4pt}
+  {\footnotesize\mo{Mã nguồn và toàn bộ file dự đoán: \texttt{github.com/maaL6/aste-int3406}}}
+\end{frame}
+
+% ------------------------------------------------------------------ phụ lục
+
+
+
+
+\end{document}
