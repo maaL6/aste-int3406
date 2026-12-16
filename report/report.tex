@@ -191,7 +191,7 @@ Bảng~\ref{tab:methods} liệt kê bảy phương pháp. Với mỗi phương p
 
 \subsection{MvP: sinh văn bản với nhiều góc nhìn}
 
-\paragraph{Ý tưởng.} MvP \cite{mvp} dùng T5 để sinh trực tiếp chuỗi bộ ba, ví dụ ``\texttt{[A] battery life [O] long [S] great}''. Thứ tự các phần tử trong chuỗi đích (chẳng hạn \texttt{[A][O][S]} hay \texttt{[O][A][S]}) được coi là một ``góc nhìn'' và được nối vào câu đầu vào làm lời nhắc. Mô hình được huấn luyện với nhiều thứ tự. Khi suy luận, mô hình sinh với $K=5$ thứ tự rồi bỏ phiếu: bộ ba nào xuất hiện ở ít nhất 3 trong 5 góc nhìn thì được giữ. Việc giải mã có ràng buộc, chỉ cho sinh các từ có trong câu.
+\paragraph{Ý tưởng.} MvP \cite{mvp} dùng T5 để sinh trực tiếp chuỗi bộ ba, ví dụ ``\texttt{[A] battery life [O] long [S] great}''; nếu câu có nhiều bộ ba, các bộ ba được nối với nhau bằng \texttt{[SSEP]} trong cùng một chuỗi đích. Thứ tự các phần tử trong chuỗi đích (chẳng hạn \texttt{[A][O][S]} hay \texttt{[O][A][S]}) được coi là một ``góc nhìn'' và được nối vào câu đầu vào làm lời nhắc. Với ASTE có 6 hoán vị; thứ tự được xếp hạng sẵn theo entropy trên tập train (mã chép sẵn danh sách, không tính lại). Mô hình được huấn luyện với 5 thứ tự đầu. Khi suy luận, mô hình sinh với $K=5$ thứ tự rồi bỏ phiếu: bộ ba nào xuất hiện ở ít nhất 3 trong 5 góc nhìn thì được giữ. Việc giải mã có ràng buộc, chỉ cho sinh các từ có trong câu.
 
 \paragraph{Giả thuyết.} Mô hình sinh huấn luyện sẵn hiểu ngữ nghĩa tốt hơn; mỗi thứ tự sinh mắc lỗi theo một kiểu khác nhau, nên bỏ phiếu loại được các lỗi lẻ.
 
@@ -535,7 +535,7 @@ Ba ví dụ trong bảng~\ref{tab:emcgcn-errors} minh họa sai biên, sai cảm
 
 Span-ASTE cũng có số lỗi sai cảm xúc cao nhất (189). Tính trên các cặp đã trích đúng cả hai span, tỉ lệ gán sai cảm xúc là 10{,}1\%, so với 9{,}7\% của GTS-BERT, 8{,}9\% của EMC-GCN và 6{,}8\% của MvP. Gần một nửa số lỗi này (46\%) rơi vào các bộ ba NEU, dù NEU chỉ chiếm 7\% số bộ ba.
 
-\paragraph{MvP.} MvP có ít lỗi nhất về tổng thể. Điểm khác biệt là số lỗi sai cặp cao gấp khoảng 2{,}5 lần các mô hình khác (57 so với khoảng 22). Mô hình sinh ra văn bản tự do, không gắn với vị trí trong câu, nên khi câu có nhiều khía cạnh và nhiều ý kiến, mô hình dễ ghép nhầm một ý kiến đúng với một khía cạnh đúng khác.
+\paragraph{MvP.} MvP có ít lỗi nhất về tổng thể. Điểm khác biệt là số lỗi sai cặp cao gấp khoảng 2{,}5 lần các mô hình BERT khác (57 so với khoảng 22). Mô hình sinh ra văn bản tự do, không gắn với vị trí trong câu, nên khi câu có nhiều khía cạnh và nhiều ý kiến, mô hình dễ ghép nhầm một ý kiến đúng với một khía cạnh đúng khác. Giải mã có ràng buộc hoạt động đúng: sai định dạng bằng 0 ở cả 8 lần chạy (4 tập, 2 seed).
 
 \subsection{Kết quả theo nhóm trường hợp}
 
@@ -669,7 +669,7 @@ Cần lưu ý rằng MvP khác các mô hình BERT cùng lúc ở ba điểm (m�
 \subsection{Số góc nhìn của MvP}
 \label{sec:k}
 
-Nhóm dùng lại checkpoint seed 0 của MvP và thay đổi số góc nhìn $K$ lúc suy luận (bảng~\ref{tab:k}). Thời gian suy luận tăng tuyến tính theo $K$.
+Nhóm dùng lại checkpoint seed 0 của MvP và thay đổi số góc nhìn $K$ lúc suy luận (bảng~\ref{tab:k}); với $K$ nhỏ, mã lấy $K$ thứ tự đầu trong danh sách đã xếp hạng sẵn. Về mặt cơ chế, mỗi góc nhìn là một lượt sinh nên thời gian suy luận được kỳ vọng tăng tuyến tính theo $K$; thí nghiệm này chỉ đo F1, không đo lại thời gian.
 
 \begin{table}[h]
   \centering
@@ -693,14 +693,14 @@ Nhóm dùng lại checkpoint seed 0 của MvP và thay đổi số góc nhìn $K
 \begin{itemize}
   \item Với $K=1$, không có bỏ phiếu, MvP vẫn đạt 68{,}91 điểm, cao hơn Span-ASTE. Vậy phần lớn lợi thế của MvP đến từ mô hình sinh, không phải từ bỏ phiếu.
   \item $K=2$ cho kết quả xấu nhất. Ngưỡng bỏ phiếu trong mã gốc là ``số phiếu $\geq K/2$'', với $K=2$ thành ``$\geq 1$'', tức bộ ba nào một trong hai góc nhìn sinh ra cũng được giữ. Bước bỏ phiếu khi đó lấy hợp của hai góc nhìn, nên lỗi của một góc nhìn không bị loại.
-  \item Từ $K=3$, bỏ phiếu có tác dụng lọc. $K=5$ hơn $K=1$ 0{,}84 điểm trung bình nhưng tốn gấp 5 lần thời gian. Trên 14lap, $K=1$ và $K=3$ còn nhỉnh hơn $K=5$, nhưng chênh lệch 0{,}3 điểm trên 328 câu là quá nhỏ để kết luận.
+  \item Từ $K=3$, bỏ phiếu có tác dụng lọc. $K=5$ hơn $K=1$ 0{,}84 điểm trung bình nhưng phải sinh gấp 5 lần số chuỗi. Trên 14lap, $K=1$ và $K=3$ còn nhỉnh hơn $K=5$, nhưng chênh lệch 0{,}3 điểm trên 328 câu là quá nhỏ để kết luận.
 \end{itemize}
 
-Một cấu hình hợp lý khi cần tốc độ là $K=1$: giữ được gần hết chất lượng với một phần năm thời gian.
+Một cấu hình hợp lý khi cần tốc độ là $K=1$: giữ được gần hết chất lượng với số lượt sinh bằng một phần năm.
 
 \subsection{Kiểm tra khác miền trên DMASTE}
 
-Nhóm lấy các checkpoint đã huấn luyện trên ASTE-Data-V2 và chạy thẳng trên tập test của 8 miền trong DMASTE \cite{dmaste}, không huấn luyện thêm. Bước tiền xử lý bỏ các bộ ba có khía cạnh hoặc ý kiến ẩn và giữ câu còn ít nhất một bộ ba tường minh. Với EMC-GCN, benchmark dùng chế độ \texttt{--implicit drop}, không loại cả câu chỉ vì câu chứa một bộ ba ẩn; tiếp đó loại câu vượt 102 BERT token (kể cả token đặc biệt) hoặc không đạt kiểm tra căn chỉnh WordPiece giữa tokenization toàn câu và từng từ.
+Nhóm lấy các checkpoint đã huấn luyện trên ASTE-Data-V2 và chạy thẳng trên tập test của 8 miền trong DMASTE \cite{dmaste}, không huấn luyện thêm. Bước tiền xử lý bỏ các bộ ba có khía cạnh ẩn và giữ câu còn ít nhất một bộ ba tường minh. Với MvP, nhóm chạy DMASTE với độ dài tối đa 256 token thay vì 200 để tránh cắt câu dài. Với EMC-GCN, benchmark dùng chế độ \texttt{--implicit drop}, không loại cả câu chỉ vì câu chứa một bộ ba ẩn; tiếp đó loại câu vượt 102 BERT token (kể cả token đặc biệt) hoặc không đạt kiểm tra căn chỉnh WordPiece giữa tokenization toàn câu và từng từ.
 
 Đặc trưng cú pháp được tạo bằng spaCy \texttt{en\_core\_web\_sm} trên danh sách token gốc, giữ nguyên vị trí span. Khi suy luận, EMC-GCN dùng lại checkpoint và bốn vocabulary đặc trưng của tập nguồn; các bộ ba gold được loại khỏi đầu vào mô hình và chỉ dùng để chấm điểm. Cả ba mô hình được chấm trên giao các câu có dự đoán ở mọi cấu hình. Tập câu chung này chiếm 75{,}89--83{,}81\% số câu còn bộ ba tường minh của từng miền, không phải toàn bộ tập test DMASTE gốc.
 
@@ -818,7 +818,7 @@ Nhóm đã dựng lại năm mô hình của bốn paper trên ASTE-Data-V2, v�
     \midrule
     \tvA & EMC-GCN & Sửa mã cho thư viện mới, huấn luyện trên 4 tập $\times$ 2 seed; chuẩn bị dữ liệu và kiểm tra zero-shot hai checkpoint 14res seed 0 và 1 trên Beauty/Electronics của DMASTE; kiểm chứng dữ liệu, coverage và điểm chấm \\
     \raggedright\tvB & Span-ASTE & Dựng môi trường Python 3.7, huấn luyện trên 4 tập $\times$ 2 seed; viết công cụ phân tích lỗi dùng chung; phân tích lỗi Span-ASTE và chọn ví dụ so sánh bốn mô hình; chạy Span-ASTE trên DMASTE (zero-shot và huấn luyện trên từng miền) \\
-    \tvC & MvP & Thử số góc nhìn $K$; phân tích lỗi MvP; chạy MvP trên DMASTE; bản demo đầu tiên \\
+    \tvC & MvP & Huấn luyện trên 4 tập $\times$ 2 seed; thử số góc nhìn $K$; phân tích lỗi MvP; chạy MvP trên DMASTE; bản demo đầu tiên \\
     \tvD & GTS-BiLSTM, GTS-BERT, luật, CRF & Script đánh giá chung và quy ước chung; chạy lại 40 checkpoint trên T4, lập bảng so sánh và bảng chi phí; demo Gradio trên Colab; ghép báo cáo và slide \\
     \bottomrule
   \end{tabular}
