@@ -24,6 +24,7 @@ Các file chính đã có:
 | `docs/quy-uoc-chung.md` | Tên gọi, format file dự đoán, cách chấm, cách đo chi phí |
 | `eval/aste_eval.py` | Script đánh giá chung, hàm ghi file dự đoán và hàm tra `id`; test ở `eval/test_aste_eval.py` |
 | `models/GTS/run.sh` | Huấn luyện hoặc dự đoán GTS-BERT, GTS-BiLSTM trên một tập với một seed |
+| `models/GTS/predict.py` | Dự đoán bộ ba cho câu tự nhập bằng checkpoint GTS (đặt ở `checkpoints/{mô hình}/{tập}-seed{n}.pt`) |
 | `baselines/rule.py`, `baselines/crf.py` | Hai baseline, cách chạy ghi trong `baselines/README.md` |
 | `notebooks/gts-bert.ipynb`, `notebooks/gts-bilstm.ipynb` | Notebook huấn luyện GTS trên Kaggle |
 | `notebooks/mvp.ipynb` | Notebook huấn luyện MvP trên Kaggle (train + ablation + DMASTE, gọi `scripts/run_main.sh`) |
