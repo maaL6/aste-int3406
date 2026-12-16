@@ -1,0 +1,2 @@
+mo_hinh,so_lan_chay,so_checkpoint,ms_moi_cau_tb,ms_moi_cau_min,ms_moi_cau_max,mb_gpu_infer_dinh,smi_mb_dinh,smi_util_tb_khi_ban,smi_util_dinh,trieu_tham_so
+emcgcn,64,8,3.37,2.93,4.64,1711.96,2448,38.44,82,
