@@ -29,12 +29,12 @@
 % ---------- thông tin nhóm: ĐIỀN TÊN THẬT VÀ MÃ SINH VIÊN ----------
 \newcommand{\tvA}{Nguyễn Thị Thu Huyền}  % GitHub: thuzhyen0406  (EMC-GCN)
 \newcommand{\tvB}{Nguyễn Thị Phương}  % GitHub: phuongphuongnguyen (Span-ASTE)
-\newcommand{\tvC}{Thành viên C}  % GitHub: Hezu06 (MvP)
-\newcommand{\tvD}{Thành viên D}  % GitHub: maaL (GTS, baseline, đánh giá)
+\newcommand{\tvC}{Nguyễn Trung Hiếu}  % GitHub: Hezu06 (MvP)
+\newcommand{\tvD}{Trần Đức Lâm}  % GitHub: maaL (GTS, baseline, đánh giá)
 \newcommand{\msvA}{24021523}
 \newcommand{\msvB}{23021668}
-\newcommand{\msvC}{MSSV}
-\newcommand{\msvD}{MSSV}
+\newcommand{\msvC}{24020128}
+\newcommand{\msvD}{24020197}
 
 \newcommand{\tb}[1]{\textbf{#1}}
 \newcommand{\sai}[1]{{\scriptsize$\pm$\,#1}}
@@ -62,7 +62,7 @@
     \tvC & \msvC \\
     \tvD & \msvD \\[8pt]
     \textbf{Giảng viên} & \\
-    \multicolumn{2}{l}{(điền tên giảng viên)} \\
+    \multicolumn{2}{l}{TS. Vương Thị Hải Yến} \\
   \end{tabular}
   \vfill
   {\large Hà Nội, tháng 12 năm 2026\par}
@@ -191,7 +191,7 @@ Bảng~\ref{tab:methods} liệt kê bảy phương pháp. Với mỗi phương p
 
 \subsection{MvP: sinh văn bản với nhiều góc nhìn}
 
-\paragraph{Ý tưởng.} MvP \cite{mvp} dùng T5 để sinh trực tiếp chuỗi bộ ba, ví dụ ``\texttt{[A] battery life [O] long [S] great}''. Thứ tự các phần tử trong chuỗi đích (chẳng hạn \texttt{[A][O][S]} hay \texttt{[O][A][S]}) được coi là một ``góc nhìn'' và được nối vào câu đầu vào làm lời nhắc. Mô hình được huấn luyện với nhiều thứ tự. Khi suy luận, mô hình sinh với $K=5$ thứ tự rồi bỏ phiếu: bộ ba nào xuất hiện ở ít nhất một nửa số góc nhìn thì được giữ. Việc giải mã có ràng buộc, chỉ cho sinh các từ có trong câu.
+\paragraph{Ý tưởng.} MvP \cite{mvp} dùng T5 để sinh trực tiếp chuỗi bộ ba, ví dụ ``\texttt{[A] battery life [O] long [S] great}''. Thứ tự các phần tử trong chuỗi đích (chẳng hạn \texttt{[A][O][S]} hay \texttt{[O][A][S]}) được coi là một ``góc nhìn'' và được nối vào câu đầu vào làm lời nhắc. Mô hình được huấn luyện với nhiều thứ tự. Khi suy luận, mô hình sinh với $K=5$ thứ tự rồi bỏ phiếu: bộ ba nào xuất hiện ở ít nhất 3 trong 5 góc nhìn thì được giữ. Việc giải mã có ràng buộc, chỉ cho sinh các từ có trong câu.
 
 \paragraph{Giả thuyết.} Mô hình sinh huấn luyện sẵn hiểu ngữ nghĩa tốt hơn; mỗi thứ tự sinh mắc lỗi theo một kiểu khác nhau, nên bỏ phiếu loại được các lỗi lẻ.
 
@@ -624,9 +624,9 @@ Hai câu không khó với các mô hình khác. Ở câu 4, ý kiến là một
   \item \textit{User upgradeable RAM and HDD.} \\
   Đáp án \bb{ram}{upgradeable}{POS} và \bb{hdd}{upgradeable}{POS}. Chỉ MvP đúng. EMC-GCN và Span-ASTE không đưa ra bộ ba nào; GTS-BERT cho \bb{upgradeable ram}{user}{POS}. Câu cụt, không có động từ, ý kiến đứng trước và dùng chung cho hai khía cạnh. Các mô hình trích xuất không chọn được span nào hợp lý, còn MvP sinh ra cả hai bộ ba.
   \item \textit{Everything from the eggs benedict to the mussels and even the hamburger were done well and very tasty.} \\
-  Đáp án gồm sáu bộ ba POS: mỗi khía cạnh (eggs benedict, mussels, hamburger) đi với cả ``well'' và ``tasty''. MvP chỉ sinh ba bộ ba, mỗi khía cạnh một ý kiến, nên mắc ba lỗi sai cặp; lỗi này lặp lại ở cả hai seed. Các mô hình trích xuất ghép gần đủ các cặp nhưng lấy ``done well'' thay cho ``well''. Đây là kiểu lỗi đặc trưng của MvP trong bảng~\ref{tab:err}. Khác với các mô hình trích xuất, mô hình sinh không xét lần lượt mọi cặp khía cạnh--ý kiến, nên dễ bỏ cặp khi một khía cạnh đi với nhiều ý kiến.
+  Đáp án gồm sáu bộ ba POS: mỗi khía cạnh (eggs benedict, mussels, hamburger) đi với cả ``well'' và ``tasty''. MvP chỉ sinh ba bộ ba, mỗi khía cạnh một ý kiến, và cả ba đều đúng; ba bộ ba còn lại bị công cụ phân tích lỗi xếp vào ``sai cặp'' vì khía cạnh và ý kiến của chúng đều có trong dự đoán nhưng không đi cùng nhau. Dự đoán giống nhau ở cả hai seed. Các mô hình trích xuất ghép gần đủ các cặp nhưng lấy ``done well'' thay cho ``well''. Đây là kiểu lỗi đặc trưng của MvP trong bảng~\ref{tab:err}. Khác với các mô hình trích xuất, mô hình sinh không xét lần lượt mọi cặp khía cạnh--ý kiến, nên dễ bỏ cặp khi một khía cạnh đi với nhiều ý kiến.
   \item \textit{Host and Hostess was quite rude.} \\
-  Đáp án \bb{host}{rude}{NEG} và \bb{hostess}{rude}{NEG}. MvP chỉ sinh bộ ba thứ nhất; ba mô hình còn lại đúng. Mô hình sinh không có ràng buộc phải phủ hết các khía cạnh trong câu, và ở đây khía cạnh thứ hai của phép liên hợp bị bỏ qua. Các mô hình trích xuất xét mọi cặp ứng viên (cặp từ ở hai mô hình lưới, cặp span ở Span-ASTE) nên tìm được cả hai bộ ba.
+  Đáp án \bb{host}{rude}{NEG} và \bb{hostess}{rude}{NEG}. MvP chỉ sinh một trong hai bộ ba: seed~0 cho bộ ba thứ nhất, seed~1 cho bộ ba thứ hai; ba mô hình còn lại đúng. Mô hình sinh không có ràng buộc phải phủ hết các khía cạnh trong câu, nên bỏ sót một khía cạnh của phép liên hợp. Các mô hình trích xuất xét mọi cặp ứng viên (cặp từ ở hai mô hình lưới, cặp span ở Span-ASTE) nên tìm được cả hai bộ ba.
 \end{enumerate}
 
 \paragraph{Cảm xúc.} Ở hai câu cuối, cái khó chính là nhãn cảm xúc, dù có mô hình còn sai cả biên của ý kiến.
@@ -692,7 +692,7 @@ Nhóm dùng lại checkpoint seed 0 của MvP và thay đổi số góc nhìn $K
 
 \begin{itemize}
   \item Với $K=1$, không có bỏ phiếu, MvP vẫn đạt 68{,}91 điểm, cao hơn Span-ASTE. Vậy phần lớn lợi thế của MvP đến từ mô hình sinh, không phải từ bỏ phiếu.
-  \item $K=2$ cho kết quả xấu nhất. Ngưỡng bỏ phiếu trong mã gốc là ``số phiếu $\geq K/2$'', với $K=2$ thành ``$\geq 1$'', tức bộ ba nào một góc nhìn sinh ra cũng được giữ. Bước bỏ phiếu khi đó chỉ gộp lỗi của hai góc nhìn.
+  \item $K=2$ cho kết quả xấu nhất. Ngưỡng bỏ phiếu trong mã gốc là ``số phiếu $\geq K/2$'', với $K=2$ thành ``$\geq 1$'', tức bộ ba nào một trong hai góc nhìn sinh ra cũng được giữ. Bước bỏ phiếu khi đó lấy hợp của hai góc nhìn, nên lỗi của một góc nhìn không bị loại.
   \item Từ $K=3$, bỏ phiếu có tác dụng lọc. $K=5$ hơn $K=1$ 0{,}84 điểm trung bình nhưng tốn gấp 5 lần thời gian. Trên 14lap, $K=1$ và $K=3$ còn nhỉnh hơn $K=5$, nhưng chênh lệch 0{,}3 điểm trên 328 câu là quá nhỏ để kết luận.
 \end{itemize}
 
@@ -787,7 +787,7 @@ F1 trung bình là 48{,}25 khi test cùng miền và 42{,}36 khi sang miền đ�
 
 \subsection{Demo}
 
-Nhóm xây dựng một ứng dụng Gradio chạy trên Google Colab (GPU T4). Người dùng nhập một câu tiếng Anh bất kỳ và xem bộ ba do các phương pháp trích ra cạnh nhau. Sáu phương pháp chạy trực tiếp trên câu tự nhập: luật, CRF, GTS-BiLSTM, GTS-BERT, EMC-GCN và MvP. Câu tự nhập được phân tích cú pháp bằng Stanza để cấp đặc trưng cho luật, CRF và EMC-GCN. MvP chạy trong một tiến trình Python 3.8 riêng vì cần phiên bản Transformers cũ. Span-ASTE cần Python 3.7 nên demo chỉ hiển thị dự đoán đã lưu của nó trên các câu thuộc tập test. Checkpoint seed 0 của hai tập 14res và 14lap được tải từ GitHub Releases khi khởi động.
+Nhóm xây dựng một ứng dụng Gradio chạy trên Google Colab (GPU T4). Người dùng nhập một câu tiếng Anh bất kỳ và xem bộ ba do các phương pháp trích ra cạnh nhau. Sáu phương pháp chạy trực tiếp trên câu tự nhập: luật, CRF, GTS-BiLSTM, GTS-BERT, EMC-GCN và MvP. Câu tự nhập được phân tích cú pháp bằng Stanza để cấp đặc trưng cho luật, CRF và EMC-GCN. MvP chạy trong một tiến trình Python 3.8 riêng vì cần phiên bản Transformers cũ. Span-ASTE cần Python 3.7 nên demo chỉ hiển thị dự đoán đã lưu của nó trên các câu thuộc tập test. Checkpoint seed 0 được tải từ GitHub Releases khi cần (cờ \texttt{--fetch}); script dựng môi trường trên Colab mặc định tải trước tập 14res.
 
 % =====================================================================
 \section{Kết luận}
