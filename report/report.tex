@@ -28,16 +28,17 @@
 
 % ---------- thông tin nhóm: ĐIỀN TÊN THẬT VÀ MÃ SINH VIÊN ----------
 \newcommand{\tvA}{Nguyễn Thị Thu Huyền}  % GitHub: thuzhyen0406  (EMC-GCN)
-\newcommand{\tvB}{Thành viên B}  % GitHub: phuongphuongnguyen (Span-ASTE)
+\newcommand{\tvB}{Nguyễn Thị Phương}  % GitHub: phuongphuongnguyen (Span-ASTE)
 \newcommand{\tvC}{Thành viên C}  % GitHub: Hezu06 (MvP)
 \newcommand{\tvD}{Thành viên D}  % GitHub: maaL (GTS, baseline, đánh giá)
 \newcommand{\msvA}{24021523}
-\newcommand{\msvB}{MSSV}
+\newcommand{\msvB}{23021668}
 \newcommand{\msvC}{MSSV}
 \newcommand{\msvD}{MSSV}
 
 \newcommand{\tb}[1]{\textbf{#1}}
 \newcommand{\sai}[1]{{\scriptsize$\pm$\,#1}}
+\newcommand{\bb}[3]{(#1, #2, #3)}  % bộ ba (khía cạnh, ý kiến, cảm xúc)
 
 \begin{document}
 
@@ -186,7 +187,7 @@ Bảng~\ref{tab:methods} liệt kê bảy phương pháp. Với mỗi phương p
 
 \paragraph{Giả thuyết.} Quyết định trên cả cụm thay vì từng từ cho biên span chính xác hơn và cảm xúc nhất quán hơn với cụm nhiều từ.
 
-\paragraph{Ưu, nhược.} Biên span là một quyết định duy nhất, và bước ghép cặp nhìn được toàn bộ cụm. Nhược điểm: số span tăng theo bình phương độ dài câu nên buộc phải cắt tỉa, span bị loại ở bước đầu thì mất hẳn; mã gốc huấn luyện với batch 1.
+\paragraph{Ưu, nhược.} Biên span là một quyết định duy nhất, và bước ghép cặp nhìn được toàn bộ cụm. Nhược điểm: số cặp span tăng theo bình phương độ dài câu nên buộc phải cắt tỉa, span bị loại ở bước đầu thì mất hẳn; mã gốc huấn luyện với batch 1.
 
 \subsection{MvP: sinh văn bản với nhiều góc nhìn}
 
@@ -236,6 +237,10 @@ Mã của tác giả được chép nguyên trạng vào kho của nhóm trong m
 Phần nhóm tự viết gồm: hai baseline không học sâu, script đánh giá chung, công cụ phân tích lỗi, script chạy lại checkpoint để đo chi phí, và demo.
 
 \paragraph{Quy trình tái lập EMC-GCN.} Nhóm viết công cụ đóng gói mã nguồn và dữ liệu kèm mã commit, manifest và mã băm SHA256 để kiểm tra đúng phiên bản chạy trên Kaggle. Mỗi lượt lưu cấu hình, phiên bản thư viện, phần cứng và nhật ký huấn luyện; chỉ được ghi nhận hoàn thành khi đủ 100 epoch. Sau huấn luyện, nhóm nạp lại checkpoint tốt nhất trong một tiến trình mới và đối chiếu toàn bộ dự đoán với lượt test đầu tiên. Script nhập kết quả kiểm tra tập dữ liệu, seed, số epoch, điểm chấm lại và tính trùng khớp của dự đoán trước khi cập nhật nhật ký chung. Các bước này nằm trong \nolinkurl{notebooks/package_emcgcn.py}, \nolinkurl{notebooks/emcgcn.ipynb} và \nolinkurl{eval/import_emcgcn_results.py}; metadata từng lượt được lưu tại \nolinkurl{results/metadata/emcgcn/}.
+
+\paragraph{Thiết lập Span-ASTE.} Mã gốc cần Python 3.7, AllenNLP 1.2.2, PyTorch 1.7.0 và Transformers 3.4.0, không cài được ngay trên Kaggle. Nhóm giữ đúng các phiên bản này trong một môi trường riêng và chỉ sửa phần cài đặt: ghim phiên bản các gói không còn bản dựng sẵn cho Python 3.7, hạ protobuf về 3.20.3, và tải trọng số BERT từ địa chỉ mới vì máy chủ cũ đã ngừng. Mô hình và thuật toán không đổi. Cấu hình của tác giả xét các span dài tối đa 8 từ; mỗi kênh cắt tỉa giữ số span bằng một nửa số từ của câu. Để kiểm tra môi trường, nhóm chấm checkpoint 14lap do tác giả phát hành và được F1 60{,}40 (paper: 59{,}38, trung bình 5 seed).
+
+Thời gian suy luận của Span-ASTE được đo trên trọn lời gọi dự đoán của mã gốc với batch 1, gồm đọc câu, tách token, suy luận, giải mã bộ ba và ghi kết quả; chỉ thời gian nạp mô hình được trừ ra. Phạm vi này rộng hơn phạm vi đo của EMC-GCN, nên chênh lệch tốc độ giữa hai mô hình trong bảng~\ref{tab:cost} không chỉ do kiến trúc. Các script nằm trong \nolinkurl{models/Span-ASTE/kaggle_setup.sh} và \nolinkurl{models/Span-ASTE/run_aste.py}.
 
 \subsection{Đánh giá và báo cáo số}
 
@@ -526,7 +531,9 @@ Ba ví dụ trong bảng~\ref{tab:emcgcn-errors} minh họa sai biên, sai cảm
   \end{tabular}
 \end{table}
 
-\paragraph{Span-ASTE.} Span-ASTE có số lỗi sai biên thấp nhất (137, bằng một nửa GTS-BERT), đúng với thiết kế quyết định trên cả cụm. Tuy nhiên số bỏ sót (511) ngang GTS-BERT và cao hơn EMC-GCN: span bị cắt tỉa ở bước đầu thì không thể xuất hiện trong bộ ba nào. Span-ASTE cũng có số lỗi sai cảm xúc cao nhất (189).
+\paragraph{Span-ASTE.} Span-ASTE có số lỗi sai biên thấp nhất (137, bằng một nửa GTS-BERT), đúng với thiết kế quyết định trên cả cụm. Tuy nhiên số bỏ sót (511) ngang GTS-BERT và cao hơn EMC-GCN. Một bộ ba có thể mất ở ba bước: liệt kê span, cắt tỉa, hoặc phân loại cặp. Bước liệt kê gần như không gây lỗi, vì trong bốn tập test chỉ có 4 bộ ba chứa span dài hơn 8 từ. File dự đoán không cho biết phần còn lại mất ở bước cắt tỉa hay bước phân loại cặp, nên nhóm chưa kết luận được cắt tỉa gây ra bao nhiêu lỗi.
+
+Span-ASTE cũng có số lỗi sai cảm xúc cao nhất (189). Tính trên các cặp đã trích đúng cả hai span, tỉ lệ gán sai cảm xúc là 10{,}1\%, so với 9{,}7\% của GTS-BERT, 8{,}9\% của EMC-GCN và 6{,}8\% của MvP. Gần một nửa số lỗi này (46\%) rơi vào các bộ ba NEU, dù NEU chỉ chiếm 7\% số bộ ba.
 
 \paragraph{MvP.} MvP có ít lỗi nhất về tổng thể. Điểm khác biệt là số lỗi sai cặp cao gấp khoảng 2{,}5 lần các mô hình khác (57 so với khoảng 22). Mô hình sinh ra văn bản tự do, không gắn với vị trí trong câu, nên khi câu có nhiều khía cạnh và nhiều ý kiến, mô hình dễ ghép nhầm một ý kiến đúng với một khía cạnh đúng khác.
 
@@ -576,6 +583,60 @@ Bảng~\ref{tab:group} cho thấy ba nhóm trường hợp khó với mọi phư
 
 Ngoài ra, EMC-GCN là mô hình hưởng lợi nhiều nhất ở câu có quan hệ một--nhiều: hơn GTS-BERT 4{,}9 điểm ở nhóm này, trong khi ở câu không có một--nhiều thì thấp hơn GTS-BERT 0{,}9 điểm.
 
+\subsection{Ví dụ tiêu biểu}
+\label{sec:vidu}
+
+Mục này minh họa các xu hướng ở bảng~\ref{tab:err} và~\ref{tab:group} bằng 13 câu cụ thể. Câu được chọn từ danh sách do công cụ phân tích lỗi sinh ra (\texttt{results/error\_analysis/so-sanh/}). Công cụ so sánh bốn mô hình GTS-BERT, EMC-GCN, Span-ASTE và MvP trên tập test 14lap và 14res. Một mô hình được tính là đúng ở một câu khi dự đoán trùng hoàn toàn đáp án ở \emph{cả hai seed}, và sai khi sai ở cả hai seed. Nhờ vậy, ví dụ phản ánh đặc điểm của mô hình chứ không phải dao động giữa hai lần chạy. Trong 763 câu có đáp án và không quá 30 từ, có 97 câu mà kết quả của từng mô hình giống nhau ở hai seed và các mô hình không cùng đúng hay cùng sai. Các ví dụ dưới đây lấy từ 97 câu đó; dự đoán ghi là của seed~0.
+
+Riêng ở 97 câu này, MvP là mô hình duy nhất đúng ở 37 câu, nhưng cũng là mô hình duy nhất sai ở 19 câu mà ba mô hình còn lại đều đúng. Các con số tương ứng của EMC-GCN là 4 và 9, của Span-ASTE là 3 và 5, của GTS-BERT là 0 và 4. Như vậy không mô hình nào thắng ở mọi kiểu câu.
+
+\paragraph{Biên span.} Ba câu đầu cho thấy mỗi cách đóng khung xác định ranh giới span khác nhau.
+\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*]
+  \item \textit{I was pleasantly surprised at the taste.} \\
+  Đáp án \bb{taste}{pleasantly surprised}{POS}. GTS-BERT, EMC-GCN và Span-ASTE đều cho \bb{taste}{surprised}{POS}; MvP đúng. Ba mô hình trích xuất đều bỏ trạng từ khỏi span ý kiến, còn MvP chép nguyên cụm từ trong câu. Kiểu lỗi chọn span ngắn hơn đáp án này góp phần làm F1 của nhóm ý kiến từ hai từ trở lên trong bảng~\ref{tab:group} thấp.
+  \item \textit{I have to say they have one of the fastest delivery times in the city.} \\
+  Đáp án \bb{delivery times}{fastest}{POS}. GTS-BERT cho \bb{delivery}{fastest}{POS}; ba mô hình còn lại đúng. GTS ghép các từ liền nhau mang nhãn khía cạnh trên đường chéo của lưới thành span, nên chỉ cần ô của ``times'' bị gán sai nhãn là span bị cắt ngắn.
+  \item \textit{The wine list is extensive, well priced and covers alot of regions.} \\
+  Đáp án \bb{wine list}{extensive}{POS} và \bb{priced}{well}{POS}. Chỉ Span-ASTE đúng. GTS-BERT và EMC-GCN thêm \bb{wine list}{well}{POS}; MvP thêm \bb{wine list}{well priced}{POS}. ``Well'' bổ nghĩa cho ``priced''. Span-ASTE chấm điểm riêng cặp span (wine list, well) và loại cặp này, còn hai mô hình lưới nối ý kiến ``well'' với cả hai khía cạnh ở gần.
+\end{enumerate}
+
+\paragraph{Bỏ sót của Span-ASTE.} Ở hai câu sau, Span-ASTE là mô hình duy nhất sai ở cả hai seed.
+\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*,resume]
+  \item \textit{The gnocchi literally melts in your mouth!} \\
+  Đáp án \bb{gnocchi}{melts}{POS}. Span-ASTE không đưa ra bộ ba nào; ba mô hình còn lại đúng.
+  \item \textit{Malted Milk Ball Gelato - have you ever in your life heard of anything so ridiculously wonderful?} \\
+  Đáp án \bb{malted milk ball gelato}{wonderful}{POS}. Span-ASTE lại không đưa ra bộ ba nào; ba mô hình còn lại đúng.
+\end{enumerate}
+Hai câu không khó với các mô hình khác. Ở câu 4, ý kiến là một động từ ít khi đóng vai trò ý kiến. Ở câu 5, khía cạnh dài bốn từ và cách ý kiến 12 từ. Có hai khả năng: span đúng bị loại ở bước cắt tỉa, hoặc span vẫn được giữ nhưng cặp bị phân loại là không hợp lệ. File dự đoán không phân biệt được hai khả năng này; muốn biết phải ghi lại danh sách span còn lại sau bước cắt tỉa.
+
+\paragraph{Quan hệ một--nhiều và cặp ở xa.} Ba câu sau cho thấy hai mặt của EMC-GCN: mô hình nối được nhiều cặp hơn, nhưng cũng ghép thừa nhiều hơn. Các giải thích dựa trên cú pháp ở đây là giả thuyết, vì nhóm chưa chạy ablation tách riêng đặc trưng cú pháp.
+\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*,resume]
+  \item \textit{The nicest part is the low heat output and ultra quiet operation.} \\
+  Đáp án gồm bốn bộ ba, đều mang nhãn POS: (heat output, nicest), (heat output, low), (operation, nicest), (operation, quiet). Chỉ EMC-GCN đúng. Span-ASTE và GTS-BERT bỏ sót cả hai bộ ba có ``nicest'', và GTS-BERT còn lấy ``ultra quiet'' thay cho ``quiet''. MvP ghép ``nicest'' với ``heat output'' nhưng không ghép với ``operation''. ``Nicest'' liên hệ với cả hai khía cạnh qua cấu trúc ``The nicest part is \dots''. Đặc trưng quan hệ phụ thuộc có thể đã giúp EMC-GCN nối được cả hai cặp.
+  \item \textit{Once we sailed, the top-notch food and live entertainment sold us on a unforgettable evening.} \\
+  Đáp án \bb{food}{top-notch}{POS} và \bb{live entertainment}{top-notch}{POS}. Chỉ EMC-GCN đúng. GTS-BERT và Span-ASTE (seed~0) bỏ sót bộ ba thứ hai. MvP thêm \bb{evening}{unforgettable}{POS}: bộ ba này hợp lý về nghĩa nhưng không có trong đáp án. ``Live entertainment'' nối với ``food'' bằng quan hệ liên hợp, nên ``top-notch'' áp dụng cho cả hai. Quan hệ liên hợp nằm trong đặc trưng phụ thuộc mà EMC-GCN nhận làm đầu vào, nên kết quả này phù hợp với giả thuyết của mô hình.
+  \item \textit{everything is scrumptious, from the excellent service by cute waitresses, to the extremely lush atmosphere.} \\
+  Đáp án \bb{service}{excellent}{POS}, \bb{waitresses}{cute}{POS} và \bb{atmosphere}{lush}{POS}. GTS-BERT, Span-ASTE và MvP đúng, còn EMC-GCN thêm \bb{waitresses}{excellent}{POS} và \bb{atmosphere}{scrumptious}{POS}. Đây là mặt trái của câu 6 và 7: mô hình nối một ý kiến với thêm một khía cạnh khác dù về nghĩa không đúng. Điều này khớp với số dự đoán thừa cao của EMC-GCN trong bảng~\ref{tab:err}.
+\end{enumerate}
+
+\paragraph{Sinh văn bản (MvP).} Câu 9 là điểm mạnh của MvP, câu 10 và 11 là hai kiểu lỗi của nó.
+\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*,resume]
+  \item \textit{User upgradeable RAM and HDD.} \\
+  Đáp án \bb{ram}{upgradeable}{POS} và \bb{hdd}{upgradeable}{POS}. Chỉ MvP đúng. EMC-GCN và Span-ASTE không đưa ra bộ ba nào; GTS-BERT cho \bb{upgradeable ram}{user}{POS}. Câu cụt, không có động từ, ý kiến đứng trước và dùng chung cho hai khía cạnh. Các mô hình trích xuất không chọn được span nào hợp lý, còn MvP sinh ra cả hai bộ ba.
+  \item \textit{Everything from the eggs benedict to the mussels and even the hamburger were done well and very tasty.} \\
+  Đáp án gồm sáu bộ ba POS: mỗi khía cạnh (eggs benedict, mussels, hamburger) đi với cả ``well'' và ``tasty''. MvP chỉ sinh ba bộ ba, mỗi khía cạnh một ý kiến, nên mắc ba lỗi sai cặp; lỗi này lặp lại ở cả hai seed. Các mô hình trích xuất ghép gần đủ các cặp nhưng lấy ``done well'' thay cho ``well''. Đây là kiểu lỗi đặc trưng của MvP trong bảng~\ref{tab:err}. Khác với các mô hình trích xuất, mô hình sinh không xét lần lượt mọi cặp khía cạnh--ý kiến, nên dễ bỏ cặp khi một khía cạnh đi với nhiều ý kiến.
+  \item \textit{Host and Hostess was quite rude.} \\
+  Đáp án \bb{host}{rude}{NEG} và \bb{hostess}{rude}{NEG}. MvP chỉ sinh bộ ba thứ nhất; ba mô hình còn lại đúng. Mô hình sinh không có ràng buộc phải phủ hết các khía cạnh trong câu, và ở đây khía cạnh thứ hai của phép liên hợp bị bỏ qua. Các mô hình trích xuất xét mọi cặp ứng viên (cặp từ ở hai mô hình lưới, cặp span ở Span-ASTE) nên tìm được cả hai bộ ba.
+\end{enumerate}
+
+\paragraph{Cảm xúc.} Ở hai câu cuối, cái khó chính là nhãn cảm xúc, dù có mô hình còn sai cả biên của ý kiến.
+\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*,resume]
+  \item \textit{The sangria's - watered down.} \\
+  Đáp án \bb{sangria}{watered down}{NEG}. GTS-BERT và EMC-GCN gán POS. Span-ASTE chỉ lấy ``watered'' (gán NEU) ở seed~0 và sai cảm xúc ở seed~1. Chỉ MvP đúng. ``Watered down'' là cụm từ mang nghĩa chê nhưng không chứa từ cảm xúc rõ ràng.
+  \item \textit{I asked for a simple medium rare steak.} \\
+  Đáp án \bb{steak}{simple medium rare}{NEU}. GTS-BERT và Span-ASTE gán POS; EMC-GCN tách thành hai ý kiến ``simple'' và ``medium rare''. Chỉ MvP đúng. Ý kiến ở đây chỉ mô tả món được gọi chứ không đánh giá, nên mang nhãn NEU. Ba mô hình BERT nghiêng về POS, nhãn chiếm 69\% số bộ ba của tập train (NEU chỉ 6\%); điều này khớp với F1 rất thấp của nhãn NEU trong bảng~\ref{tab:group}.
+\end{enumerate}
+
 \subsection{Đối chiếu giả thuyết}
 
 \begin{table}[h]
@@ -592,7 +653,7 @@ Ngoài ra, EMC-GCN là mô hình hưởng lợi nhiều nhất ở câu có quan
     CRF & Đặc trưng thủ công học được biên và cách ghép cặp & \tb{Đúng một phần.} Hơn luật 10 điểm, ngang GTS-BiLSTM trên 14lap; nhưng dự đoán thừa nhiều nhất \\
     GTS & Gán nhãn một bước tránh lỗi cộng dồn & \tb{Đúng một phần.} Bản BiLSTM chỉ hơn CRF 3 điểm; phần lớn lợi ích đến từ BERT ($+6{,}5$ điểm) \\
     EMC-GCN & Cú pháp giúp cặp xa và quan hệ một--nhiều & \tb{Phù hợp với giả thuyết.} Hơn GTS-BERT 3{,}6 điểm ở cặp xa và 4{,}9 điểm ở câu một--nhiều; chưa tách riêng đóng góp của cú pháp \\
-    Span-ASTE & Xét cả cụm cho biên chính xác hơn & \tb{Đúng.} Sai biên ít nhất; mạnh ở ý kiến nhiều từ. Đổi lại bỏ sót nhiều do cắt tỉa \\
+    Span-ASTE & Xét cả cụm cho biên chính xác hơn & \tb{Đúng về biên.} Sai biên ít nhất; hơn EMC-GCN 3{,}8 điểm ở ý kiến nhiều từ. Bỏ sót vẫn nhiều, chưa rõ bao nhiêu là do cắt tỉa; số lỗi sai cảm xúc cao nhất \\
     MvP & T5 và bỏ phiếu nhiều góc nhìn loại lỗi lẻ & \tb{Đúng về tổng thể}, hơn Span-ASTE 3{,}8 điểm. Riêng bỏ phiếu đóng góp nhỏ (mục~\ref{sec:k}) \\
     \bottomrule
   \end{tabular}
@@ -703,6 +764,27 @@ Bảng~\ref{tab:emcgcn-dmaste-domains} cho thấy kết quả EMC-GCN nguồn 14
 
 Kết quả kiểm tra riêng và hồ sơ từng seed nằm tại \nolinkurl{results/dmaste/emcgcn/summary.txt} và hai thư mục \nolinkurl{results/dmaste/emcgcn/14res-seed0/}, \nolinkurl{results/dmaste/emcgcn/14res-seed1/}; công cụ kiểm chứng là \nolinkurl{eval/import_emcgcn_dmaste.py}. Công cụ đối chiếu dữ liệu gốc, gold, dự đoán, điểm chấm lại và sự thống nhất giữa hai seed. Các số ở bảng~\ref{tab:emcgcn-dmaste-check} thuộc tập con khác với benchmark 8 miền dùng \texttt{--implicit drop} ở trên. Coverage thấp, đặc biệt Beauty chỉ còn 23 câu, nên kết quả chỉ mô tả các tập con đã lọc; hai seed chưa đủ để kết luận về độ ổn định thống kê.
 
+\paragraph{Huấn luyện Span-ASTE trên DMASTE.} Các thí nghiệm trên chỉ dùng mô hình huấn luyện trên ASTE-Data-V2. Để biết Span-ASTE đạt bao nhiêu khi được học trên chính DMASTE, nhóm huấn luyện mô hình riêng trên từng miền nguồn (electronics, beauty, fashion, home), mỗi miền 2 seed. Mỗi mô hình được chấm trên tập test cùng miền và trên bốn miền đích không có trong huấn luyện (bảng~\ref{tab:spanaste-indomain}). Theo cấu hình của paper DMASTE, khía cạnh ẩn được giữ lại và biểu diễn bằng token \texttt{[ia]}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{F1 (\%) của Span-ASTE huấn luyện trên từng miền DMASTE, trung bình 2 seed $\pm$ nửa khoảng cách. Tập test đầy đủ, giữ khía cạnh ẩn.}
+  \label{tab:spanaste-indomain}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    Miền huấn luyện & Cùng miền & $\to$ book & $\to$ pet & $\to$ toy & $\to$ grocery \\
+    \midrule
+    electronics & 48.16 \sai{0.31} & 40.41 \sai{0.15} & 41.03 \sai{0.10} & 47.71 \sai{1.06} & 46.11 \sai{0.29} \\
+    beauty      & 44.86 \sai{1.62} & 36.46 \sai{1.99} & 36.62 \sai{0.06} & 41.25 \sai{0.14} & 39.82 \sai{0.58} \\
+    fashion     & 50.48 \sai{0.00} & 41.10 \sai{1.10} & 41.23 \sai{0.34} & 47.76 \sai{1.04} & 44.00 \sai{0.60} \\
+    home        & 49.51 \sai{0.62} & 40.56 \sai{1.33} & 42.19 \sai{0.18} & 47.19 \sai{0.65} & 44.33 \sai{0.35} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+F1 trung bình là 48{,}25 khi test cùng miền và 42{,}36 khi sang miền đích, tức giảm khoảng 6 điểm. Ngay cả khi được huấn luyện cùng miền, F1 vẫn thấp hơn mọi tập của ASTE-Data-V2 (58 đến 73). Điều này gợi ý rằng bản thân DMASTE đã khó, chứ không chỉ do khác miền. Precision (43 đến 62) cao hơn recall (28 đến 47) ở cả 40 lần chấm, nên mô hình chủ yếu bỏ sót. Các số này không so trực tiếp được với bảng~\ref{tab:dmaste}, vì dữ liệu huấn luyện khác và tập test ở đây có thêm các bộ ba có khía cạnh ẩn. Số từng seed nằm tại \nolinkurl{results/SPANASTE_DMASTE_INDOMAIN.csv}.
+
 \subsection{Demo}
 
 Nhóm xây dựng một ứng dụng Gradio chạy trên Google Colab (GPU T4). Người dùng nhập một câu tiếng Anh bất kỳ và xem bộ ba do các phương pháp trích ra cạnh nhau. Sáu phương pháp chạy trực tiếp trên câu tự nhập: luật, CRF, GTS-BiLSTM, GTS-BERT, EMC-GCN và MvP. Câu tự nhập được phân tích cú pháp bằng Stanza để cấp đặc trưng cho luật, CRF và EMC-GCN. MvP chạy trong một tiến trình Python 3.8 riêng vì cần phiên bản Transformers cũ. Span-ASTE cần Python 3.7 nên demo chỉ hiển thị dự đoán đã lưu của nó trên các câu thuộc tập test. Checkpoint seed 0 của hai tập 14res và 14lap được tải từ GitHub Releases khi khởi động.
@@ -735,7 +817,7 @@ Nhóm đã dựng lại năm mô hình của bốn paper trên ASTE-Data-V2, v�
     Thành viên & Mô hình phụ trách & Việc khác \\
     \midrule
     \tvA & EMC-GCN & Sửa mã cho thư viện mới, huấn luyện trên 4 tập $\times$ 2 seed; chuẩn bị dữ liệu và kiểm tra zero-shot hai checkpoint 14res seed 0 và 1 trên Beauty/Electronics của DMASTE; kiểm chứng dữ liệu, coverage và điểm chấm \\
-    \tvB & Span-ASTE & Dựng môi trường Python 3.7; viết công cụ phân tích lỗi dùng chung; chạy Span-ASTE trên DMASTE \\
+    \raggedright\tvB & Span-ASTE & Dựng môi trường Python 3.7, huấn luyện trên 4 tập $\times$ 2 seed; viết công cụ phân tích lỗi dùng chung; phân tích lỗi Span-ASTE và chọn ví dụ so sánh bốn mô hình; chạy Span-ASTE trên DMASTE (zero-shot và huấn luyện trên từng miền) \\
     \tvC & MvP & Thử số góc nhìn $K$; phân tích lỗi MvP; chạy MvP trên DMASTE; bản demo đầu tiên \\
     \tvD & GTS-BiLSTM, GTS-BERT, luật, CRF & Script đánh giá chung và quy ước chung; chạy lại 40 checkpoint trên T4, lập bảng so sánh và bảng chi phí; demo Gradio trên Colab; ghép báo cáo và slide \\
     \bottomrule
