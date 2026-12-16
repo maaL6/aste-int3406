@@ -97,7 +97,9 @@ def analyze_file(path, gold_path=None, mode=None) -> FileAnalysis:
     assert sum(counts[c] for c in GOLD_SIDE) == n_gold - tp
     detail = Counter(e.detail for r in results for e in r.errors if e.category == "Sai biên")
     summary = dict(meta, file=str(path), so_khop=mode, so_cau=len(sentences), gold=n_gold, pred=n_pred,
-                   dung=tp, p=round(p, 2), r=round(r_, 2), f1=round(f, 2),
+                   # chưa làm tròn: trung bình và nửa khoảng cách giữa các seed phải tính từ số chính xác
+                   # (như eval/aste_eval.py), chỉ làm tròn khi ghi ra
+                   dung=tp, p=p, r=r_, f1=f,
                    loi={c: counts[c] for c in ALL}, sai_bien_chi_tiet=dict(detail))
 
     agg = defaultdict(lambda: [0, 0, 0, 0])  # gold, gold đúng, pred, pred đúng
@@ -119,8 +121,7 @@ def analyze_file(path, gold_path=None, mode=None) -> FileAnalysis:
                 pp = 100 * tpd / npd if npd else 0.0
                 rr = 100 * tg / ng if ng else 0.0
                 ff = 2 * pp * rr / (pp + rr) if pp + rr else 0.0
-                rows.append({"nhom": dim, "muc": grp, "gold": ng, "pred": npd,
-                             "p": round(pp, 2), "r": round(rr, 2), "f1": round(ff, 2)})
+                rows.append({"nhom": dim, "muc": grp, "gold": ng, "pred": npd, "p": pp, "r": rr, "f1": ff})
     breakdown = pd.DataFrame(rows, columns=["nhom", "muc", "gold", "pred", "p", "r", "f1"])
 
     conf = pd.DataFrame(0, index=SENTS, columns=SENTS)

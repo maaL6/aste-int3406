@@ -45,25 +45,22 @@ def run(args):
         sys.exit("Không có file dự đoán nào.")
     gold_for = (lambda tap: ROOT / args.gold.format(tap=tap)) if args.gold else (lambda tap: None)
 
-    # cách so khớp chung cho mọi file: chỉ số chỉ khi mọi file đều có chỉ số
+    # cùng một cách so khớp cho mọi file; analyze_file báo lỗi nếu xin "idx" mà file không có chỉ số
     mode = args.mode
-    analyses = []
-    for f in files:
-        tap = f.parts[-2]
-        analyses.append(analyze_file(f, gold_for(tap), None))
-    if mode is None:
-        mode = "idx" if all(a.mode == "idx" for a in analyses) and not args.text else "text"
-    analyses = [a if a.mode == mode else analyze_file(a.path, gold_for(a.meta["tap"]), mode) for a in analyses]
+    analyses = [analyze_file(f, gold_for(f.parts[-2]), mode) for f in files]
 
     out = ROOT / args.out
-    out.mkdir(parents=True, exist_ok=True)
+    write_files = not args.compare_only
+    if write_files:
+        out.mkdir(parents=True, exist_ok=True)
     runs, errs, bds = [], [], []
     for a in analyses:
         s = a.summary
-        tag = "{}_{}_seed{}".format(s["model"], s["tap"], s["seed"])
-        a.errors.to_csv(out / "{}_loi.csv".format(tag), index=False, encoding="utf-8-sig")
-        a.breakdown.to_csv(out / "{}_nhom.csv".format(tag), index=False, encoding="utf-8-sig")
-        a.confusion.to_csv(out / "{}_nham_lan.csv".format(tag), encoding="utf-8-sig")
+        if write_files:
+            tag = "{}_{}_seed{}".format(s["model"], s["tap"], s["seed"])
+            a.errors.to_csv(out / "{}_loi.csv".format(tag), index=False, encoding="utf-8-sig")
+            a.breakdown.round(2).to_csv(out / "{}_nhom.csv".format(tag), index=False, encoding="utf-8-sig")
+            a.confusion.to_csv(out / "{}_nham_lan.csv".format(tag), encoding="utf-8-sig")
         row = {k: s[k] for k in ("model", "tap", "seed", "so_cau", "gold", "pred", "dung", "p", "r", "f1")}
         row.update(s["loi"])
         runs.append(row)
@@ -74,15 +71,16 @@ def run(args):
         b.insert(0, "seed", s["seed"]); b.insert(0, "tap", s["tap"]); b.insert(0, "model", s["model"])
         bds.append(b)
     runs = pd.DataFrame(runs)
-    runs.to_csv(out / "tong_hop_tung_lan.csv", index=False, encoding="utf-8-sig")
     err = (pd.DataFrame(errs).groupby(["model", "tap", "loai_loi"], sort=False)["so_luong"].mean()
            .round(1).reset_index())
     bd = (pd.concat(bds).groupby(["model", "tap", "nhom", "muc"], sort=False)
           .agg(gold=("gold", "mean"), f1=("f1", "mean")).round(2).reset_index())
-    err.to_csv(out / "loai_loi.csv", index=False, encoding="utf-8-sig")
-    bd.to_csv(out / "f1_theo_nhom.csv", index=False, encoding="utf-8-sig")
+    if write_files:
+        runs.round(2).to_csv(out / "tong_hop_tung_lan.csv", index=False, encoding="utf-8-sig")
+        err.to_csv(out / "loai_loi.csv", index=False, encoding="utf-8-sig")
+        bd.to_csv(out / "f1_theo_nhom.csv", index=False, encoding="utf-8-sig")
 
-    if not args.no_charts:
+    if write_files and not args.no_charts:
         import plots
         for tap in dict.fromkeys(runs["tap"]):
             plots.compare_errors(err[err["tap"] == tap], tap, out / "loai_loi_{}.png".format(tap))
@@ -91,16 +89,44 @@ def run(args):
             plots.compare_breakdown(b, tap, out / "f1_theo_nhom_{}.png".format(tap), dims)
 
     print_console(runs, mode)
+    if args.compare_md:
+        write_compare(analyses, args)
     if args.md:
         write_md(ROOT / args.md, analyses, runs, bd, mode, args)
         print("Đã ghi", args.md)
-    print("Chi tiết:", out)
+    if write_files:
+        print("Chi tiết:", out)
+
+
+def write_compare(analyses, args):
+    """So sánh các mô hình trên từng câu của các tập trong --example-taps, dùng mọi seed của mỗi mô hình.
+
+    Ghi file markdown ở --compare-md và, cùng thư mục, một file so_sanh_{tập}.csv cho mỗi tập."""
+    import compare
+    models = list(dict.fromkeys(a.summary["model"] for a in analyses))
+    if len(models) < 2:
+        sys.exit("--compare-md cần ít nhất 2 mô hình.")
+    md = ROOT / args.compare_md
+    md.parent.mkdir(parents=True, exist_ok=True)
+    taps = list(dict.fromkeys(a.summary["tap"] for a in analyses))
+    tables = {}
+    for tap in [t for t in taps if t in args.example_taps] or taps[:1]:
+        runs = {m: [a for a in analyses if a.summary["model"] == m and a.summary["tap"] == tap] for m in models}
+        if not all(runs.values()):
+            print("  bỏ qua {}: không đủ mô hình".format(tap))
+            continue
+        seeds = sorted({a.summary["seed"] for fs in runs.values() for a in fs})
+        df = compare.compare(runs)
+        df.to_csv(md.parent / "so_sanh_{}.csv".format(tap), index=False, encoding="utf-8-sig")
+        tables[(tap, ", ".join(map(str, seeds)))] = df
+    compare.write_md(md, tables, models)
+    print("Đã ghi", args.compare_md)
 
 
 def print_console(runs, mode):
     print("\nSo khớp theo:", "chỉ số" if mode == "idx" else "văn bản")
     cols = ["model", "tap", "seed", "p", "r", "f1"] + ALL
-    print(runs[cols].to_string(index=False))
+    print(runs[cols].round(2).to_string(index=False))
 
 
 def write_md(path, analyses, runs, bd, mode, args):
@@ -108,7 +134,7 @@ def write_md(path, analyses, runs, bd, mode, args):
     taps = list(dict.fromkeys(runs["tap"]))
     L = []
     L.append("# {}\n".format(args.title or "Phân tích lỗi: " + ", ".join(models)))
-    L.append("Sinh bởi `eval/phan_tich_loi.py` (công cụ chung của nhóm) từ file trong `{}`. "
+    L.append("Sinh bởi `eval/analyze_errors.py` (công cụ chung của nhóm) từ file trong `{}`. "
              "Loại lỗi theo `docs/quy-uoc-chung.md` mục 10, so khớp theo **{}**; P/R/F1 khớp với "
              "`eval/aste_eval.py`. Số ghi là trung bình các seed ± một nửa khoảng cách giữa hai seed.\n".format(
                  args.preds_dir, "văn bản" if mode == "text" else "chỉ số"))
@@ -162,20 +188,28 @@ def write_md(path, analyses, runs, bd, mode, args):
         L.append("")
 
     L.append("## 4. Ví dụ\n")
+    # ví dụ lấy ở các tập trong --example-taps (mặc định 14lap, 14res); không có tập nào thì lấy tập đầu tiên
+    ex_taps = [t for t in taps if t in args.example_taps] or taps[:1]
     for a in analyses:
         s = a.summary
-        if s["seed"] != 0 or s["tap"] != taps[0]:
+        first_seed = min(r.summary["seed"] for r in analyses
+                         if r.summary["model"] == s["model"] and r.summary["tap"] == s["tap"])
+        if s["seed"] != first_seed or s["tap"] not in ex_taps:
             continue
-        L.append("### {} · {} · seed 0\n".format(s["model"], s["tap"]))
+        L.append("### {} · {} · seed {}\n".format(s["model"], s["tap"], s["seed"]))
         for c in ALL:
             ex = a.errors[a.errors["loai_loi"] == c].head(args.examples)
             if ex.empty:
                 continue
             L.append("**{}** ({} trường hợp)\n".format(c, int((a.errors["loai_loi"] == c).sum())))
             for _, r in ex.iterrows():
-                extra = " — {}".format(r["chi_tiet"]) if r["chi_tiet"] else ""
-                L.append("- `{}` — {}\n  - đáp án: `{}` · dự đoán: `{}`{}".format(
-                    r["id"], r["cau"], r["dap_an"] or "—", r["du_doan"] or "—", extra))
+                if r["du_doan"]:
+                    tail = "dự đoán: `{}`{}".format(r["du_doan"], " — " + r["chi_tiet"] if r["chi_tiet"] else "")
+                elif r["chi_tiet"]:   # Sai cặp: không có một dự đoán riêng, chi tiết ghi khía cạnh và ý kiến đã đi đâu
+                    tail = r["chi_tiet"]
+                else:
+                    tail = "dự đoán: `—`"
+                L.append("- `{}` — {}\n  - đáp án: `{}` · {}".format(r["id"], r["cau"], r["dap_an"] or "—", tail))
             L.append("")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
@@ -187,12 +221,18 @@ def main(argv=None):
     ap.add_argument("--taps", nargs="+", default=TAPS)
     ap.add_argument("--preds-dir", default="results/preds")
     ap.add_argument("--gold", help="đáp án cho tập ngoài ASTE-Data-V2, có {tap}, đường dẫn tính từ gốc repo")
-    ap.add_argument("--mode", choices=["idx", "text"], help="ép cách so khớp (mặc định: văn bản)")
-    ap.add_argument("--text", action="store_true", default=True, help=argparse.SUPPRESS)
+    ap.add_argument("--mode", choices=["idx", "text"], default="text",
+                    help="cách so khớp: text (mặc định, như cột test_f1 của runs.csv) hoặc idx (mọi file phải có chỉ số)")
     ap.add_argument("--out", default="results/error_analysis")
     ap.add_argument("--md", help="ghi báo cáo markdown")
     ap.add_argument("--title")
     ap.add_argument("--examples", type=int, default=3, help="số ví dụ mỗi loại lỗi trong markdown")
+    ap.add_argument("--example-taps", nargs="+", default=["14lap", "14res"],
+                    help="các tập lấy ví dụ trong markdown (mặc định 14lap 14res)")
+    ap.add_argument("--compare-md", help="ghi danh sách câu mà các mô hình dự đoán khác nhau (cần ≥ 2 mô hình); "
+                                         "bảng so_sanh_{tập}.csv ghi cùng thư mục")
+    ap.add_argument("--compare-only", action="store_true",
+                    help="không ghi CSV và biểu đồ vào --out, chỉ ghi --md / --compare-md")
     ap.add_argument("--no-charts", action="store_true")
     run(ap.parse_args(argv))
 

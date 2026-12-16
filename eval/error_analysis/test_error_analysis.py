@@ -35,6 +35,9 @@ def test_cases():
     assert run(g, [t(("life", (2, 2)), ("very good", (4, 5)), "POS")]) == (0, ["Bỏ sót", "Sai biên"])
     # battery life–dim và screen–good: cả hai phần tử của mỗi bộ ba vàng đều có trong dự đoán nhưng ghép sai
     assert run(g, [t(BL, DIM, "POS"), t(SCR, GOOD, "NEG")]) == (0, ["Dự đoán thừa", "Dự đoán thừa", "Sai cặp", "Sai cặp"])
+    r = analyze_sentence(Sentence("x", TOK, g, [t(BL, DIM, "POS"), t(SCR, GOOD, "NEG")]), Matcher("idx"))
+    pair = [e for e in r.errors if e.category == "Sai cặp" and e.gold.aspect == "battery life"][0]
+    assert pair.detail == "khía cạnh nằm trong (battery life | dim | POS); ý kiến nằm trong (screen | good | NEG)"
     assert run(g, [t(("the", (0, 0)), ("is", (3, 3)), "POS")]) == (0, ["Bỏ sót", "Bỏ sót", "Dự đoán thừa"])
     assert run(g, []) == (0, ["Bỏ sót", "Bỏ sót"])
     # trùng khoá chỉ tính một lần (giống aste_eval)
