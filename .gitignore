@@ -39,3 +39,10 @@ report/**/*.vrb
 report/**/*.fls
 report/**/*.fdb_latexmk
 report/**/*.synctex.gz
+
+# kết quả thô của các lượt benchmark (dự đoán, log từng lượt); bảng tổng hợp đã nằm ở results/benchmark*/*.csv
+results/benchmark*/*/results/
+results/benchmark-kaggle-t4/
+
+# file tạm của trình duyệt tự động
+.playwright-mcp/
