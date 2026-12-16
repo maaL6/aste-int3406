@@ -16,7 +16,7 @@
 
 % ---------- thông tin nhóm: ĐIỀN TÊN THẬT VÀ MÃ SINH VIÊN ----------
 \newcommand{\tvA}{Thành viên A}  % GitHub: thuzhyen0406  (EMC-GCN)
-\newcommand{\tvB}{Thành viên B}  % GitHub: phuongphuongnguyen (Span-ASTE)
+\newcommand{\tvB}{Nguyễn Thị Phương}  % GitHub: phuongphuongnguyen (Span-ASTE)
 \newcommand{\tvC}{Thành viên C}  % GitHub: Hezu06 (MvP)
 \newcommand{\tvD}{Thành viên D}  % GitHub: maaL (GTS, baseline, đánh giá)
 
@@ -221,9 +221,9 @@
     \begin{column}{0.6\textwidth}
       \muc{Ý tưởng}
       \begin{itemize}
-        \item Liệt kê \tb{mọi span} đến độ dài cho trước; biểu diễn span = từ đầu + từ cuối + độ rộng.
+        \item Liệt kê \tb{mọi span} dài tối đa 8 từ; biểu diễn span = từ đầu + từ cuối + độ rộng.
         \item Phân loại từng span: khía cạnh, ý kiến hay không hợp lệ.
-        \item \tb{Cắt tỉa hai kênh}: chỉ giữ các ứng viên khía cạnh và ý kiến có điểm cao nhất.
+        \item \tb{Cắt tỉa hai kênh}: mỗi kênh (khía cạnh, ý kiến) chỉ giữ các span điểm cao nhất, số lượng bằng nửa số từ của câu.
         \item Ghép từng cặp (khía cạnh, ý kiến) còn lại, phân loại POS / NEG / NEU / không hợp lệ.
       \end{itemize}
     \end{column}
@@ -236,7 +236,7 @@
 
   \vspace{8pt}
   \tb{Ưu điểm:} biên span là một quyết định duy nhất; ghép cặp nhìn được toàn bộ cụm\\[2pt]
-  \tb{Hạn chế:} số span tăng theo bình phương độ dài câu nên phải cắt tỉa: span bị loại sớm là mất hẳn; huấn luyện với batch 1
+  \tb{Hạn chế:} số cặp span tăng theo bình phương độ dài câu nên phải cắt tỉa: span bị loại sớm là mất hẳn; huấn luyện với batch 1
 \end{frame}
 
 % ------------------------------------------------------------------ 8
@@ -386,7 +386,7 @@
       \begin{itemize}
         \item \tb{Bỏ sót} quyết định thứ hạng: 1256 (luật) $\rightarrow$ 505 (GTS-BERT) $\rightarrow$ 354 (MvP).
         \item \tb{BERT} thay GloVe: bỏ sót giảm 44\% (908 $\rightarrow$ 505), recall tăng 12 điểm.
-        \item \tb{Span-ASTE} ít sai biên nhất (137, bằng nửa GTS-BERT), nhưng bỏ sót ngang GTS-BERT: cái giá của cắt tỉa.
+        \item \tb{Span-ASTE} ít sai biên nhất (137, bằng nửa GTS-BERT), nhưng bỏ sót ngang GTS-BERT (511) và sai cảm xúc nhiều nhất (189).
         \item \tb{EMC-GCN} bỏ sót ít hơn GTS-BERT, đổi lại dự đoán thừa nhiều nhất trong các mô hình BERT (577).
         \item \tb{MvP} sai cặp nhiều gấp 2{,}5 lần các mô hình khác (57): đầu ra không gắn với vị trí trong câu.
       \end{itemize}
@@ -409,7 +409,7 @@
     CRF & Đặc trưng thủ công học được biên và cặp & \tb{Một phần}: hơn luật 10 điểm, ngang GTS-BiLSTM trên 14lap, nhưng dự đoán thừa nhiều nhất (632) \\
     GTS & Gán nhãn một bước tránh lỗi cộng dồn & \tb{Một phần}: BiLSTM chỉ hơn CRF 3 điểm; phần lớn lợi ích đến từ BERT ($+6{,}5$ điểm) \\
     EMC-GCN & Cú pháp giúp cặp xa và một--nhiều & \dung{Đúng}, mức vừa phải: $+3{,}6$ và $+4{,}9$ so với GTS-BERT; trung bình $+1{,}9$ \\
-    Span-ASTE & Xét cả cụm cho biên chính xác hơn & \dung{Đúng}: sai biên ít nhất; ý kiến nhiều từ hơn EMC-GCN 3{,}8 điểm; đổi lại bỏ sót nhiều \\
+    Span-ASTE & Xét cả cụm cho biên chính xác hơn & \dung{Đúng} về biên: sai biên ít nhất; ý kiến nhiều từ hơn EMC-GCN 3{,}8 điểm; nhưng bỏ sót và sai cảm xúc còn nhiều \\
     MvP & T5 + bỏ phiếu loại lỗi lẻ & \dung{Đúng} về tổng thể ($+3{,}8$ so với Span-ASTE); riêng bỏ phiếu đóng góp nhỏ: K=1 $\rightarrow$ K=5 chỉ $+0{,}8$ điểm \\
     \bottomrule
   \end{tabular}
@@ -452,7 +452,7 @@
     Thành viên & Mô hình phụ trách & Việc khác \\
     \midrule
     \tvA & EMC-GCN & Sửa mã cho thư viện mới, huấn luyện 8 lần chạy; chuẩn bị dữ liệu và chạy EMC-GCN trên DMASTE \\
-    \tvB & Span-ASTE & Dựng môi trường Python 3.7; công cụ phân tích lỗi dùng chung; Span-ASTE trên DMASTE \\
+    \raggedright\tvB & Span-ASTE & Dựng môi trường Python 3.7, huấn luyện 8 lần chạy; công cụ phân tích lỗi dùng chung; phân tích lỗi, chọn ví dụ so sánh; Span-ASTE trên DMASTE (zero-shot và huấn luyện từng miền) \\
     \tvC & MvP & Thử số góc nhìn K; phân tích lỗi MvP; MvP trên DMASTE; bản demo đầu tiên \\
     \tvD & GTS-BiLSTM, GTS-BERT, luật, CRF & Script đánh giá chung và quy ước; chạy lại 40 checkpoint trên T4, bảng so sánh và chi phí; demo Gradio/Colab; ghép báo cáo, slide \\
     \bottomrule
