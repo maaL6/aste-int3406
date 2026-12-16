@@ -114,9 +114,14 @@ def analyze_sentence(s: Sentence, m: Matcher) -> SentenceResult:
     # bước 3: bộ ba vàng còn lại
     for i in g_left:
         g = gold[i]
-        a_in = any(m.same_a(p, g) for p in pred)
-        o_in = any(m.same_o(p, g) for p in pred)
-        errors.append(ErrorRecord("Sai cặp" if a_in and o_in else "Bỏ sót", g, None))
+        p_a = next((p for p in pred if m.same_a(p, g)), None)
+        p_o = next((p for p in pred if m.same_o(p, g)), None)
+        if p_a and p_o:
+            # ghi lại khía cạnh và ý kiến đã bị ghép với gì, để xem được lỗi mà không cần mở file dự đoán
+            errors.append(ErrorRecord("Sai cặp", g, None,
+                                      "khía cạnh nằm trong {}; ý kiến nằm trong {}".format(p_a, p_o)))
+        else:
+            errors.append(ErrorRecord("Bỏ sót", g, None))
     # bước 4: dự đoán còn lại
     for j in p_left:
         errors.append(ErrorRecord(SPURIOUS, None, pred[j]))
