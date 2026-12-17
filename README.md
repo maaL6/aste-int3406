@@ -24,8 +24,7 @@ Bảng đầy đủ (khoảng dao động giữa hai seed, chi phí suy luận, 
 
 ```
 data/       ASTE-Data-V2 gốc và script kiểm tra dữ liệu
-models/     mã nguồn của tác giả, mỗi mô hình một thư mục, kèm phần nhóm sửa
-baselines/  hai baseline không học sâu (luật, CRF)
+models/     mỗi phương pháp một thư mục: mã của tác giả kèm phần nhóm sửa, và baselines/ do nhóm tự viết
 eval/       script đánh giá chung, phân tích lỗi, báo cáo benchmark
 notebooks/  notebook và script huấn luyện trên Kaggle
 results/    nhật ký chạy (runs.csv), bảng tổng hợp, file dự đoán, log
@@ -33,7 +32,7 @@ demo/       ứng dụng Gradio và notebook mở demo trên Colab
 report/     báo cáo và slide (LaTeX, PDF)
 ```
 
-Phần nhóm chỉnh sửa và kết quả chi tiết của Span-ASTE và MvP ghi trong README của hai thư mục đó; baseline ở `baselines/README.md`. Format file dự đoán và cách chấm ghi ở đầu `eval/aste_eval.py`; các loại lỗi ở `eval/error_analysis/README.md`.
+Phần nhóm chỉnh sửa và kết quả chi tiết của Span-ASTE và MvP ghi trong README của hai thư mục đó; baseline ở `models/baselines/README.md`. Format file dự đoán và cách chấm ghi ở đầu `eval/aste_eval.py`; các loại lỗi ở `eval/error_analysis/README.md`.
 
 ## Cách chạy
 
@@ -48,8 +47,8 @@ python eval/aste_eval.py results/preds/gts-bert/14lap/seed0.jsonl
 python eval/aste_eval.py --all
 
 # hai baseline (CPU, dưới một phút)
-python baselines/rule.py
-pip install -r baselines/requirements.txt && python baselines/crf.py
+python models/baselines/rule.py
+pip install -r models/baselines/requirements.txt && python models/baselines/crf.py
 
 # test của script đánh giá
 python -m unittest discover eval
@@ -76,7 +75,7 @@ Trên Google Colab (GPU T4): mở `demo/demo-colab.ipynb` và chạy lần lư�
 
 ## Nguồn mã
 
-Mã trong `models/` được chép nguyên trạng từ repo của tác giả trong commit `fd5f5cf`. Mọi chỉnh sửa của nhóm nằm ở các commit sau đó; xem bằng `git diff fd5f5cf -- models/<tên>`.
+Mã của bốn thư mục dưới đây được chép nguyên trạng từ repo của tác giả trong commit `fd5f5cf`; `models/baselines` do nhóm tự viết. Mọi chỉnh sửa của nhóm nằm ở các commit sau đó; xem bằng `git diff fd5f5cf -- models/<tên>`.
 
 | Thư mục | Paper | Repo gốc | Commit |
 |---|---|---|---|

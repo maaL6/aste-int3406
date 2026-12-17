@@ -13,9 +13,9 @@ Các luật (O là từ ý kiến, T là danh từ làm khía cạnh):
 Khía cạnh được mở rộng sang trái theo quan hệ compound ("battery life").
 
 Tập train chỉ dùng để thống kê: cảm xúc hay gặp nhất của từ ý kiến không có trong từ điển.
-Tập dev dùng để chọn bộ luật (xem `python baselines/rule.py --tune`).
+Tập dev dùng để chọn bộ luật (xem `python models/baselines/rule.py --tune`).
 
-Chạy từ thư mục gốc:  python baselines/rule.py
+Chạy từ thư mục gốc:  python models/baselines/rule.py
 """
 
 import argparse

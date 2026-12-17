@@ -11,8 +11,8 @@ Bước 2 và 3 học trên span đúng của tập train; khi dự đoán thì 
 Siêu tham số cố định, không dò. Cả ba mô hình đều tối ưu bằng L-BFGS nên không có tính ngẫu nhiên:
 chạy lại cho đúng cùng kết quả, vì vậy chỉ có `seed0`.
 
-Cần: pip install -r baselines/requirements.txt
-Chạy từ thư mục gốc:  python baselines/crf.py
+Cần: pip install -r models/baselines/requirements.txt
+Chạy từ thư mục gốc:  python models/baselines/crf.py
 """
 
 import json

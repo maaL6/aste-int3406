@@ -9,13 +9,13 @@ import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "eval"))
 
 from aste_eval import DATASETS, read_gold  # noqa: E402
 
 PARSED_DIR = os.path.join(ROOT, "models", "EMCGCN-ASTE", "data", "D2")
-LEXICON_DIR = os.path.join(ROOT, "baselines", "lexicon")
+LEXICON_DIR = os.path.join(ROOT, "models", "baselines", "lexicon")
 
 NEGATIONS = {"not", "n't", "nt", "never", "no", "hardly", "barely", "neither", "nor", "without"}
 

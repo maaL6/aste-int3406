@@ -133,7 +133,7 @@ def from_index(tokens, triplets):
 # ----------------------------------------------------------------- baseline không học sâu
 
 def _baselines():
-    path = str(ROOT / "baselines")
+    path = str(ROOT / "models" / "baselines")
     if path not in sys.path:
         sys.path.insert(0, path)
     import common

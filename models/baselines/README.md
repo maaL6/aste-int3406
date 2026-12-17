@@ -12,11 +12,11 @@ Hai baseline do nhóm tự viết, không phải phương pháp dựng lại t�
 Chạy từ thư mục gốc của repo, trên CPU, mỗi lệnh dưới một phút:
 
 ```bash
-python baselines/rule.py            # ghi results/preds/rule/{tập}/seed0.jsonl
-python baselines/rule.py --tune     # so các biến thể của bộ luật trên dev
+python models/baselines/rule.py            # ghi results/preds/rule/{tập}/seed0.jsonl
+python models/baselines/rule.py --tune     # so các biến thể của bộ luật trên dev
 
-pip install -r baselines/requirements.txt
-python baselines/crf.py             # ghi results/preds/crf/{tập}/seed0.jsonl
+pip install -r models/baselines/requirements.txt
+python models/baselines/crf.py             # ghi results/preds/crf/{tập}/seed0.jsonl
 ```
 
 Từ loại và cây cú pháp lấy từ dữ liệu đi kèm EMC-GCN (`models/EMCGCN-ASTE/data/D2`), nên không cần cài bộ phân tích cú pháp. Thời gian suy luận đo được vì vậy không gồm thời gian phân tích cú pháp.
