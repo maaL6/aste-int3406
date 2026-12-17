@@ -1,26 +1,27 @@
 % Báo cáo bài tập lớn INT3406.
-% Biên dịch: pdflatex report.tex (chạy 2 lần), hoặc latexmk -pdf report.tex
+% Định dạng theo mẫu ACL (acl.sty, lấy từ github.com/acl-org/acl-style-files).
+% Biên dịch: latexmk -pdf report.tex
 \documentclass[11pt,a4paper]{article}
+\usepackage[preprint]{acl}
 
 \usepackage[T5]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[vietnamese]{babel}
-\usepackage{lmodern}
-\usepackage[margin=2.4cm]{geometry}
+\usepackage{times}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\thebibliography}{References\@mkboth}{Tài liệu tham khảo\@mkboth}{}{\PackageWarning{report}{khong doi duoc tieu de tai lieu tham khao}}
+\makeatother
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{amsmath}
 \usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{caption}
 \usepackage{enumitem}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
-\usepackage[hidelinks]{hyperref}
 
-\captionsetup{font=small,labelfont=bf}
-\setlist{itemsep=2pt,topsep=4pt}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt,partopsep=0pt}
 \definecolor{chinh}{HTML}{1F3A5F}
 \definecolor{nhan}{HTML}{C8553D}
 \definecolor{xam}{HTML}{6B7280}
@@ -40,40 +41,22 @@
 \newcommand{\sai}[1]{{\scriptsize$\pm$\,#1}}
 \newcommand{\bb}[3]{(#1, #2, #3)}  % bộ ba (khía cạnh, ý kiến, cảm xúc)
 
+\title{So sánh các phương pháp trích xuất bộ ba\\ khía cạnh -- ý kiến -- cảm xúc (ASTE)}
+
+\author{
+  \tvD{} \quad \tvA{} \quad \tvB{} \quad \tvC{} \\[3pt]
+  {\normalfont Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}
+}
+
 \begin{document}
 
-\begin{titlepage}
-  \centering
-  {\large ĐẠI HỌC QUỐC GIA HÀ NỘI\par}
-  {\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ\par}
-  \vspace{3.5cm}
-  {\large BÁO CÁO BÀI TẬP LỚN\par}
-  \vspace{4pt}
-  {\large Môn học: Xử lý ngôn ngữ tự nhiên (INT3406)\par}
-  \vspace{1.6cm}
-  {\LARGE\bfseries So sánh các phương pháp trích xuất bộ ba\\[4pt] khía cạnh -- ý kiến -- cảm xúc\par}
-  \vspace{6pt}
-  {\large (Aspect Sentiment Triplet Extraction)\par}
-  \vspace{2.6cm}
-  \begin{tabular}{ll}
-    \multicolumn{2}{l}{\textbf{Nhóm thực hiện}} \\[3pt]
-    \tvA & \msvA \\
-    \tvB & \msvB \\
-    \tvC & \msvC \\
-    \tvD & \msvD \\[8pt]
-    \textbf{Giảng viên} & \\
-    \multicolumn{2}{l}{TS. Vương Thị Hải Yến} \\
-  \end{tabular}
-  \vfill
-  {\large Hà Nội, tháng 12 năm 2026\par}
-\end{titlepage}
+\maketitle
 
 \begin{abstract}
-\noindent Báo cáo so sánh bảy phương pháp cho bài toán trích xuất bộ ba khía cạnh -- ý kiến -- cảm xúc (ASTE) trên bộ dữ liệu ASTE-Data-V2: hai baseline không dùng học sâu do nhóm tự viết (luật cú pháp, CRF) và năm mô hình dựng lại từ mã nguồn của tác giả (GTS-BiLSTM, GTS-BERT, EMC-GCN, Span-ASTE, MvP). Mọi phương pháp dùng cùng dữ liệu, cùng cách chia và được chấm bằng một script chung. Nhóm dựng lại được kết quả của cả năm mô hình với sai lệch dưới 2 điểm F1 so với số công bố. MvP cho F1 cao nhất trên cả bốn tập (trung bình 69{,}60), nhưng suy luận chậm hơn EMC-GCN khoảng 78 lần trong phạm vi benchmark trên dữ liệu đã tiền xử lý. Phân tích lỗi cho thấy thứ hạng quan sát được có xu hướng đi theo mô hình ngôn ngữ nền, còn kiểu lỗi khác nhau theo cách đóng khung bài toán (gán nhãn lưới, span, sinh văn bản). Nhóm cũng thử số góc nhìn của MvP, kiểm tra khác miền trên DMASTE và xây dựng một demo Gradio chạy trên Google Colab.
+Báo cáo so sánh các phương pháp cho bài toán trích xuất bộ ba khía cạnh -- ý kiến -- cảm xúc (ASTE) trên bộ dữ liệu ASTE-Data-V2: hai baseline không dùng học sâu (luật cú pháp, CRF) và năm mô hình (GTS-BiLSTM, GTS-BERT, EMC-GCN, Span-ASTE, MvP). Mọi phương pháp dùng cùng dữ liệu, cùng cách chia và được chấm bằng một script chung. Nhóm dựng lại được kết quả của cả năm mô hình với sai lệch dưới 2 điểm F1 so với số công bố. MvP cho F1 cao nhất trên cả bốn tập (trung bình 69{,}60), nhưng suy luận chậm hơn các mô hình BERT từ 19 đến 78 lần trong phạm vi phép đo của nhóm. Phân tích lỗi cho thấy thứ hạng quan sát được có xu hướng đi theo mô hình ngôn ngữ nền, còn kiểu lỗi khác nhau theo cách đóng khung bài toán (gán nhãn lưới, span, sinh văn bản). Nhóm cũng kiểm tra khác miền trên DMASTE và xây dựng một demo Gradio chạy trên Google Colab.
 \end{abstract}
 
-{\small\setlength{\parskip}{0pt}\tableofcontents}
-\newpage
+
 
 % =====================================================================
 \section{Giới thiệu}
@@ -83,10 +66,10 @@ Phân tích cảm xúc mức câu chỉ cho biết một đánh giá là tích c
 Bài toán đã được tiếp cận theo nhiều hướng: làm từng bước nối tiếp, gán nhãn trên lưới cặp từ, phân loại trên span, và sinh văn bản. Mục tiêu của bài tập lớn là:
 
 \begin{enumerate}
-  \item dựng lại kết quả của các paper đại diện cho từng hướng và đối chiếu với số công bố;
-  \item so sánh các phương pháp, kể cả phương pháp truyền thống, trong cùng điều kiện, kèm chi phí tính toán;
-  \item phân tích lỗi và giải thích vì sao phương pháp này tốt hơn hay kém hơn phương pháp kia;
-  \item (điểm cộng) thử một thay đổi nhỏ, kiểm tra khác miền và làm demo.
+  \item Dựng lại kết quả của các paper đại diện cho từng hướng và đối chiếu với số công bố;
+  \item So sánh các phương pháp, từ phương pháp truyền thống đến học sâu, trong cùng điều kiện, kèm chi phí tính toán;
+  \item Phân tích lỗi và giải thích vì sao phương pháp này tốt hơn hay kém hơn phương pháp kia;
+  \item Kiểm tra khác miền và làm demo.
 \end{enumerate}
 
 Ba paper chính nhóm chọn là Span-ASTE (ACL 2021), EMC-GCN (ACL 2022) và MvP (ACL 2023). Cả ba đều có mã nguồn chính thức và cùng báo cáo trên ASTE-Data-V2. Nhóm chạy thêm GTS (Findings of EMNLP 2020) làm mốc đời trước của hướng gán nhãn, và tự viết hai baseline không dùng học sâu.
@@ -102,9 +85,9 @@ Một mô hình phải làm đúng ba việc cùng lúc: xác định biên củ
 
 \subsection{Dữ liệu}
 
-Nhóm dùng ASTE-Data-V2 \cite{jet}, lấy từ kho gốc của tác giả, giữ nguyên cách chia train/dev/test. Bộ dữ liệu gồm bốn tập từ SemEval 2014--2016: một tập về laptop (14lap) và ba tập về nhà hàng (14res, 15res, 16res). Bảng~\ref{tab:data} ghi kích thước từng tập. Mỗi kho mã nguồn kèm một bản V2 ở định dạng riêng; nhóm viết script kiểm tra để bảo đảm mọi bản trùng với bản gốc về câu và bộ ba.
+Nhóm dùng ASTE-Data-V2 \citep{jet}, lấy từ kho gốc của tác giả, giữ nguyên cách chia train/dev/test. Bộ dữ liệu gồm bốn tập từ SemEval 2014--2016: một tập về laptop (14lap) và ba tập về nhà hàng (14res, 15res, 16res). Bảng~\ref{tab:data} ghi kích thước từng tập. Mỗi kho mã nguồn kèm một bản V2 ở định dạng riêng; nhóm viết script kiểm tra để bảo đảm mọi bản trùng với bản gốc về câu và bộ ba.
 
-\begin{table}[h]
+\begin{table}[t]
   \centering
   \caption{Kích thước ASTE-Data-V2: số câu / số bộ ba.}
   \label{tab:data}
@@ -127,9 +110,9 @@ Một bộ ba dự đoán được tính là đúng khi khớp cả khía cạnh
 % =====================================================================
 \section{Các phương pháp}
 
-Bảng~\ref{tab:methods} liệt kê bảy phương pháp. Với mỗi phương pháp, nhóm nêu ý tưởng, giả thuyết đứng sau nó, và ưu nhược điểm dự kiến. Các giả thuyết này được đối chiếu với kết quả ở mục~\ref{sec:giaithich}.
+Bảng~\ref{tab:methods} liệt kê bảy phương pháp. Với mỗi phương pháp, nhóm nêu ý tưởng, giả thuyết đứng sau nó và nhược điểm dự kiến; các giả thuyết được đối chiếu với kết quả ở mục~\ref{sec:giaithich}.
 
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \caption{Các phương pháp được so sánh. Tham số tính cả mô hình nền.}
   \label{tab:methods}
@@ -140,71 +123,38 @@ Bảng~\ref{tab:methods} liệt kê bảy phương pháp. Với mỗi phương p
     \midrule
     Luật cú pháp (\texttt{rule}) & không học sâu & không huấn luyện & 0 \\
     CRF (\texttt{crf}) & không học sâu, ba bước & đặc trưng thủ công & 0{,}01--0{,}02 \\
-    GTS-BiLSTM \cite{gts} & gán nhãn lưới & GloVe + BiLSTM & 3{,}3 \\
-    GTS-BERT \cite{gts} & gán nhãn lưới & \texttt{bert-base-uncased} & 111{,}9 \\
-    EMC-GCN \cite{emcgcn} & gán nhãn lưới + đồ thị & \texttt{bert-base-uncased} & 111{,}2 \\
-    Span-ASTE \cite{spanaste} & phân loại span & \texttt{bert-base-uncased} & 110{,}2 \\
-    MvP \cite{mvp} & sinh văn bản & \texttt{t5-base} & 222{,}9 \\
+    GTS-BiLSTM \citep{gts} & gán nhãn lưới & GloVe + BiLSTM & 3{,}3 \\
+    GTS-BERT \citep{gts} & gán nhãn lưới & \texttt{bert-base-uncased} & 111{,}9 \\
+    EMC-GCN \citep{emcgcn} & gán nhãn lưới + đồ thị & \texttt{bert-base-uncased} & 111{,}2 \\
+    Span-ASTE \citep{spanaste} & phân loại span & \texttt{bert-base-uncased} & 110{,}2 \\
+    MvP \citep{mvp} & sinh văn bản & \texttt{t5-base} & 222{,}9 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
-\subsection{Baseline luật cú pháp và từ điển}
+\paragraph{Hai baseline không học sâu.} Cả hai được dùng làm mốc so sánh cho các mô hình học sâu.
 
-\paragraph{Ý tưởng.} Baseline này do nhóm tự viết, theo ý tưởng của Double Propagation \cite{dp}: từ ý kiến và khía cạnh được trích cùng lúc nhờ quan hệ cú pháp giữa chúng. Từ ý kiến lấy từ từ điển cảm xúc của Hu và Liu \cite{huliu}. Năm luật trên cây phụ thuộc nối từ ý kiến $O$ với danh từ $T$: $O$ bổ nghĩa trực tiếp cho $T$ (\texttt{amod}); $T$ là chủ ngữ của $O$ (\texttt{nsubj}); $T$ là tân ngữ của động từ ý kiến (\texttt{obj}); $T$ là chủ ngữ của một động từ mà $O$ phụ thuộc (\texttt{xcomp}); và lan truyền qua liên từ (\texttt{conj}). Khía cạnh được mở rộng sang trái theo quan hệ \texttt{compound}. Cảm xúc lấy từ từ điển và đảo dấu khi có từ phủ định. Tập train chỉ dùng để thống kê cảm xúc hay gặp của từ ý kiến, tập dev dùng để chọn bộ luật.
+\emph{Baseline luật} không cần huấn luyện và làm ba bước. Bước một, tìm từ ý kiến bằng cách tra từ điển cảm xúc của Hu và Liu \citep{huliu}, ví dụ \emph{great} hay \emph{slow}. Bước hai, từ mỗi từ ý kiến, lần theo quan hệ ngữ pháp trong câu để tìm danh từ mà nó nói tới, và lấy danh từ đó làm khía cạnh. Bước ba, gán cảm xúc theo từ điển, đảo lại khi có từ phủ định như \emph{not}. Ví dụ, trong câu ``\emph{The screen is great}'', \emph{great} có trong từ điển và \emph{screen} là chủ ngữ của nó, nên luật trích ra (screen, great, POS). Nhóm dùng năm quan hệ ngữ pháp, theo ý tưởng của Double Propagation \citep{dp}: tính từ bổ nghĩa cho danh từ (\texttt{amod}), chủ ngữ (\texttt{nsubj}), tân ngữ (\texttt{obj}), bổ ngữ của động từ (\texttt{xcomp}) và liên từ (\texttt{conj}). Giả thuyết là phần lớn bộ ba được nối bằng một vài quan hệ ngữ pháp trực tiếp, nên không cần học. Nhược điểm: luật chỉ trích được ý kiến dài một từ và bỏ qua mọi từ ý kiến không có trong từ điển.
 
-\paragraph{Giả thuyết.} Phần lớn bộ ba được nối bằng một vài quan hệ cú pháp trực tiếp, nên không cần học.
+\emph{Baseline CRF} học từ dữ liệu nhưng không dùng mạng nơ-ron. Nó gồm ba mô hình nhỏ chạy nối tiếp, huấn luyện riêng cho từng tập. Mô hình thứ nhất (CRF) đánh dấu những từ nào trong câu thuộc khía cạnh và những từ nào thuộc ý kiến. Mô hình thứ hai (hồi quy logistic) quyết định khía cạnh nào đi với ý kiến nào. Mô hình thứ ba (hồi quy logistic) gán cảm xúc cho từng cặp. Cả ba dùng đặc trưng do nhóm tự thiết kế, như từ loại, quan hệ ngữ pháp và khoảng cách giữa hai cụm từ. Giả thuyết là các đặc trưng này đủ để học biên span và cách ghép cặp trên dữ liệu cỡ một nghìn câu. Nhược điểm: bước trước sai thì bước sau không sửa được (lỗi cộng dồn), và mô hình không hiểu nghĩa của từ theo ngữ cảnh.
 
-\paragraph{Ưu, nhược.} Không cần dữ liệu gán nhãn và giải thích được từng dự đoán. Đổi lại, ý kiến chỉ dài một từ, phụ thuộc vào độ phủ của từ điển và chất lượng cây cú pháp, nên recall dự kiến thấp.
+\paragraph{GTS: gán nhãn lưới.} GTS \citep{gts} lập một lưới từ $\times$ từ, mỗi ô $(i,j)$ nhận một nhãn trong \{A, O, POS, NEU, NEG, N\} (N: không có quan hệ). Ô trên đường chéo cho biết từ thuộc khía cạnh hay ý kiến; ô ngoài đường chéo cho biết cặp từ có thuộc một bộ ba không và cảm xúc là gì. Khi giải mã, các từ liền nhau trên đường chéo gộp thành span, cảm xúc của cặp span lấy theo đa số các ô tương ứng. Có hai bản: GTS-BiLSTM (GloVe) và GTS-BERT. Giả thuyết là gộp ba việc vào một lần gán nhãn sẽ tránh lỗi cộng dồn của cách làm nhiều bước. Nhược điểm là mỗi ô chỉ xét một cặp \emph{từ}: với cụm nhiều từ, mọi ô liên quan phải đúng thì mới giải mã ra đúng span và đúng cảm xúc.
 
-\subsection{Baseline CRF và hồi quy logistic}
+\paragraph{EMC-GCN: lưới kết hợp tri thức ngôn ngữ.} EMC-GCN \citep{emcgcn} vẫn gán nhãn lưới nhưng dùng 10 loại quan hệ giữa hai từ: ngoài ba nhãn cảm xúc còn có nhãn riêng cho từ đầu và từ bên trong của khía cạnh và ý kiến. Với mỗi cặp từ, mô hình dự đoán phân phối trên 10 quan hệ này; mỗi quan hệ tạo thành một ma trận kề, và mạng tích chập đồ thị (GCN) lan truyền thông tin trên từng ma trận. Bốn loại đặc trưng ngôn ngữ được đưa thêm vào lưới: quan hệ phụ thuộc, tổ hợp từ loại, khoảng cách trên cây cú pháp và khoảng cách vị trí. Giả thuyết là tri thức cú pháp và từ loại giúp nối đúng khía cạnh với ý kiến, nhất là khi hai bên ở xa nhau hoặc khi câu có quan hệ một--nhiều. Nhược điểm: cần tạo đặc trưng cú pháp trước khi suy luận, và mô hình vẫn quyết định theo từng cặp từ.
 
-\paragraph{Ý tưởng.} Ba mô hình nối tiếp, huấn luyện riêng cho từng tập: (1) CRF gán nhãn BIO cho khía cạnh và ý kiến với đặc trưng từ, hậu tố, từ loại, quan hệ phụ thuộc, từ cha, từ điển cảm xúc và từ lân cận; (2) hồi quy logistic quyết định khía cạnh nào đi với ý kiến nào, dựa trên khoảng cách, đường đi trên cây cú pháp và số span xen giữa; (3) hồi quy logistic phân loại cảm xúc của cặp.
+\paragraph{Span-ASTE: phân loại span.} Span-ASTE \citep{spanaste} liệt kê mọi span dài tối đa 8 từ và phân loại mỗi span là khía cạnh, ý kiến hay không hợp lệ. Vì số cặp span rất lớn, mô hình cắt tỉa, chỉ giữ các ứng viên khía cạnh và ý kiến có điểm cao nhất, rồi phân loại từng cặp còn lại thành POS, NEG, NEU hoặc không hợp lệ. Giả thuyết là quyết định trên cả cụm thay vì từng từ cho biên span chính xác hơn và cảm xúc nhất quán hơn với cụm nhiều từ. Nhược điểm: span bị loại ở bước cắt tỉa thì mất hẳn.
 
-\paragraph{Giả thuyết.} Đặc trưng thủ công đủ để học biên span và cách ghép cặp trên dữ liệu cỡ một nghìn câu.
+\paragraph{MvP: sinh văn bản với nhiều góc nhìn.} MvP \citep{mvp} dùng T5 để sinh trực tiếp chuỗi bộ ba, ví dụ ``\texttt{[A] battery life [O] long [S] great}'' (nhãn cảm xúc được viết bằng từ: POS là \texttt{great}, NEG là \texttt{bad}, NEU là \texttt{ok}); nhiều bộ ba được nối bằng \texttt{[SSEP]}. Thứ tự các phần tử trong chuỗi đích (chẳng hạn \texttt{[A][O][S]} hay \texttt{[O][A][S]}) được coi là một ``góc nhìn'' và được nối vào câu đầu vào làm lời nhắc. ASTE có 6 thứ tự, được tác giả xếp hạng sẵn theo entropy của mô hình khi sinh theo từng thứ tự (entropy thấp xếp trước); nhóm dùng nguyên danh sách có trong mã, và mô hình được huấn luyện với 5 thứ tự đầu. Khi suy luận, mô hình sinh với $K=5$ thứ tự rồi bỏ phiếu: bộ ba nào xuất hiện ở ít nhất 3 trong 5 góc nhìn thì được giữ. Việc giải mã có ràng buộc, chỉ cho sinh các từ có trong câu. Giả thuyết là mô hình sinh huấn luyện sẵn hiểu ngữ nghĩa tốt hơn, và mỗi thứ tự sinh mắc lỗi theo một kiểu khác nhau nên bỏ phiếu loại được các lỗi lẻ. Nhược điểm: suy luận chậm vì phải sinh năm lượt, số tham số gấp đôi các mô hình BERT, và đầu ra là văn bản không gắn với vị trí trong câu.
 
-\paragraph{Ưu, nhược.} Huấn luyện vài giây trên CPU, suy luận khoảng 0{,}3 ms mỗi câu, không có tính ngẫu nhiên. Nhược điểm là lỗi cộng dồn: span CRF trích sai thì hai bước sau không sửa được, và mô hình không có biểu diễn ngữ cảnh.
-
-\subsection{GTS: gán nhãn lưới}
-
-\paragraph{Ý tưởng.} GTS \cite{gts} lập một lưới từ $\times$ từ (nửa tam giác trên). Mỗi ô $(i,j)$ nhận một nhãn trong \{A, O, POS, NEU, NEG, N\}. Các ô trên đường chéo cho biết từ thuộc khía cạnh hay ý kiến; ô ngoài đường chéo cho biết cặp từ $(i,j)$ có thuộc một bộ ba không và cảm xúc là gì. Mô hình có vài vòng suy luận lặp để dự đoán của một ô tham khảo dự đoán của các ô cùng hàng, cùng cột. Khi giải mã, các từ liền nhau trên đường chéo gộp thành span, cảm xúc của cặp span lấy theo đa số các ô trong khối tương ứng. Có hai bản: GTS-BiLSTM dùng GloVe và BiLSTM, GTS-BERT dùng BERT.
-
-\paragraph{Giả thuyết.} Gộp ba việc vào một lần gán nhãn sẽ tránh lỗi cộng dồn của cách làm nhiều bước.
-
-\paragraph{Ưu, nhược.} Đơn giản, nhanh; bản BiLSTM chỉ có 3{,}3 triệu tham số. Nhược điểm là mỗi ô chỉ xét một cặp \emph{từ}: với cụm nhiều từ, mọi ô liên quan phải đúng thì mới giải mã ra đúng span và đúng cảm xúc.
-
-\subsection{EMC-GCN: lưới kết hợp tri thức ngôn ngữ}
-
-\paragraph{Ý tưởng.} EMC-GCN \cite{emcgcn} vẫn gán nhãn lưới nhưng định nghĩa 10 loại quan hệ giữa hai từ, có nhãn riêng cho từ đầu và từ bên trong của khía cạnh và ý kiến. Biaffine attention sinh ra một ten-xơ kề nhiều kênh, mỗi kênh ứng với một loại quan hệ; mạng tích chập đồ thị (GCN) lan truyền thông tin trên từng kênh. Bốn loại đặc trưng ngôn ngữ được đưa thêm vào lưới: loại quan hệ phụ thuộc, tổ hợp từ loại, khoảng cách trên cây cú pháp và khoảng cách vị trí tương đối. Cuối cùng, một bước tinh chỉnh dùng kết quả trích khía cạnh và ý kiến để sửa nhãn của cặp từ.
-
-\paragraph{Giả thuyết.} Tri thức cú pháp và từ loại giúp nối đúng khía cạnh với ý kiến, nhất là khi hai bên ở xa nhau hoặc khi câu có quan hệ một--nhiều.
-
-\paragraph{Ưu, nhược.} Là mô hình BERT nhanh nhất trong phép đo trên dữ liệu đã tiền xử lý của nhóm; nhãn đầu/giữa giúp tách các span liền kề. Nhược điểm: cần tạo đặc trưng cú pháp trước khi suy luận, đầu vào phải đáp ứng giới hạn độ dài và kiểm tra căn chỉnh WordPiece; mô hình vẫn quyết định theo từng cặp từ.
-
-\subsection{Span-ASTE: phân loại span}
-
-\paragraph{Ý tưởng.} Span-ASTE \cite{spanaste} liệt kê mọi span đến một độ dài tối đa. Biểu diễn của span ghép biểu diễn từ đầu, từ cuối và một vec-tơ độ rộng. Mô-đun thứ nhất phân loại mỗi span là khía cạnh, ý kiến hay không hợp lệ. Vì số cặp span rất lớn, mô hình cắt tỉa theo hai kênh: chỉ giữ một số ứng viên khía cạnh và ứng viên ý kiến có điểm cao nhất. Mô-đun thứ hai xét từng cặp (khía cạnh, ý kiến) còn lại và phân loại thành POS, NEG, NEU hoặc không hợp lệ.
-
-\paragraph{Giả thuyết.} Quyết định trên cả cụm thay vì từng từ cho biên span chính xác hơn và cảm xúc nhất quán hơn với cụm nhiều từ.
-
-\paragraph{Ưu, nhược.} Biên span là một quyết định duy nhất, và bước ghép cặp nhìn được toàn bộ cụm. Nhược điểm: số cặp span tăng theo bình phương độ dài câu nên buộc phải cắt tỉa, span bị loại ở bước đầu thì mất hẳn; mã gốc huấn luyện với batch 1.
-
-\subsection{MvP: sinh văn bản với nhiều góc nhìn}
-
-\paragraph{Ý tưởng.} MvP \cite{mvp} dùng T5 để sinh trực tiếp chuỗi bộ ba, ví dụ ``\texttt{[A] battery life [O] long [S] great}''; nếu câu có nhiều bộ ba, các bộ ba được nối với nhau bằng \texttt{[SSEP]} trong cùng một chuỗi đích. Thứ tự các phần tử trong chuỗi đích (chẳng hạn \texttt{[A][O][S]} hay \texttt{[O][A][S]}) được coi là một ``góc nhìn'' và được nối vào câu đầu vào làm lời nhắc. Với ASTE có 6 hoán vị; thứ tự được xếp hạng sẵn theo entropy trên tập train (mã chép sẵn danh sách, không tính lại). Mô hình được huấn luyện với 5 thứ tự đầu. Khi suy luận, mô hình sinh với $K=5$ thứ tự rồi bỏ phiếu: bộ ba nào xuất hiện ở ít nhất 3 trong 5 góc nhìn thì được giữ. Việc giải mã có ràng buộc, chỉ cho sinh các từ có trong câu.
-
-\paragraph{Giả thuyết.} Mô hình sinh huấn luyện sẵn hiểu ngữ nghĩa tốt hơn; mỗi thứ tự sinh mắc lỗi theo một kiểu khác nhau, nên bỏ phiếu loại được các lỗi lẻ.
-
-\paragraph{Ưu, nhược.} Không cần thiết kế bộ nhãn hay cắt tỉa, tận dụng được tri thức của T5. Nhược điểm: suy luận chậm vì phải sinh năm lượt, số tham số gấp đôi các mô hình BERT, và đầu ra là văn bản không gắn với vị trí trong câu.
 
 % =====================================================================
 \section{Thiết lập thực nghiệm}
 
 \subsection{Huấn luyện}
 
-Nhóm dùng mã nguồn chính thức của tác giả cho cả năm mô hình học sâu, giữ siêu tham số mặc định theo lệnh chạy chính thức và không dò lại (bảng~\ref{tab:hyper}). Mỗi mô hình chạy trên 4 tập với 2 seed (0 và 1), tổng cộng 40 checkpoint. Checkpoint được chọn theo cách của tác giả trên tập dev; tập test không bao giờ được dùng để chọn checkpoint hay chọn epoch.
+Nhóm dùng mã nguồn chính thức của tác giả cho cả năm mô hình học sâu, giữ siêu tham số mặc định theo lệnh chạy chính thức và không dò lại (bảng~\ref{tab:hyper}). Mỗi mô hình chạy trên 4 tập với 2 seed (0 và 1), tổng cộng 40 checkpoint. Checkpoint được chọn theo cách của tác giả: bốn mô hình đầu lấy checkpoint có F1 cao nhất trên tập dev, MvP lấy epoch cuối. Tập test không bao giờ được dùng để chọn checkpoint hay chọn epoch.
 
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \caption{Siêu tham số, giữ theo mặc định của tác giả.}
   \label{tab:hyper}
@@ -215,12 +165,12 @@ Nhóm dùng mã nguồn chính thức của tác giả cho cả năm mô hình h
     \midrule
     GTS-BiLSTM & GloVe & 600 & 32 & 1e-3 & F1 dev cao nhất \\
     GTS-BERT & BERT-base & 100 & 32 & 5e-5 & F1 dev cao nhất \\
-    EMC-GCN & BERT-base & 100 & 16 & 2e-5 (BERT), 1e-3 & F1 dev cao nhất \\
-    Span-ASTE & BERT-base & 10 & 1 & 5e-5 (BERT), 1e-3 & F1 dev cao nhất \\
+    EMC-GCN & BERT-base & 100 & 16 & 2e-5 (BERT), 1e-3 (còn lại) & F1 dev cao nhất \\
+    Span-ASTE & BERT-base & 10 & 1 & 5e-5 (BERT), 1e-3 (còn lại) & F1 dev cao nhất \\
     MvP & T5-base & 20 & 16 & 1e-4 & epoch cuối, 5 góc nhìn \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Phần nhóm chỉnh sửa và tự viết}
 
@@ -228,36 +178,28 @@ Mã của tác giả được chép nguyên trạng vào kho của nhóm trong m
 
 \begin{itemize}
   \item sửa các lời gọi thư viện để mã chạy được trên phiên bản PyTorch và Transformers hiện nay (GTS, EMC-GCN);
-  \item dựng môi trường Python 3.7 riêng cho Span-ASTE và Python 3.8 cho MvP;
-  \item thêm đoạn ghi file dự đoán theo một định dạng chung và đo chi phí cho cả năm mô hình;
-  \item với MvP, đệm theo độ dài lớn nhất của batch thay vì cố định 200 token (cùng phép toán, nhanh hơn);
-  \item thêm chế độ chỉ dự đoán từ checkpoint đã lưu.
+  \item dựng môi trường Python 3.7 riêng cho Span-ASTE và Python 3.8 cho MvP, giữ đúng phiên bản thư viện của mã gốc;
+  \item thêm đoạn ghi file dự đoán theo một định dạng chung, đo chi phí, và chế độ chỉ dự đoán từ checkpoint đã lưu;
+  \item với MvP, đệm theo độ dài lớn nhất của batch thay vì cố định 200 token (cùng phép toán, nhanh hơn).
 \end{itemize}
 
-Phần nhóm tự viết gồm: hai baseline không học sâu, script đánh giá chung, công cụ phân tích lỗi, script chạy lại checkpoint để đo chi phí, và demo.
+Phần nhóm tự viết gồm: hai baseline không học sâu, script đánh giá chung, công cụ phân tích lỗi, script chạy lại checkpoint để đo chi phí, và demo. Với Span-ASTE, để kiểm tra môi trường, nhóm chấm checkpoint 14lap do tác giả phát hành và được F1 60{,}40 (paper: 59{,}38, trung bình 5 seed).
 
-\paragraph{Quy trình tái lập EMC-GCN.} Nhóm viết công cụ đóng gói mã nguồn và dữ liệu kèm mã commit, manifest và mã băm SHA256 để kiểm tra đúng phiên bản chạy trên Kaggle. Mỗi lượt lưu cấu hình, phiên bản thư viện, phần cứng và nhật ký huấn luyện; chỉ được ghi nhận hoàn thành khi đủ 100 epoch. Sau huấn luyện, nhóm nạp lại checkpoint tốt nhất trong một tiến trình mới và đối chiếu toàn bộ dự đoán với lượt test đầu tiên. Script nhập kết quả kiểm tra tập dữ liệu, seed, số epoch, điểm chấm lại và tính trùng khớp của dự đoán trước khi cập nhật nhật ký chung. Các bước này nằm trong \nolinkurl{notebooks/package_emcgcn.py}, \nolinkurl{notebooks/emcgcn.ipynb} và \nolinkurl{eval/import_emcgcn_results.py}; metadata từng lượt được lưu tại \nolinkurl{results/metadata/emcgcn/}.
+\subsection{Đánh giá và đo chi phí}
 
-\paragraph{Thiết lập Span-ASTE.} Mã gốc cần Python 3.7, AllenNLP 1.2.2, PyTorch 1.7.0 và Transformers 3.4.0, không cài được ngay trên Kaggle. Nhóm giữ đúng các phiên bản này trong một môi trường riêng và chỉ sửa phần cài đặt: ghim phiên bản các gói không còn bản dựng sẵn cho Python 3.7, hạ protobuf về 3.20.3, và tải trọng số BERT từ địa chỉ mới vì máy chủ cũ đã ngừng. Mô hình và thuật toán không đổi. Cấu hình của tác giả xét các span dài tối đa 8 từ; mỗi kênh cắt tỉa giữ số span bằng một nửa số từ của câu. Để kiểm tra môi trường, nhóm chấm checkpoint 14lap do tác giả phát hành và được F1 60{,}40 (paper: 59{,}38, trung bình 5 seed).
+Mọi số P, R, F1 trong báo cáo lấy từ script đánh giá chung, không lấy số do từng kho mã in ra. Kết quả ghi là trung bình của 2 seed kèm một nửa khoảng cách giữa hai seed; con số sau dấu $\pm$ không phải độ lệch chuẩn vì chỉ có hai lần chạy. Nhóm chỉ mô tả mô hình A cao hơn nhất quán mô hình B trên một tập khi cả hai seed của A đều cao hơn cả hai seed của B. Đây là quy tắc mô tả, không phải kiểm định ý nghĩa thống kê. Hai baseline không học sâu không có tính ngẫu nhiên nên chỉ có một lần chạy.
 
-Thời gian suy luận của Span-ASTE được đo trên trọn lời gọi dự đoán của mã gốc với batch 1, gồm đọc câu, tách token, suy luận, giải mã bộ ba và ghi kết quả; chỉ thời gian nạp mô hình được trừ ra. Phạm vi này rộng hơn phạm vi đo của EMC-GCN, nên chênh lệch tốc độ giữa hai mô hình trong bảng~\ref{tab:cost} không chỉ do kiến trúc. Các script nằm trong \nolinkurl{models/Span-ASTE/kaggle_setup.sh} và \nolinkurl{models/Span-ASTE/run_aste.py}.
+Thời gian suy luận là thời gian vòng suy luận trên cả tập test chia cho số câu, với dữ liệu đã tiền xử lý và batch mặc định của từng kho mã, không tính thời gian nạp mô hình. Phạm vi đo không hoàn toàn giống nhau: số đo của EMC-GCN chưa gồm phân tích cú pháp, chuẩn bị đặc trưng và giải mã bộ ba, còn Span-ASTE được đo trên trọn lời gọi dự đoán của mã gốc với batch 1 (gồm đọc câu, tách token, giải mã và ghi kết quả). Vì vậy đây không phải thời gian từ câu thô đến bộ ba, và chênh lệch tốc độ giữa hai mô hình này không chỉ do kiến trúc.
 
-\subsection{Đánh giá và báo cáo số}
+Để các số so sánh được, nhóm chạy lại cả 40 checkpoint ở chế độ chỉ dự đoán trên cùng một loại GPU (Tesla T4 của Kaggle), mỗi checkpoint 3 lượt, lấy trung vị ms/câu của 3 lượt rồi tính trung bình trên 8 checkpoint của mỗi mô hình. File dự đoán của lần chạy lại trùng khớp hoàn toàn với file của lần huấn luyện ở cả 40 checkpoint. Bộ nhớ GPU là đỉnh do PyTorch cấp phát trong lúc dự đoán.
 
-Mọi số P, R, F1 trong báo cáo lấy từ script đánh giá chung, không lấy số do từng kho mã in ra. Kết quả ghi là trung bình của 2 seed kèm một nửa khoảng cách giữa hai seed; con số sau dấu $\pm$ không phải độ lệch chuẩn vì chỉ có hai lần chạy. Nhóm chỉ mô tả mô hình A cao hơn nhất quán mô hình B trên một tập khi cả hai seed của A đều cao hơn cả hai seed của B. Đây là quy tắc mô tả trên hai lần chạy, không phải kiểm định ý nghĩa thống kê; nhóm chưa thực hiện kiểm định này. Hai baseline không học sâu không có tính ngẫu nhiên nên chỉ có một lần chạy.
-
-\subsection{Đo chi phí}
-
-Thời gian suy luận là thời gian vòng suy luận trên cả tập test chia cho số câu, với dữ liệu đã tiền xử lý và batch mặc định của từng kho mã, không tính thời gian nạp mô hình. Riêng EMC-GCN, số đo gồm tạo batch, chuyển tensor sang thiết bị, forward, softmax và argmax; chưa gồm phân tích cú pháp, chuẩn bị đặc trưng, chuyển kết quả về CPU và giải mã bộ ba. Vì vậy đây không phải thời gian từ câu thô đến bộ ba hay thời gian phản hồi của demo.
-
-Để các số so sánh được, nhóm chạy lại cả 40 checkpoint ở chế độ chỉ dự đoán trên cùng một loại GPU (Tesla T4 của Kaggle), mỗi checkpoint 3 lượt. Với mỗi mô hình, nhóm lấy trung vị ms/câu của 3 lượt cho từng checkpoint, rồi tính trung bình trên 8 checkpoint; cột min--max là khoảng của 8 trung vị này. File dự đoán của lần chạy lại trùng khớp hoàn toàn với file của lần huấn luyện ở cả 40 checkpoint, tức kết quả tái lập được trên phần cứng khác. Bộ nhớ GPU là đỉnh do PyTorch cấp phát trong lúc dự đoán.
 
 % =====================================================================
 \section{Kết quả}
 
 \subsection{Chất lượng trên ASTE-Data-V2}
 
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \caption{F1 (\%) trên tập test. Năm mô hình dưới: trung bình 2 seed $\pm$ nửa khoảng cách hai seed. Tất cả do nhóm tự chạy.}
   \label{tab:f1}
@@ -266,19 +208,19 @@ Thời gian suy luận là thời gian vòng suy luận trên cả tập test ch
     \toprule
     Phương pháp & 14lap & 14res & 15res & 16res & Trung bình \\
     \midrule
-    Luật cú pháp & 33.46 & 48.51 & 38.97 & 49.59 & 42.63 \\
-    CRF & 44.94 & 57.34 & 50.21 & 57.45 & 52.49 \\
+    Luật cú pháp & 33{,}46 & 48{,}51 & 38{,}97 & 49{,}59 & 42{,}63 \\
+    CRF & 44{,}94 & 57{,}34 & 50{,}21 & 57{,}45 & 52{,}49 \\
     \addlinespace
-    GTS-BiLSTM & 44.72 \sai{0.81} & 63.48 \sai{0.15} & 53.15 \sai{0.69} & 60.81 \sai{0.70} & 55.54 \\
-    GTS-BERT & 54.77 \sai{0.66} & 68.83 \sai{1.85} & 58.30 \sai{0.36} & 66.14 \sai{0.09} & 62.01 \\
-    EMC-GCN & 57.87 \sai{0.51} & 70.54 \sai{0.36} & 60.00 \sai{0.06} & 67.25 \sai{2.08} & 63.92 \\
-    Span-ASTE & 58.22 \sai{0.18} & 72.51 \sai{0.18} & 63.31 \sai{1.50} & 69.25 \sai{0.71} & 65.82 \\
-    MvP & \tb{63.09} \sai{0.09} & \tb{74.33} \sai{0.42} & \tb{66.40} \sai{0.07} & \tb{74.57} \sai{0.33} & \tb{69.60} \\
+    GTS-BiLSTM & 44{,}72 \sai{0{,}81} & 63{,}48 \sai{0{,}15} & 53{,}15 \sai{0{,}69} & 60{,}81 \sai{0{,}70} & 55{,}54 \\
+    GTS-BERT & 54{,}77 \sai{0{,}66} & 68{,}83 \sai{1{,}85} & 58{,}30 \sai{0{,}36} & 66{,}14 \sai{0{,}09} & 62{,}01 \\
+    EMC-GCN & 57{,}87 \sai{0{,}51} & 70{,}54 \sai{0{,}36} & 60{,}00 \sai{0{,}06} & 67{,}25 \sai{2{,}08} & 63{,}91 \\
+    Span-ASTE & 58{,}22 \sai{0{,}18} & 72{,}51 \sai{0{,}18} & 63{,}31 \sai{1{,}50} & 69{,}25 \sai{0{,}71} & 65{,}82 \\
+    MvP & \tb{63{,}09} \sai{0{,}09} & \tb{74{,}33} \sai{0{,}42} & \tb{66{,}40} \sai{0{,}07} & \tb{74{,}57} \sai{0{,}33} & \tb{69{,}60} \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \caption{Precision / Recall (\%) trên tập test, trung bình 2 seed.}
   \label{tab:pr}
@@ -287,114 +229,82 @@ Thời gian suy luận là thời gian vòng suy luận trên cả tập test ch
     \toprule
     Phương pháp & 14lap & 14res & 15res & 16res \\
     \midrule
-    Luật cú pháp & 49.28 / 25.32 & 56.23 / 42.66 & 42.65 / 35.88 & 52.62 / 46.89 \\
-    CRF & 52.33 / 39.37 & 60.09 / 54.83 & 51.87 / 48.66 & 58.32 / 56.61 \\
-    GTS-BiLSTM & 62.22 / 34.94 & 71.84 / 56.89 & 66.37 / 44.33 & 63.95 / 58.27 \\
-    GTS-BERT & 59.91 / 50.46 & 70.42 / 67.35 & 60.82 / 55.98 & 63.87 / 68.58 \\
-    EMC-GCN & 57.79 / 57.95 & 68.77 / 72.53 & 57.81 / 62.47 & 65.94 / 68.97 \\
-    Span-ASTE & 62.45 / 54.72 & 74.78 / 70.37 & 62.36 / 64.33 & 67.13 / 71.50 \\
-    MvP & 64.91 / 61.37 & 73.87 / 74.80 & 65.21 / 67.63 & 72.78 / 76.46 \\
+    Luật cú pháp & 49{,}28 / 25{,}32 & 56{,}23 / 42{,}66 & 42{,}65 / 35{,}88 & 52{,}62 / 46{,}89 \\
+    CRF & 52{,}33 / 39{,}37 & 60{,}09 / 54{,}83 & 51{,}87 / 48{,}66 & 58{,}32 / 56{,}61 \\
+    GTS-BiLSTM & 62{,}22 / 34{,}94 & 71{,}84 / 56{,}89 & 66{,}37 / 44{,}33 & 63{,}95 / 58{,}27 \\
+    GTS-BERT & 59{,}91 / 50{,}46 & 70{,}42 / 67{,}35 & 60{,}82 / 55{,}98 & 63{,}87 / 68{,}58 \\
+    EMC-GCN & 57{,}79 / 57{,}95 & 68{,}77 / 72{,}53 & 57{,}81 / 62{,}47 & 65{,}94 / 68{,}97 \\
+    Span-ASTE & 62{,}45 / 54{,}72 & 74{,}78 / 70{,}37 & 62{,}36 / 64{,}33 & 67{,}13 / 71{,}50 \\
+    MvP & 64{,}91 / 61{,}37 & 73{,}87 / 74{,}80 & 65{,}21 / 67{,}63 & 72{,}78 / 76{,}46 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 Từ bảng~\ref{tab:f1} và~\ref{tab:pr}:
 
 \begin{itemize}
   \item MvP đứng đầu cả bốn tập, và ở tập nào cả hai seed của MvP cũng cao hơn cả hai seed của mọi mô hình khác.
   \item Thứ hạng theo F1 trung bình là MvP, Span-ASTE, EMC-GCN, GTS-BERT, GTS-BiLSTM, CRF, luật. Tuy nhiên theo quy tắc hai seed, Span-ASTE chỉ cao hơn nhất quán EMC-GCN ở 14res và 15res, còn EMC-GCN chỉ cao hơn nhất quán GTS-BERT ở 14lap và 15res. Ở các tập còn lại, hai seed của hai mô hình đan xen nhau nên chưa phân biệt được.
-  \item CRF ngang với GTS-BiLSTM trên 14lap (44.94 so với 43.91 và 45.53 của hai seed), và thấp hơn 3 đến 6 điểm trên ba tập nhà hàng.
-  \item 14lap và 15res khó hơn 14res và 16res với mọi phương pháp. 14lap thuộc miền khác và có nhiều khía cạnh dài; 15res có tập train nhỏ nhất.
+  \item CRF ngang với GTS-BiLSTM trên 14lap (44{,}94 so với 43{,}91 và 45{,}53 của hai seed), và thấp hơn 3 đến 6 điểm trên ba tập nhà hàng.
+  \item 14lap và 15res khó hơn 14res và 16res với mọi phương pháp; nhóm chưa phân tích nguyên nhân.
   \item Thay GloVe bằng BERT trong GTS làm recall tăng 10 đến 16 điểm, trong khi precision không tăng (giảm từ 0 đến 6 điểm).
 \end{itemize}
 
+\begin{table*}[t]
+  \centering
+  \caption{F1 (\%) của nhóm so với số công bố (P: paper, N: nhóm, $\Delta$: chênh). Số công bố của GTS trên V2 lấy từ paper Span-ASTE \citep{spanaste}, vì paper gốc của GTS dùng bộ dữ liệu khác.}
+  \label{tab:paper}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{l ccc ccc ccc ccc}
+    \toprule
+    & \multicolumn{3}{c}{14lap} & \multicolumn{3}{c}{14res} & \multicolumn{3}{c}{15res} & \multicolumn{3}{c}{16res} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+    Mô hình & P & N & $\Delta$ & P & N & $\Delta$ & P & N & $\Delta$ & P & N & $\Delta$ \\
+    \midrule
+    GTS-BiLSTM & 46{,}31 & 44{,}72 & $-1{,}59$ & 61{,}73 & 63{,}48 & $+1{,}75$ & 52{,}66 & 53{,}15 & $+0{,}49$ & 60{,}79 & 60{,}81 & $+0{,}02$ \\
+    GTS-BERT & 54{,}36 & 54{,}77 & $+0{,}41$ & 67{,}50 & 68{,}83 & $+1{,}33$ & 60{,}15 & 58{,}30 & $-1{,}85$ & 67{,}93 & 66{,}14 & $-1{,}79$ \\
+    EMC-GCN & 58{,}81 & 57{,}87 & $-0{,}94$ & 71{,}78 & 70{,}54 & $-1{,}24$ & 61{,}93 & 60{,}00 & $-1{,}93$ & 68{,}33 & 67{,}25 & $-1{,}08$ \\
+    Span-ASTE & 59{,}38 & 58{,}22 & $-1{,}16$ & 71{,}85 & 72{,}51 & $+0{,}66$ & 63{,}27 & 63{,}31 & $+0{,}04$ & 70{,}26 & 69{,}25 & $-1{,}01$ \\
+    MvP & 63{,}33 & 63{,}09 & $-0{,}24$ & 74{,}05 & 74{,}33 & $+0{,}28$ & 65{,}89 & 66{,}40 & $+0{,}51$ & 73{,}48 & 74{,}57 & $+1{,}09$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
 \subsection{Chi phí}
 
-\begin{table}[h]
+\begin{table*}[t]
   \centering
-  \caption{Chi phí suy luận trên Tesla T4 (trung bình của trung vị 3 lượt trên mỗi checkpoint, tổng cộng 8 checkpoint) và thời gian huấn luyện một lần chạy. Số đo dùng dữ liệu đã tiền xử lý; EMC-GCN chưa tính giải mã bộ ba.}
+  \caption{Chi phí suy luận trên Tesla T4 (trung bình của trung vị 3 lượt trên mỗi checkpoint, tổng cộng 8 checkpoint) và thời gian huấn luyện một lần chạy. Cột min--max là khoảng trên 8 checkpoint. Số đo dùng dữ liệu đã tiền xử lý; EMC-GCN chưa tính phân tích cú pháp, chuẩn bị đặc trưng và giải mã bộ ba.}
   \label{tab:cost}
   \small
   \begin{tabular}{lrrrrl}
     \toprule
     Mô hình & ms/câu & min--max & GPU (MB) & Triệu tham số & Phút huấn luyện \\
     \midrule
-    GTS-BiLSTM & 1.15 & 1.11--1.21 & 199 & 3.3 & 13--85 (GPU khác) \\
-    EMC-GCN & 7.62 & 7.31--7.87 & 1793 & 111.2 & 24--56 \\
-    GTS-BERT & 28.26 & 25.91--30.96 & 6200 & 111.9 & 9--57 (GPU khác) \\
-    Span-ASTE & 31.26 & 29.50--35.59 & 844 & 110.2 & 10--21 \\
-    MvP & 591.57 & 530.61--732.95 & 5323 & 222.9 & 35--77 \\
+    GTS-BiLSTM & 1{,}15 & 1{,}11--1{,}21 & 199 & 3{,}3 & 13--85 (GPU khác) \\
+    EMC-GCN & 7{,}62 & 7{,}31--7{,}87 & 1793 & 111{,}2 & 24--56 \\
+    GTS-BERT & 28{,}26 & 25{,}91--30{,}96 & 6200 & 111{,}9 & 9--57 (GPU khác) \\
+    Span-ASTE & 31{,}26 & 29{,}50--35{,}59 & 844 & 110{,}2 & 10--21 \\
+    MvP & 591{,}57 & 530{,}61--732{,}95 & 5323 & 222{,}9 & 35--77 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
-Trong phạm vi phép đo trên dữ liệu đã tiền xử lý này, MvP chậm hơn EMC-GCN khoảng 78 lần và chậm hơn Span-ASTE khoảng 19 lần, vì mỗi câu phải sinh tự hồi quy năm lượt. Đổi lại MvP hơn EMC-GCN 5{,}7 điểm và hơn Span-ASTE 3{,}8 điểm F1 trung bình. EMC-GCN nhanh hơn GTS-BERT gần 4 lần dù cùng mô hình nền. GTS-BiLSTM nhỏ hơn các mô hình BERT khoảng 34 lần về số tham số và vẫn hơn CRF 3 điểm.
+Trong phạm vi phép đo trên dữ liệu đã tiền xử lý này, MvP chậm hơn EMC-GCN khoảng 78 lần và chậm hơn Span-ASTE khoảng 19 lần, vì mỗi câu phải sinh tự hồi quy năm lượt. Đổi lại MvP hơn EMC-GCN 5{,}7 điểm và hơn Span-ASTE 3{,}8 điểm F1 trung bình. EMC-GCN nhanh hơn GTS-BERT gần 4 lần dù cùng mô hình nền (chưa tính tiền xử lý cú pháp của EMC-GCN). GTS-BiLSTM nhỏ hơn các mô hình BERT khoảng 34 lần về số tham số và vẫn hơn CRF 3 điểm.
 
-Về thời gian huấn luyện, EMC-GCN, Span-ASTE và MvP được huấn luyện trên Tesla T4 nên so sánh được với nhau. Hai bản GTS được huấn luyện trên một GPU dùng chung khác loại, có nhiều lần chạy song song, nên thời gian huấn luyện của GTS không so được với ba mô hình kia. Hai baseline không học sâu chạy trên CPU: CRF huấn luyện trong vài giây và dự đoán 0{,}32--0{,}38 ms mỗi câu, chưa tính thời gian phân tích cú pháp.
+Về thời gian huấn luyện, EMC-GCN, Span-ASTE và MvP được huấn luyện trên Tesla T4 nên so sánh được với nhau; hai bản GTS được huấn luyện trên một GPU dùng chung khác loại nên không so được với ba mô hình kia. Baseline CRF chạy trên CPU: huấn luyện trong vài giây và dự đoán 0{,}32--0{,}38 ms mỗi câu, chưa tính thời gian phân tích cú pháp để tạo đặc trưng.
 
-\begin{figure}[h]
-  \centering
-  \begin{tikzpicture}
-    \begin{axis}[
-      width=9.5cm,height=6cm,
-      xmode=log, xmin=0.6, xmax=1500, ymin=52, ymax=73,
-      xlabel={ms mỗi câu trên Tesla T4 (thang log)}, ylabel={F1 trung bình (\%)},
-      label style={font=\small}, tick label style={font=\footnotesize},
-      grid=major, grid style={gray!20},
-      nodes near coords, point meta=explicit symbolic,
-      every node near coord/.append style={font=\footnotesize,anchor=south,yshift=1pt},
-    ]
-      \addplot[only marks,mark=*,mark size=2.6pt,color=chinh] coordinates {
-        (1.15,55.54) [GTS-BiLSTM] (7.62,63.92) [EMC-GCN] (31.26,65.82) [Span-ASTE]
-      };
-      \addplot[only marks,mark=*,mark size=2.6pt,color=chinh,
-        every node near coord/.append style={anchor=north,yshift=-3pt}] coordinates {(28.26,62.01) [GTS-BERT]};
-      \addplot[only marks,mark=*,mark size=2.6pt,color=nhan] coordinates {(591.57,69.60) [MvP]};
-    \end{axis}
-  \end{tikzpicture}
-  \caption{Chất lượng so với tốc độ suy luận.}
-  \label{fig:cost}
-\end{figure}
+
 
 % =====================================================================
 \section{So sánh với kết quả công bố}
 
-\begin{table}[h]
-  \centering
-  \caption{F1 (\%) của nhóm so với số công bố. Số công bố của GTS trên V2 lấy từ paper Span-ASTE \cite{spanaste}, vì paper gốc của GTS dùng bộ dữ liệu khác.}
-  \label{tab:paper}
-  \small
-  \begin{tabular}{llcccc}
-    \toprule
-    Mô hình & & 14lap & 14res & 15res & 16res \\
-    \midrule
-    \multirow{3}{*}{GTS-BiLSTM} & Paper & 46.31 & 61.73 & 52.66 & 60.79 \\
-      & Nhóm & 44.72 & 63.48 & 53.15 & 60.81 \\
-      & Chênh & $-1.59$ & $+1.75$ & $+0.49$ & $+0.02$ \\
-    \addlinespace
-    \multirow{3}{*}{GTS-BERT} & Paper & 54.36 & 67.50 & 60.15 & 67.93 \\
-      & Nhóm & 54.77 & 68.83 & 58.30 & 66.14 \\
-      & Chênh & $+0.41$ & $+1.33$ & $-1.85$ & $-1.79$ \\
-    \addlinespace
-    \multirow{3}{*}{EMC-GCN} & Paper & 58.81 & 71.78 & 61.93 & 68.33 \\
-      & Nhóm & 57.87 & 70.54 & 60.00 & 67.25 \\
-      & Chênh & $-0.94$ & $-1.24$ & $-1.93$ & $-1.08$ \\
-    \addlinespace
-    \multirow{3}{*}{Span-ASTE} & Paper & 59.38 & 71.85 & 63.27 & 70.26 \\
-      & Nhóm & 58.22 & 72.51 & 63.31 & 69.25 \\
-      & Chênh & $-1.16$ & $+0.66$ & $+0.04$ & $-1.01$ \\
-    \addlinespace
-    \multirow{3}{*}{MvP} & Paper & 63.33 & 74.05 & 65.89 & 73.48 \\
-      & Nhóm & 63.09 & 74.33 & 66.40 & 74.57 \\
-      & Chênh & $-0.24$ & $+0.28$ & $+0.51$ & $+1.09$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
 
 Mọi ô trong bảng~\ref{tab:paper} lệch dưới 2 điểm F1 và thứ hạng giữa các mô hình giống với thứ hạng trong các paper, nên nhóm coi là đã dựng lại được kết quả.
 
 \begin{itemize}
-  \item MvP, Span-ASTE và hai bản GTS lệch theo cả hai chiều, với độ lớn tương đương dao động giữa hai seed của nhóm (đến 1{,}85 điểm ở GTS-BERT trên 14res). Dao động do seed là một khả năng giải thích, nhưng hai lần chạy chưa đủ để xác định nguyên nhân.
+  \item MvP, Span-ASTE và hai bản GTS lệch theo cả hai chiều, với độ lớn tương đương dao động giữa hai seed của nhóm (hai seed của GTS-BERT trên 14res cách nhau 3{,}70 điểm). Dao động do seed là một khả năng giải thích, nhưng hai lần chạy chưa đủ để xác định nguyên nhân.
   \item EMC-GCN thấp hơn số công bố ở cả bốn tập, từ 0{,}94 đến 1{,}93 điểm. Vì lệch cùng một chiều, khó coi đây chỉ là dao động ngẫu nhiên. Nhóm chưa xác định được nguyên nhân duy nhất; các khác biệt về điều kiện được liệt kê dưới đây.
 \end{itemize}
 
@@ -404,28 +314,10 @@ Các điểm khác nhau giữa điều kiện của nhóm và của paper:
   \item \tb{Số seed.} Span-ASTE, EMC-GCN và MvP báo cáo trung bình 5 seed; nhóm chạy 2 seed.
   \item \tb{Phiên bản thư viện.} GTS và EMC-GCN được chạy trên PyTorch và Transformers mới hơn nhiều so với lúc paper công bố.
   \item \tb{Cách chấm.} Nhóm chấm bằng script chung, so trên văn bản và gộp bộ ba trùng. Với 32 checkpoint của các mô hình trả về vị trí span, F1 giữa hai chế độ so khớp theo văn bản và theo chỉ số của cùng script chung lệch không quá 0{,}5 điểm. MvP không trả về vị trí span nên không đối chiếu theo chỉ số. Giới hạn này không áp dụng cho scorer riêng của từng kho mã: chẳng hạn EMC-GCN trên 14lap, seed 0 đạt 58{,}38 theo văn bản nhưng scorer của repo cho 57{,}80, lệch khoảng 0{,}58 điểm.
-  \item \tb{Số công bố của GTS.} Có hai bản số trên V2 do hai nhóm tác giả khác chạy lại (Span-ASTE và EMC-GCN), bản thân hai bản này lệch nhau đến 1{,}5 điểm.
+  \item \tb{Số công bố của GTS.} Có hai bản số trên V2 do hai nhóm tác giả khác chạy lại (Span-ASTE và EMC-GCN), bản thân hai bản này lệch nhau đến 1{,}55 điểm.
 \end{itemize}
 
-Bảng~\ref{tab:old} ghi thêm các phương pháp đời trước được nhắc đến trong các paper, trích nguyên từ paper để đặt kết quả của nhóm vào bối cảnh. Baseline CRF của nhóm (trung bình 52{,}49) ngang với các phương pháp nơ-ron nhiều bước đời đầu như Peng et al. (50{,}22) và OTE-MTL (52{,}31).
-
-\begin{table}[h]
-  \centering
-  \caption{F1 (\%) của các phương pháp đời trước trên ASTE-Data-V2, \emph{trích từ paper}, nhóm không tự chạy. Ba hàng đầu lấy từ \cite{jet}, OTE-MTL từ \cite{spanaste}, BARTABSA từ paper gốc \cite{bartabsa}.}
-  \label{tab:old}
-  \small
-  \begin{tabular}{lcccc}
-    \toprule
-    Phương pháp & 14lap & 14res & 15res & 16res \\
-    \midrule
-    Li-unified-R & 42.34 & 51.00 & 47.82 & 44.31 \\
-    Peng et al. (hai giai đoạn) & 42.87 & 51.46 & 52.32 & 54.21 \\
-    JET$^o$ (BERT) & 51.04 & 62.40 & 57.53 & 63.83 \\
-    OTE-MTL & 44.78 & 59.71 & 47.94 & 56.82 \\
-    BARTABSA (BART-base) & 58.69 & 65.25 & 59.26 & 67.62 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+Để đặt kết quả vào bối cảnh: baseline CRF của nhóm (trung bình 52{,}49) ngang với các phương pháp nơ-ron nhiều bước đời đầu như Peng et al. (50{,}22, số trích từ \citep{jet}) và OTE-MTL (52{,}31, số trích từ \citep{spanaste}); nhóm không tự chạy hai phương pháp này.
 
 % =====================================================================
 \section{Phân tích lỗi và giải thích kết quả}
@@ -433,20 +325,11 @@ Bảng~\ref{tab:old} ghi thêm các phương pháp đời trước được nh�
 
 \subsection{Cách phân loại lỗi}
 
-Công cụ phân tích lỗi của nhóm gán mỗi bộ ba trong đáp án mà mô hình không dự đoán đúng vào đúng một loại:
-
-\begin{itemize}
-  \item \tb{Sai biên}: đúng vị trí nhưng span thừa hoặc thiếu từ;
-  \item \tb{Sai cặp}: khía cạnh và ý kiến đều được trích đúng nhưng ghép sai với nhau;
-  \item \tb{Sai cảm xúc}: đúng cặp, sai nhãn cảm xúc;
-  \item \tb{Bỏ sót}: không có dự đoán nào tương ứng.
-\end{itemize}
-
-Bộ ba dự đoán không gắn được với bộ ba nào của đáp án là \tb{dự đoán thừa}.
+Một bộ ba trong đáp án mà mô hình không dự đoán đúng được gọi là bộ ba \emph{bị lỡ}. Công cụ phân tích lỗi của nhóm gán mỗi bộ ba bị lỡ vào đúng một loại: \tb{sai biên} (đúng vị trí nhưng span thừa hoặc thiếu từ), \tb{sai cặp} (khía cạnh và ý kiến của bộ ba đều có trong các dự đoán của câu nhưng không được ghép với nhau), \tb{sai cảm xúc} (đúng cặp, sai nhãn) và \tb{bỏ sót} (không có dự đoán nào tương ứng). Bộ ba dự đoán không gắn được với bộ ba nào của đáp án là \tb{dự đoán thừa}. Công cụ so trên văn bản: hai span được coi là cùng vị trí khi có chung ít nhất một từ, nên cách phân loại này áp dụng được cho cả MvP.
 
 \subsection{Kiểu lỗi của từng phương pháp}
 
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \caption{Số lỗi gộp trên 4 tập test (2534 bộ ba đáp án), trung bình 2 seed. Trong ngoặc: tỉ lệ trên số bộ ba bị lỡ của mô hình đó.}
   \label{tab:err}
@@ -464,82 +347,25 @@ Bộ ba dự đoán không gắn được với bộ ba nào của đáp án là
     MvP & 195 (26\%) & 57 (8\%) & 132 (18\%) & 354 (48\%) & 738 & 438 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{figure}[h]
-  \centering
-  \begin{tikzpicture}
-    \begin{axis}[
-      xbar stacked, width=11cm, height=6cm, bar width=9pt,
-      xmin=0, xmax=1650, xlabel={Số bộ ba đáp án bị lỡ},
-      label style={font=\small}, tick label style={font=\footnotesize},
-      symbolic y coords={Luật,CRF,GTS-BiLSTM,GTS-BERT,EMC-GCN,Span-ASTE,MvP},
-      ytick=data, y dir=reverse,
-      legend style={font=\footnotesize,at={(0.98,0.03)},anchor=south east,draw=none},
-      legend cell align=left, reverse legend, xmajorgrids, grid style={gray!20},
-    ]
-      \addplot[fill=xam!45,draw=none] coordinates {(1256,Luật) (864,CRF) (908,GTS-BiLSTM) (505,GTS-BERT) (429.5,EMC-GCN) (510.5,Span-ASTE) (353.5,MvP)};
-      \addplot[fill=chinh,draw=none] coordinates {(239,Luật) (199,CRF) (222,GTS-BiLSTM) (272.5,GTS-BERT) (225.5,EMC-GCN) (137,Span-ASTE) (195,MvP)};
-      \addplot[fill=nhan,draw=none] coordinates {(56,Luật) (152,CRF) (123.5,GTS-BiLSTM) (168.5,GTS-BERT) (165.5,EMC-GCN) (189,Span-ASTE) (132,MvP)};
-      \addplot[fill=tot,draw=none] coordinates {(7,Luật) (34,CRF) (11.5,GTS-BiLSTM) (21.5,GTS-BERT) (21.5,EMC-GCN) (22.5,Span-ASTE) (57,MvP)};
-      \legend{Bỏ sót,Sai biên,Sai cảm xúc,Sai cặp}
-    \end{axis}
-  \end{tikzpicture}
-  \caption{Phân bố loại lỗi, gộp 4 tập test.}
-  \label{fig:err}
-\end{figure}
-
-Từ bảng~\ref{tab:err} và hình~\ref{fig:err}:
+Từ bảng~\ref{tab:err}:
 
 \paragraph{Bỏ sót là một yếu tố quan trọng.} Số bộ ba bị bỏ sót là 1256 (luật), khoảng 900 (CRF, GTS-BiLSTM), khoảng 500 (GTS-BERT, Span-ASTE), 430 (EMC-GCN), 354 (MvP). Tuy nhiên, EMC-GCN bỏ sót ít hơn Span-ASTE (430 so với 511) nhưng có F1 trung bình thấp hơn. Thứ hạng F1 còn phụ thuộc các loại lỗi khác và số dự đoán thừa.
 
-\paragraph{Luật và CRF.} Luật bỏ sót 81\% số bộ ba bị lỡ: ý kiến không có trong từ điển hoặc không nối với khía cạnh bằng một trong năm quan hệ thì không bao giờ được trích. CRF học được nhiều mẫu hơn nên bỏ sót ít hơn, nhưng có số dự đoán thừa cao nhất (632): ba bước độc lập không có cơ chế nào loại một cặp vô lý khi nhìn cả câu.
+\paragraph{Luật và CRF.} Ở baseline luật, 81\% số bộ ba bị lỡ thuộc loại bỏ sót: ý kiến không có trong từ điển hoặc không nối với khía cạnh bằng một trong năm quan hệ thì không bao giờ được trích. CRF học được nhiều mẫu hơn nên bỏ sót ít hơn, nhưng có số dự đoán thừa cao nhất (632): ba bước độc lập không có cơ chế nào loại một cặp vô lý khi nhìn cả câu.
 
-\paragraph{GTS-BiLSTM so với GTS-BERT.} Cùng một cách gán nhãn, đổi GloVe sang BERT làm số bộ ba bỏ sót giảm 44\% (908 xuống 505). GTS-BiLSTM là mô hình thận trọng nhất: precision cao (trung bình 66) nhưng recall thấp (49), số dự đoán thừa ít nhất. Biểu diễn ngữ cảnh của BERT giúp mô hình nhận ra các khía cạnh và ý kiến chưa gặp trong tập train nhỏ.
+\paragraph{GTS-BiLSTM so với GTS-BERT.} Cùng một cách gán nhãn, đổi GloVe sang BERT làm số bộ ba bỏ sót giảm 44\% (908 xuống 505). GTS-BiLSTM là mô hình thận trọng nhất: precision cao (trung bình 66) nhưng recall thấp (49), số dự đoán thừa ít nhất. Biểu diễn ngữ cảnh của BERT có thể đã giúp mô hình nhận ra các khía cạnh và ý kiến chưa gặp trong tập train nhỏ.
 
-\paragraph{EMC-GCN so với GTS-BERT.} EMC-GCN bỏ sót ít hơn (430 so với 505) và sai biên ít hơn (226 so với 273), nhưng dự đoán thừa nhiều hơn hẳn (577 so với 398). Recall của EMC-GCN cao hơn precision ở cả bốn tập. Kết quả phù hợp với giả thuyết rằng thiết kế EMC-GCN hỗ trợ nối nhiều cặp hơn, kể cả cặp sai; chưa có ablation tách riêng đóng góp của cú pháp khỏi thay đổi về bộ nhãn, kiến trúc GCN và loss.
+\paragraph{EMC-GCN so với GTS-BERT.} EMC-GCN bỏ sót ít hơn (430 so với 505) và sai biên ít hơn (226 so với 273), nhưng dự đoán thừa nhiều hơn hẳn (577 so với 398); recall cao hơn precision ở cả bốn tập. Chẳng hạn, với câu ``\emph{great price free shipping \dots}'' (14lap), EMC-GCN giữ đủ hai bộ ba đúng (price, great) và (shipping, free) nhưng thêm cả (price, free) và (shipping, great). Kết quả phù hợp với giả thuyết rằng thiết kế EMC-GCN hỗ trợ nối nhiều cặp hơn, kể cả cặp sai; chưa có ablation tách riêng đóng góp của cú pháp khỏi thay đổi về bộ nhãn, kiến trúc GCN và loss.
 
-Ba ví dụ trong bảng~\ref{tab:emcgcn-errors} minh họa sai biên, sai cảm xúc và dự đoán thừa của EMC-GCN. Dự đoán lấy từ \nolinkurl{results/preds/emcgcn/14lap/seed0.jsonl}, đối chiếu với gold gốc của 14lap. Ví dụ ghép chéo vẫn giữ đủ hai bộ ba gold nên được xem là dự đoán thừa, không phải một bộ ba gold bị lỡ thuộc loại ``sai cặp''.
+\paragraph{Span-ASTE.} Span-ASTE có số lỗi sai biên thấp nhất (137, bằng một nửa GTS-BERT), đúng với thiết kế quyết định trên cả cụm. Tuy nhiên số bỏ sót (511) ngang GTS-BERT và cao hơn EMC-GCN. Trong bốn tập test chỉ có 4 bộ ba chứa span dài hơn 8 từ, nên bước liệt kê span gần như không gây lỗi; file dự đoán không cho biết phần còn lại mất ở bước cắt tỉa hay bước phân loại cặp. Số lỗi sai cảm xúc của Span-ASTE cũng cao nhất (189), nhưng tính trên các cặp đã trích đúng cả hai span thì tỉ lệ gán sai (10{,}1\%) tương đương GTS-BERT (9{,}7\%) và EMC-GCN (8{,}9\%), cao hơn MvP (6{,}8\%). Gần một nửa số lỗi này (46\%) rơi vào các bộ ba NEU, dù NEU chỉ chiếm 7\% số bộ ba.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Ví dụ lỗi của EMC-GCN trên 14lap, seed 0. Chỉ liệt kê các bộ ba liên quan đến lỗi được phân tích.}
-  \label{tab:emcgcn-errors}
-  \small
-  \begin{tabular}{@{}>{\raggedright}p{2.5cm}>{\raggedright\arraybackslash}p{12.7cm}@{}}
-    \toprule
-    Trường hợp & Câu, đáp án và dự đoán \\
-    \midrule
-    Sai biên ý kiến &
-      \texttt{14lap-test-22}: \emph{It has so much more speed and the screen is very sharp .}\newline
-      Gold: (speed, much more, POS).\newline
-      Dự đoán: (speed, more, POS).\newline
-      Mô hình bỏ từ ``much'' khỏi span ý kiến. \\
-    \addlinespace
-    Sai cảm xúc &
-      \texttt{14lap-test-67}: \emph{It is really thick around the battery .}\newline
-      Gold: (battery, thick, NEU).\newline
-      Dự đoán: (battery, thick, NEG).\newline
-      Hai span đúng nhưng nhãn trung tính bị đổi thành tiêu cực. \\
-    \addlinespace
-    Ghép chéo tạo dự đoán thừa &
-      \texttt{14lap-test-65}: \emph{great price free shipping what else can i ask for ! !}\newline
-      Gold: (price, great, POS), (shipping, free, POS).\newline
-      Dự đoán giữ cả hai bộ ba gold và thêm (price, free, POS), (shipping, great, POS).\newline
-      Các span đúng bị ghép thêm với nhau, làm giảm precision. \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\paragraph{Span-ASTE.} Span-ASTE có số lỗi sai biên thấp nhất (137, bằng một nửa GTS-BERT), đúng với thiết kế quyết định trên cả cụm. Tuy nhiên số bỏ sót (511) ngang GTS-BERT và cao hơn EMC-GCN. Một bộ ba có thể mất ở ba bước: liệt kê span, cắt tỉa, hoặc phân loại cặp. Bước liệt kê gần như không gây lỗi, vì trong bốn tập test chỉ có 4 bộ ba chứa span dài hơn 8 từ. File dự đoán không cho biết phần còn lại mất ở bước cắt tỉa hay bước phân loại cặp, nên nhóm chưa kết luận được cắt tỉa gây ra bao nhiêu lỗi.
-
-Span-ASTE cũng có số lỗi sai cảm xúc cao nhất (189). Tính trên các cặp đã trích đúng cả hai span, tỉ lệ gán sai cảm xúc là 10{,}1\%, so với 9{,}7\% của GTS-BERT, 8{,}9\% của EMC-GCN và 6{,}8\% của MvP. Gần một nửa số lỗi này (46\%) rơi vào các bộ ba NEU, dù NEU chỉ chiếm 7\% số bộ ba.
-
-\paragraph{MvP.} MvP có ít lỗi nhất về tổng thể. Điểm khác biệt là số lỗi sai cặp cao gấp khoảng 2{,}5 lần các mô hình BERT khác (57 so với khoảng 22). Mô hình sinh ra văn bản tự do, không gắn với vị trí trong câu, nên khi câu có nhiều khía cạnh và nhiều ý kiến, mô hình dễ ghép nhầm một ý kiến đúng với một khía cạnh đúng khác. Giải mã có ràng buộc hoạt động đúng: sai định dạng bằng 0 ở cả 8 lần chạy (4 tập, 2 seed).
+\paragraph{MvP.} MvP có ít lỗi nhất về tổng thể. Điểm khác biệt là số lỗi sai cặp cao gấp khoảng 2{,}5 lần các mô hình BERT (57 so với khoảng 22). Trong câu có nhiều khía cạnh và nhiều ý kiến, MvP thường không sinh đủ mọi tổ hợp (ví dụ 3, mục~\ref{sec:vidu}): mô hình sinh không xét lần lượt từng cặp như lưới hay span. Giải mã có ràng buộc hoạt động đúng: không có chuỗi sinh nào sai định dạng ở cả 8 lần chạy (4 tập, 2 seed).
 
 \subsection{Kết quả theo nhóm trường hợp}
 
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \caption{F1 (\%) theo nhóm bộ ba, gộp 4 tập test và 2 seed. MvP không có vị trí span nên không tính được khoảng cách giữa khía cạnh và ý kiến.}
   \label{tab:group}
@@ -549,97 +375,41 @@ Span-ASTE cũng có số lỗi sai cảm xúc cao nhất (189). Tính trên các
     \toprule
     Nhóm & Số bộ ba & Luật & CRF & \shortstack{GTS-\\BiLSTM} & \shortstack{GTS-\\BERT} & \shortstack{EMC-\\GCN} & \shortstack{Span-\\ASTE} & MvP \\
     \midrule
-    Câu $\leq$ 15 từ & 1273 & 52.2 & 63.6 & 67.2 & 71.9 & 73.0 & 75.1 & \tb{78.9} \\
-    Câu 16--30 từ & 978 & 38.9 & 46.4 & 50.1 & 57.6 & 59.6 & 60.9 & \tb{64.5} \\
-    Câu 31--60 từ & 271 & 29.5 & 33.7 & 31.2 & 46.8 & 52.2 & 52.8 & \tb{55.1} \\
+    Câu $\leq$ 15 từ & 1273 & 52{,}2 & 63{,}6 & 67{,}2 & 71{,}9 & 73{,}0 & 75{,}1 & \tb{78{,}9} \\
+    Câu 16--30 từ & 978 & 38{,}9 & 46{,}4 & 50{,}1 & 57{,}6 & 59{,}6 & 60{,}9 & \tb{64{,}5} \\
+    Câu 31--60 từ & 271 & 29{,}5 & 33{,}7 & 31{,}2 & 46{,}8 & 52{,}2 & 52{,}8 & \tb{55{,}1} \\
     \addlinespace
-    Khía cạnh 1 từ & 1779 & 49.8 & 58.4 & 61.6 & 67.6 & 69.1 & 70.8 & \tb{74.0} \\
-    Khía cạnh $\geq$ 2 từ & 755 & 25.6 & 41.1 & 46.5 & 53.0 & 55.5 & 57.9 & \tb{61.9} \\
+    Khía cạnh 1 từ & 1779 & 49{,}8 & 58{,}4 & 61{,}6 & 67{,}6 & 69{,}1 & 70{,}8 & \tb{74{,}0} \\
+    Khía cạnh $\geq$ 2 từ & 755 & 25{,}6 & 41{,}1 & 46{,}5 & 53{,}0 & 55{,}5 & 57{,}9 & \tb{61{,}9} \\
     \addlinespace
-    Ý kiến 1 từ & 2256 & 47.0 & 56.6 & 61.3 & 66.8 & 68.2 & 70.2 & \tb{74.0} \\
-    Ý kiến $\geq$ 2 từ & 278 & 0.0 & 21.9 & 20.5 & 33.9 & 36.5 & 40.3 & \tb{43.9} \\
+    Ý kiến 1 từ & 2256 & 47{,}0 & 56{,}6 & 61{,}3 & 66{,}8 & 68{,}2 & 70{,}2 & \tb{74{,}0} \\
+    Ý kiến $\geq$ 2 từ & 278 & 0{,}0 & 21{,}9 & 20{,}5 & 33{,}9 & 36{,}5 & 40{,}3 & \tb{43{,}9} \\
     \addlinespace
-    Khoảng cách 0--1 từ & 1359 & 55.2 & 65.1 & 66.1 & 71.0 & 73.4 & \tb{73.9} & -- \\
-    Khoảng cách 2--4 từ & 790 & 38.4 & 47.9 & 54.6 & 61.0 & 62.3 & \tb{65.2} & -- \\
-    Khoảng cách $\geq$ 5 từ & 385 & 13.0 & 22.9 & 27.3 & 40.3 & 43.9 & \tb{45.3} & -- \\
+    Khoảng cách 0--1 từ & 1359 & 54{,}7 & 65{,}2 & 66{,}0 & 71{,}0 & 73{,}4 & \tb{73{,}9} & -- \\
+    Khoảng cách 2--4 từ & 790 & 38{,}8 & 47{,}8 & 54{,}8 & 61{,}0 & 62{,}3 & \tb{65{,}2} & -- \\
+    Khoảng cách $\geq$ 5 từ & 385 & 13{,}6 & 22{,}9 & 27{,}4 & 40{,}5 & 44{,}0 & \tb{45{,}3} & -- \\
     \addlinespace
-    Câu không có một--nhiều & 1330 & 46.0 & 54.8 & 58.2 & 63.9 & 63.0 & 66.9 & \tb{69.6} \\
-    Câu có một--nhiều & 1204 & 41.5 & 51.9 & 56.4 & 62.9 & 67.8 & 67.3 & \tb{71.7} \\
+    Câu không có một--nhiều & 1330 & 46{,}0 & 54{,}8 & 58{,}2 & 63{,}9 & 63{,}0 & 66{,}9 & \tb{69{,}6} \\
+    Câu có một--nhiều & 1204 & 41{,}5 & 51{,}9 & 56{,}4 & 62{,}9 & 67{,}8 & 67{,}3 & \tb{71{,}7} \\
     \addlinespace
-    Cảm xúc POS & 1861 & 49.8 & 60.2 & 63.9 & 69.3 & 70.6 & 73.2 & \tb{75.3} \\
-    Cảm xúc NEG & 490 & 30.6 & 37.3 & 43.7 & 52.7 & 55.1 & 58.1 & \tb{63.0} \\
-    Cảm xúc NEU & 183 & 0.0 & 6.7 & 5.7 & 17.1 & 20.9 & 15.5 & \tb{30.5} \\
+    Cảm xúc POS & 1861 & 49{,}8 & 60{,}2 & 63{,}9 & 69{,}3 & 70{,}6 & 73{,}2 & \tb{75{,}3} \\
+    Cảm xúc NEG & 490 & 30{,}6 & 37{,}3 & 43{,}7 & 52{,}7 & 55{,}1 & 58{,}1 & \tb{63{,}0} \\
+    Cảm xúc NEU & 183 & 0{,}0 & 6{,}7 & 5{,}7 & 17{,}1 & 20{,}9 & 15{,}5 & \tb{30{,}5} \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 Bảng~\ref{tab:group} cho thấy ba nhóm trường hợp khó với mọi phương pháp:
 
 \begin{itemize}
-  \item \tb{Ý kiến nhiều từ.} F1 giảm khoảng 30 điểm so với ý kiến một từ ở mọi mô hình học sâu. Luật được 0 điểm vì chỉ trích ý kiến một từ. Span-ASTE hơn EMC-GCN 3{,}8 điểm và hơn GTS-BERT 6{,}4 điểm ở nhóm này, lớn hơn khoảng cách chung giữa chúng (1{,}9 và 3{,}8 điểm).
-  \item \tb{Khía cạnh và ý kiến ở xa nhau.} Khi cách nhau từ 5 từ trở lên, F1 của các mô hình BERT chỉ còn 40 đến 45. Luật và CRF gần như không xử lý được (13 và 23).
-  \item \tb{Nhãn NEU.} NEU chỉ chiếm 7\% số bộ ba. Các mô hình BERT chỉ đạt 15 đến 21 điểm; MvP đạt 30{,}5, gần gấp đôi. Ý kiến trung tính thường không có từ cảm xúc rõ ràng nên khó nhận ra là ý kiến.
+  \item \tb{Ý kiến nhiều từ.} F1 giảm 30 đến 41 điểm so với ý kiến một từ ở các mô hình học sâu. Luật được 0 điểm vì chỉ trích ý kiến một từ. Span-ASTE hơn EMC-GCN 3{,}8 điểm và hơn GTS-BERT 6{,}4 điểm ở nhóm này, lớn hơn khoảng cách chung giữa chúng (1{,}9 và 3{,}8 điểm).
+  \item \tb{Khía cạnh và ý kiến ở xa nhau.} Khi cách nhau từ 5 từ trở lên, F1 của các mô hình BERT chỉ còn 40 đến 45. Luật và CRF gần như không xử lý được (14 và 23).
+  \item \tb{Nhãn NEU.} NEU chỉ chiếm 7\% số bộ ba. Các mô hình BERT chỉ đạt 15 đến 21 điểm; MvP đạt 30{,}5, cao hơn 10 đến 15 điểm. Ý kiến trung tính thường không có từ cảm xúc rõ ràng nên khó nhận ra là ý kiến.
 \end{itemize}
 
 Ngoài ra, EMC-GCN là mô hình hưởng lợi nhiều nhất ở câu có quan hệ một--nhiều: hơn GTS-BERT 4{,}9 điểm ở nhóm này, trong khi ở câu không có một--nhiều thì thấp hơn GTS-BERT 0{,}9 điểm.
 
-\subsection{Ví dụ tiêu biểu}
-\label{sec:vidu}
-
-Mục này minh họa các xu hướng ở bảng~\ref{tab:err} và~\ref{tab:group} bằng 13 câu cụ thể. Câu được chọn từ danh sách do công cụ phân tích lỗi sinh ra (\texttt{results/error\_analysis/so-sanh/}). Công cụ so sánh bốn mô hình GTS-BERT, EMC-GCN, Span-ASTE và MvP trên tập test 14lap và 14res. Một mô hình được tính là đúng ở một câu khi dự đoán trùng hoàn toàn đáp án ở \emph{cả hai seed}, và sai khi sai ở cả hai seed. Nhờ vậy, ví dụ phản ánh đặc điểm của mô hình chứ không phải dao động giữa hai lần chạy. Trong 763 câu có đáp án và không quá 30 từ, có 97 câu mà kết quả của từng mô hình giống nhau ở hai seed và các mô hình không cùng đúng hay cùng sai. Các ví dụ dưới đây lấy từ 97 câu đó; dự đoán ghi là của seed~0.
-
-Riêng ở 97 câu này, MvP là mô hình duy nhất đúng ở 37 câu, nhưng cũng là mô hình duy nhất sai ở 19 câu mà ba mô hình còn lại đều đúng. Các con số tương ứng của EMC-GCN là 4 và 9, của Span-ASTE là 3 và 5, của GTS-BERT là 0 và 4. Như vậy không mô hình nào thắng ở mọi kiểu câu.
-
-\paragraph{Biên span.} Ba câu đầu cho thấy mỗi cách đóng khung xác định ranh giới span khác nhau.
-\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*]
-  \item \textit{I was pleasantly surprised at the taste.} \\
-  Đáp án \bb{taste}{pleasantly surprised}{POS}. GTS-BERT, EMC-GCN và Span-ASTE đều cho \bb{taste}{surprised}{POS}; MvP đúng. Ba mô hình trích xuất đều bỏ trạng từ khỏi span ý kiến, còn MvP chép nguyên cụm từ trong câu. Kiểu lỗi chọn span ngắn hơn đáp án này góp phần làm F1 của nhóm ý kiến từ hai từ trở lên trong bảng~\ref{tab:group} thấp.
-  \item \textit{I have to say they have one of the fastest delivery times in the city.} \\
-  Đáp án \bb{delivery times}{fastest}{POS}. GTS-BERT cho \bb{delivery}{fastest}{POS}; ba mô hình còn lại đúng. GTS ghép các từ liền nhau mang nhãn khía cạnh trên đường chéo của lưới thành span, nên chỉ cần ô của ``times'' bị gán sai nhãn là span bị cắt ngắn.
-  \item \textit{The wine list is extensive, well priced and covers alot of regions.} \\
-  Đáp án \bb{wine list}{extensive}{POS} và \bb{priced}{well}{POS}. Chỉ Span-ASTE đúng. GTS-BERT và EMC-GCN thêm \bb{wine list}{well}{POS}; MvP thêm \bb{wine list}{well priced}{POS}. ``Well'' bổ nghĩa cho ``priced''. Span-ASTE chấm điểm riêng cặp span (wine list, well) và loại cặp này, còn hai mô hình lưới nối ý kiến ``well'' với cả hai khía cạnh ở gần.
-\end{enumerate}
-
-\paragraph{Bỏ sót của Span-ASTE.} Ở hai câu sau, Span-ASTE là mô hình duy nhất sai ở cả hai seed.
-\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*,resume]
-  \item \textit{The gnocchi literally melts in your mouth!} \\
-  Đáp án \bb{gnocchi}{melts}{POS}. Span-ASTE không đưa ra bộ ba nào; ba mô hình còn lại đúng.
-  \item \textit{Malted Milk Ball Gelato - have you ever in your life heard of anything so ridiculously wonderful?} \\
-  Đáp án \bb{malted milk ball gelato}{wonderful}{POS}. Span-ASTE lại không đưa ra bộ ba nào; ba mô hình còn lại đúng.
-\end{enumerate}
-Hai câu không khó với các mô hình khác. Ở câu 4, ý kiến là một động từ ít khi đóng vai trò ý kiến. Ở câu 5, khía cạnh dài bốn từ và cách ý kiến 12 từ. Có hai khả năng: span đúng bị loại ở bước cắt tỉa, hoặc span vẫn được giữ nhưng cặp bị phân loại là không hợp lệ. File dự đoán không phân biệt được hai khả năng này; muốn biết phải ghi lại danh sách span còn lại sau bước cắt tỉa.
-
-\paragraph{Quan hệ một--nhiều và cặp ở xa.} Ba câu sau cho thấy hai mặt của EMC-GCN: mô hình nối được nhiều cặp hơn, nhưng cũng ghép thừa nhiều hơn. Các giải thích dựa trên cú pháp ở đây là giả thuyết, vì nhóm chưa chạy ablation tách riêng đặc trưng cú pháp.
-\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*,resume]
-  \item \textit{The nicest part is the low heat output and ultra quiet operation.} \\
-  Đáp án gồm bốn bộ ba, đều mang nhãn POS: (heat output, nicest), (heat output, low), (operation, nicest), (operation, quiet). Chỉ EMC-GCN đúng. Span-ASTE và GTS-BERT bỏ sót cả hai bộ ba có ``nicest'', và GTS-BERT còn lấy ``ultra quiet'' thay cho ``quiet''. MvP ghép ``nicest'' với ``heat output'' nhưng không ghép với ``operation''. ``Nicest'' liên hệ với cả hai khía cạnh qua cấu trúc ``The nicest part is \dots''. Đặc trưng quan hệ phụ thuộc có thể đã giúp EMC-GCN nối được cả hai cặp.
-  \item \textit{Once we sailed, the top-notch food and live entertainment sold us on a unforgettable evening.} \\
-  Đáp án \bb{food}{top-notch}{POS} và \bb{live entertainment}{top-notch}{POS}. Chỉ EMC-GCN đúng. GTS-BERT và Span-ASTE (seed~0) bỏ sót bộ ba thứ hai. MvP thêm \bb{evening}{unforgettable}{POS}: bộ ba này hợp lý về nghĩa nhưng không có trong đáp án. ``Live entertainment'' nối với ``food'' bằng quan hệ liên hợp, nên ``top-notch'' áp dụng cho cả hai. Quan hệ liên hợp nằm trong đặc trưng phụ thuộc mà EMC-GCN nhận làm đầu vào, nên kết quả này phù hợp với giả thuyết của mô hình.
-  \item \textit{everything is scrumptious, from the excellent service by cute waitresses, to the extremely lush atmosphere.} \\
-  Đáp án \bb{service}{excellent}{POS}, \bb{waitresses}{cute}{POS} và \bb{atmosphere}{lush}{POS}. GTS-BERT, Span-ASTE và MvP đúng, còn EMC-GCN thêm \bb{waitresses}{excellent}{POS} và \bb{atmosphere}{scrumptious}{POS}. Đây là mặt trái của câu 6 và 7: mô hình nối một ý kiến với thêm một khía cạnh khác dù về nghĩa không đúng. Điều này khớp với số dự đoán thừa cao của EMC-GCN trong bảng~\ref{tab:err}.
-\end{enumerate}
-
-\paragraph{Sinh văn bản (MvP).} Câu 9 là điểm mạnh của MvP, câu 10 và 11 là hai kiểu lỗi của nó.
-\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*,resume]
-  \item \textit{User upgradeable RAM and HDD.} \\
-  Đáp án \bb{ram}{upgradeable}{POS} và \bb{hdd}{upgradeable}{POS}. Chỉ MvP đúng. EMC-GCN và Span-ASTE không đưa ra bộ ba nào; GTS-BERT cho \bb{upgradeable ram}{user}{POS}. Câu cụt, không có động từ, ý kiến đứng trước và dùng chung cho hai khía cạnh. Các mô hình trích xuất không chọn được span nào hợp lý, còn MvP sinh ra cả hai bộ ba.
-  \item \textit{Everything from the eggs benedict to the mussels and even the hamburger were done well and very tasty.} \\
-  Đáp án gồm sáu bộ ba POS: mỗi khía cạnh (eggs benedict, mussels, hamburger) đi với cả ``well'' và ``tasty''. MvP chỉ sinh ba bộ ba, mỗi khía cạnh một ý kiến, và cả ba đều đúng; ba bộ ba còn lại bị công cụ phân tích lỗi xếp vào ``sai cặp'' vì khía cạnh và ý kiến của chúng đều có trong dự đoán nhưng không đi cùng nhau. Dự đoán giống nhau ở cả hai seed. Các mô hình trích xuất ghép gần đủ các cặp nhưng lấy ``done well'' thay cho ``well''. Đây là kiểu lỗi đặc trưng của MvP trong bảng~\ref{tab:err}. Khác với các mô hình trích xuất, mô hình sinh không xét lần lượt mọi cặp khía cạnh--ý kiến, nên dễ bỏ cặp khi một khía cạnh đi với nhiều ý kiến.
-  \item \textit{Host and Hostess was quite rude.} \\
-  Đáp án \bb{host}{rude}{NEG} và \bb{hostess}{rude}{NEG}. MvP chỉ sinh một trong hai bộ ba: seed~0 cho bộ ba thứ nhất, seed~1 cho bộ ba thứ hai; ba mô hình còn lại đúng. Mô hình sinh không có ràng buộc phải phủ hết các khía cạnh trong câu, nên bỏ sót một khía cạnh của phép liên hợp. Các mô hình trích xuất xét mọi cặp ứng viên (cặp từ ở hai mô hình lưới, cặp span ở Span-ASTE) nên tìm được cả hai bộ ba.
-\end{enumerate}
-
-\paragraph{Cảm xúc.} Ở hai câu cuối, cái khó chính là nhãn cảm xúc, dù có mô hình còn sai cả biên của ý kiến.
-\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*,resume]
-  \item \textit{The sangria's - watered down.} \\
-  Đáp án \bb{sangria}{watered down}{NEG}. GTS-BERT và EMC-GCN gán POS. Span-ASTE chỉ lấy ``watered'' (gán NEU) ở seed~0 và sai cảm xúc ở seed~1. Chỉ MvP đúng. ``Watered down'' là cụm từ mang nghĩa chê nhưng không chứa từ cảm xúc rõ ràng.
-  \item \textit{I asked for a simple medium rare steak.} \\
-  Đáp án \bb{steak}{simple medium rare}{NEU}. GTS-BERT và Span-ASTE gán POS; EMC-GCN tách thành hai ý kiến ``simple'' và ``medium rare''. Chỉ MvP đúng. Ý kiến ở đây chỉ mô tả món được gọi chứ không đánh giá, nên mang nhãn NEU. Ba mô hình BERT nghiêng về POS, nhãn chiếm 69\% số bộ ba của tập train (NEU chỉ 6\%); điều này khớp với F1 rất thấp của nhãn NEU trong bảng~\ref{tab:group}.
-\end{enumerate}
-
-\subsection{Đối chiếu giả thuyết}
-
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \caption{Giả thuyết của từng phương pháp so với kết quả quan sát được.}
   \label{tab:hyp}
@@ -652,142 +422,70 @@ Hai câu không khó với các mô hình khác. Ở câu 4, ý kiến là một
     Luật & Vài quan hệ cú pháp trực tiếp là đủ & \tb{Không đủ.} Precision 50, recall 38; bỏ sót chiếm 81\% số lỗi; ý kiến nhiều từ F1 bằng 0 \\
     CRF & Đặc trưng thủ công học được biên và cách ghép cặp & \tb{Đúng một phần.} Hơn luật 10 điểm, ngang GTS-BiLSTM trên 14lap; nhưng dự đoán thừa nhiều nhất \\
     GTS & Gán nhãn một bước tránh lỗi cộng dồn & \tb{Đúng một phần.} Bản BiLSTM chỉ hơn CRF 3 điểm; phần lớn lợi ích đến từ BERT ($+6{,}5$ điểm) \\
-    EMC-GCN & Cú pháp giúp cặp xa và quan hệ một--nhiều & \tb{Phù hợp với giả thuyết.} Hơn GTS-BERT 3{,}6 điểm ở cặp xa và 4{,}9 điểm ở câu một--nhiều; chưa tách riêng đóng góp của cú pháp \\
-    Span-ASTE & Xét cả cụm cho biên chính xác hơn & \tb{Đúng về biên.} Sai biên ít nhất; hơn EMC-GCN 3{,}8 điểm ở ý kiến nhiều từ. Bỏ sót vẫn nhiều, chưa rõ bao nhiêu là do cắt tỉa; số lỗi sai cảm xúc cao nhất \\
-    MvP & T5 và bỏ phiếu nhiều góc nhìn loại lỗi lẻ & \tb{Đúng về tổng thể}, hơn Span-ASTE 3{,}8 điểm. Riêng bỏ phiếu đóng góp nhỏ (mục~\ref{sec:k}) \\
+    EMC-GCN & Cú pháp giúp cặp xa và quan hệ một--nhiều & \tb{Phù hợp một phần.} Hơn GTS-BERT 4{,}9 điểm ở câu một--nhiều. Ở cặp xa hơn 3{,}5 điểm, nhưng Span-ASTE không dùng cú pháp còn hơn 4{,}8 điểm; chưa tách riêng đóng góp của cú pháp \\
+    Span-ASTE & Xét cả cụm cho biên chính xác hơn & \tb{Đúng về biên.} Sai biên ít nhất; hơn EMC-GCN 3{,}8 điểm ở ý kiến nhiều từ. Bỏ sót vẫn nhiều, chưa rõ bao nhiêu là do cắt tỉa \\
+    MvP & T5 và bỏ phiếu nhiều góc nhìn loại lỗi lẻ & \tb{Đúng về tổng thể}, hơn Span-ASTE 3{,}8 điểm; chưa tách riêng đóng góp của bước bỏ phiếu \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
-Nhìn chung, thứ hạng quan sát được có xu hướng đi theo mô hình nền: không có mô hình huấn luyện sẵn (luật, CRF, GTS-BiLSTM: 43 đến 56 điểm), BERT (GTS-BERT, EMC-GCN, Span-ASTE: 62 đến 66 điểm), rồi T5 (MvP: 70 điểm). Trong cùng nhóm BERT, ba cách đóng khung chỉ chênh nhau 3{,}8 điểm, nhỏ hơn khoảng cách 6{,}5 điểm giữa GTS-BiLSTM và GTS-BERT. Cách đóng khung bài toán thể hiện rõ hơn ở kiểu lỗi: lưới hay sai biên, span hay bỏ sót, sinh văn bản hay sai cặp.
+\subsection{Ví dụ tiêu biểu}
+\label{sec:vidu}
+
+Bốn câu dưới đây minh họa các xu hướng ở bảng~\ref{tab:err} và~\ref{tab:group}. Câu được chọn từ danh sách do công cụ phân tích lỗi sinh ra (\texttt{results/error\_analysis/so-sanh/}), so sánh GTS-BERT, EMC-GCN, Span-ASTE và MvP trên tập test 14lap và 14res. Một mô hình được tính là đúng ở một câu khi dự đoán trùng hoàn toàn đáp án ở \emph{cả hai seed}, và sai khi sai ở cả hai seed, nên ví dụ phản ánh đặc điểm của mô hình chứ không phải dao động giữa hai lần chạy. Nhóm xét 763 câu test có đáp án và không quá 30 từ. Ở 97 câu, mỗi mô hình cho kết quả giống nhau ở hai seed nhưng các mô hình không thống nhất với nhau. Trong 97 câu này, MvP là mô hình duy nhất đúng ở 37 câu, nhưng cũng là mô hình duy nhất sai ở 19 câu; các con số tương ứng của EMC-GCN là 4 và 9, của Span-ASTE là 3 và 5, của GTS-BERT là 0 và 4. Như vậy không mô hình nào thắng ở mọi kiểu câu.
+
+\begin{enumerate}[label=\tb{\arabic*.},leftmargin=*]
+  \item \tb{Biên span.} \textit{I was pleasantly surprised at the taste.} \\
+  Đáp án \bb{taste}{pleasantly surprised}{POS}. GTS-BERT, EMC-GCN và Span-ASTE đều cho \bb{taste}{surprised}{POS}; MvP đúng. Ba mô hình trích xuất bỏ trạng từ khỏi span ý kiến, còn MvP chép nguyên cụm từ trong câu. Kiểu lỗi này góp phần làm F1 của nhóm ý kiến từ hai từ trở lên trong bảng~\ref{tab:group} thấp.
+  \item \tb{Quan hệ một--nhiều.} \textit{The nicest part is the low heat output and ultra quiet operation.} \\
+  Đáp án gồm bốn bộ ba POS: ``nicest'' và ``low'' đi với ``heat output'', ``nicest'' và ``quiet'' đi với ``operation''. Chỉ EMC-GCN đúng. Span-ASTE và GTS-BERT bỏ sót cả hai bộ ba có ``nicest''; MvP ghép ``nicest'' với ``heat output'' nhưng không ghép với ``operation''. Đặc trưng quan hệ phụ thuộc có thể đã giúp EMC-GCN nối được cả hai cặp; đây là giả thuyết, vì nhóm chưa chạy ablation tách riêng đặc trưng cú pháp.
+  \item \tb{Sai cặp của MvP.} \textit{Everything from the eggs benedict to the mussels and even the hamburger were done well and very tasty.} \\
+  Đáp án gồm sáu bộ ba POS: mỗi khía cạnh (eggs benedict, mussels, hamburger) đi với cả ``well'' và ``tasty''. MvP chỉ sinh ba bộ ba, mỗi khía cạnh một ý kiến, giống nhau ở cả hai seed; ba bộ ba còn lại bị xếp vào ``sai cặp''. Các mô hình trích xuất ghép gần đủ các cặp nhưng lấy ``done well'' thay cho ``well''. Mô hình sinh không xét lần lượt mọi cặp khía cạnh--ý kiến, nên dễ bỏ cặp khi một khía cạnh đi với nhiều ý kiến.
+  \item \tb{Cảm xúc NEU.} \textit{I asked for a simple medium rare steak.} \\
+  Đáp án \bb{steak}{simple medium rare}{NEU}. GTS-BERT và Span-ASTE gán POS; EMC-GCN tách thành hai ý kiến ``simple'' và ``medium rare''. Chỉ MvP đúng. Ý kiến ở đây chỉ mô tả món được gọi chứ không đánh giá. Ba mô hình BERT nghiêng về POS, nhãn chiếm 69\% số bộ ba của tập train (NEU chỉ 6\%).
+\end{enumerate}
+
+
+\subsection{Đối chiếu giả thuyết}
+
+Bảng~\ref{tab:hyp} đối chiếu từng giả thuyết ở mục 3 với kết quả.
+
+
+Nhìn chung, thứ hạng quan sát được có xu hướng đi theo mô hình nền: không có mô hình huấn luyện sẵn (luật, CRF, GTS-BiLSTM: 43 đến 56 điểm), BERT (GTS-BERT, EMC-GCN, Span-ASTE: 62 đến 66 điểm), rồi T5 (MvP: 70 điểm). Trong cùng nhóm BERT, ba mô hình (hai cách đóng khung: lưới và span) chỉ chênh nhau 3{,}8 điểm, nhỏ hơn khoảng cách 6{,}5 điểm giữa GTS-BiLSTM và GTS-BERT. Cách đóng khung bài toán thể hiện rõ hơn ở kiểu lỗi: Span-ASTE sai biên ít bằng một nửa GTS-BERT, còn MvP sai cặp nhiều gấp 2{,}5 lần các mô hình BERT.
 
 Cần lưu ý rằng MvP khác các mô hình BERT cùng lúc ở ba điểm (mô hình nền, số tham số gấp đôi, cách đóng khung), nên thực nghiệm này không tách được phần đóng góp của từng yếu tố.
 
 % =====================================================================
 \section{Phần mở rộng}
 
-\subsection{Số góc nhìn của MvP}
-\label{sec:k}
-
-Nhóm dùng lại checkpoint seed 0 của MvP và thay đổi số góc nhìn $K$ lúc suy luận (bảng~\ref{tab:k}); với $K$ nhỏ, mã lấy $K$ thứ tự đầu trong danh sách đã xếp hạng sẵn. Về mặt cơ chế, mỗi góc nhìn là một lượt sinh nên thời gian suy luận được kỳ vọng tăng tuyến tính theo $K$; thí nghiệm này chỉ đo F1, không đo lại thời gian.
-
-\begin{table}[h]
-  \centering
-  \caption{F1 (\%) của MvP theo số góc nhìn $K$, seed 0.}
-  \label{tab:k}
-  \small
-  \begin{tabular}{lcccc}
-    \toprule
-    Tập & $K=1$ & $K=2$ & $K=3$ & $K=5$ \\
-    \midrule
-    14lap & 63.30 & 61.58 & 63.36 & 63.00 \\
-    14res & 73.83 & 72.99 & 74.50 & 74.75 \\
-    15res & 64.89 & 63.56 & 65.93 & 66.33 \\
-    16res & 73.62 & 73.65 & 74.41 & 74.90 \\
-    \midrule
-    Trung bình & 68.91 & 67.94 & 69.55 & \tb{69.75} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{itemize}
-  \item Với $K=1$, không có bỏ phiếu, MvP vẫn đạt 68{,}91 điểm, cao hơn Span-ASTE. Vậy phần lớn lợi thế của MvP đến từ mô hình sinh, không phải từ bỏ phiếu.
-  \item $K=2$ cho kết quả xấu nhất. Ngưỡng bỏ phiếu trong mã gốc là ``số phiếu $\geq K/2$'', với $K=2$ thành ``$\geq 1$'', tức bộ ba nào một trong hai góc nhìn sinh ra cũng được giữ. Bước bỏ phiếu khi đó lấy hợp của hai góc nhìn, nên lỗi của một góc nhìn không bị loại.
-  \item Từ $K=3$, bỏ phiếu có tác dụng lọc. $K=5$ hơn $K=1$ 0{,}84 điểm trung bình nhưng phải sinh gấp 5 lần số chuỗi. Trên 14lap, $K=1$ và $K=3$ còn nhỉnh hơn $K=5$, nhưng chênh lệch 0{,}3 điểm trên 328 câu là quá nhỏ để kết luận.
-\end{itemize}
-
-Một cấu hình hợp lý khi cần tốc độ là $K=1$: giữ được gần hết chất lượng với số lượt sinh bằng một phần năm.
-
 \subsection{Kiểm tra khác miền trên DMASTE}
 
-Nhóm lấy các checkpoint đã huấn luyện trên ASTE-Data-V2 và chạy thẳng trên tập test của 8 miền trong DMASTE \cite{dmaste}, không huấn luyện thêm. Bước tiền xử lý bỏ các bộ ba có khía cạnh ẩn và giữ câu còn ít nhất một bộ ba tường minh. Với MvP, nhóm chạy DMASTE với độ dài tối đa 256 token thay vì 200 để tránh cắt câu dài. Với EMC-GCN, benchmark dùng chế độ \texttt{--implicit drop}, không loại cả câu chỉ vì câu chứa một bộ ba ẩn; tiếp đó loại câu vượt 102 BERT token (kể cả token đặc biệt) hoặc không đạt kiểm tra căn chỉnh WordPiece giữa tokenization toàn câu và từng từ.
+DMASTE \citep{dmaste} là một bộ dữ liệu ASTE gồm đánh giá sản phẩm ở 8 miền (electronics, beauty, fashion, home, book, pet, toy, grocery). Nhóm lấy các checkpoint đã huấn luyện trên ASTE-Data-V2 và chạy thẳng trên tập test của 8 miền, không huấn luyện thêm. Một số bộ ba của DMASTE có khía cạnh không xuất hiện trong câu (khía cạnh ẩn); nhóm bỏ các bộ ba này và giữ những câu còn ít nhất một bộ ba. MvP chạy với độ dài tối đa 256 token thay vì 200 để tránh cắt câu dài; EMC-GCN không xử lý được các câu vượt 102 BERT token. Để so sánh trên cùng dữ liệu, cả ba mô hình chỉ được chấm trên những câu mà cả ba đều có dự đoán: 1644/2040 câu, tức 76--84\% số câu của từng miền, không phải toàn bộ tập test DMASTE gốc.
 
-Đặc trưng cú pháp được tạo bằng spaCy \texttt{en\_core\_web\_sm} trên danh sách token gốc, giữ nguyên vị trí span. Khi suy luận, EMC-GCN dùng lại checkpoint và bốn vocabulary đặc trưng của tập nguồn; các bộ ba gold được loại khỏi đầu vào mô hình và chỉ dùng để chấm điểm. Cả ba mô hình được chấm trên giao các câu có dự đoán ở mọi cấu hình. Tập câu chung này chiếm 75{,}89--83{,}81\% số câu còn bộ ba tường minh của từng miền, không phải toàn bộ tập test DMASTE gốc.
-
-\begin{table}[h]
+\begin{table}[ht]
   \centering
   \caption{F1 (\%) zero-shot trên DMASTE, trung bình 8 miền và 2 seed, theo tập nguồn dùng để huấn luyện.}
   \label{tab:dmaste}
   \small
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lccccc}
     \toprule
-    Mô hình & 14lap & 14res & 15res & 16res & Trung bình \\
+    Mô hình & 14lap & 14res & 15res & 16res & TB \\
     \midrule
-    MvP & 23.91 & 24.69 & 21.46 & 22.30 & 23.09 \\
-    Span-ASTE & \tb{24.20} & \tb{26.62} & \tb{23.79} & \tb{23.00} & \tb{24.40} \\
-    EMC-GCN & 21.68 & 24.34 & 20.36 & 22.04 & 22.11 \\
+    MvP & 23{,}91 & 24{,}69 & 21{,}46 & 22{,}30 & 23{,}09 \\
+    Span-ASTE & \tb{24{,}20} & \tb{26{,}62} & \tb{23{,}79} & \tb{23{,}00} & \tb{24{,}40} \\
+    EMC-GCN & 21{,}68 & 24{,}34 & 20{,}36 & 22{,}04 & 22{,}11 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-F1 giảm từ khoảng 60--75 xuống 20--27 ở cả ba mô hình. Lợi thế 3{,}8 điểm của MvP so với Span-ASTE trong miền không còn khi sang miền khác: tính trung bình 8 miền, Span-ASTE nhỉnh hơn MvP ở cả bốn tập nguồn. Khoảng cách giữa ba mô hình (khoảng 2 điểm) nhỏ so với mức sụt giảm chung, nên kết luận chính là cả ba hướng đều chưa chuyển miền được. Theo paper DMASTE, bộ dữ liệu này có câu dài hơn và cấu trúc đa dạng hơn các tập SemEval, nên mức giảm phản ánh cả khác biệt về miền lẫn về độ phức tạp của câu.
+F1 giảm từ khoảng 58--75 xuống 20--27 ở cả ba mô hình. Lợi thế 3{,}8 điểm của MvP so với Span-ASTE trong miền không còn khi sang miền khác: tính trung bình 8 miền, Span-ASTE nhỉnh hơn MvP ở cả bốn tập nguồn. Khoảng cách giữa ba mô hình (khoảng 2 điểm) nhỏ so với mức sụt giảm chung, nên điểm chính là cả ba mô hình đều sụt mạnh khi chạy thẳng trên DMASTE. Kết quả cũng khác nhau đáng kể giữa các miền: EMC-GCN nguồn 14res đạt 29{,}11 trên beauty nhưng chỉ 17{,}06 trên home. Thực nghiệm này chưa tách được phần sụt do khác miền và phần do khác bộ dữ liệu. Bảng theo từng miền nằm tại \nolinkurl{results/BENCHMARK.md}.
 
-\begin{table}[htbp]
-  \centering
-  \caption{DMASTE theo từng miền: số câu chung và F1 (\%) của EMC-GCN nguồn 14res, trung bình 2 seed $\pm$ nửa khoảng cách. Mẫu số là số câu còn ít nhất một bộ ba tường minh.}
-  \label{tab:emcgcn-dmaste-domains}
-  \small
-  \begin{tabular}{lrrc}
-    \toprule
-    Miền & Câu chung / câu tường minh & Giữ lại (\%) & F1 \\
-    \midrule
-    electronics & 267 / 336 & 79.46 & 22.77 \sai{1.21} \\
-    beauty      & 109 / 133 & 81.95 & 29.11 \sai{0.79} \\
-    fashion     & 176 / 210 & 83.81 & 24.85 \sai{1.16} \\
-    home        & 206 / 252 & 81.75 & 17.06 \sai{1.31} \\
-    book        & 209 / 260 & 80.38 & 22.91 \sai{0.48} \\
-    pet         & 192 / 253 & 75.89 & 26.80 \sai{0.17} \\
-    toy         & 237 / 297 & 79.80 & 25.61 \sai{0.75} \\
-    grocery     & 248 / 299 & 82.94 & 25.57 \sai{2.33} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Bảng~\ref{tab:emcgcn-dmaste-domains} cho thấy kết quả EMC-GCN nguồn 14res khác nhau đáng kể giữa các miền: 29{,}11 trên beauty và 17{,}06 trên home. F1 trung bình đều theo 8 miền là 24{,}34, tương ứng ô 14res trong bảng~\ref{tab:dmaste}; đây không phải F1 tính gộp mọi câu. Tổng cộng 1644/2040 câu còn bộ ba tường minh được giữ trong tập chung. Bảng chi tiết và số câu lấy từ \nolinkurl{results/BENCHMARK.md} và \nolinkurl{results/benchmark/dmaste_coverage.csv}. Do chỉ đánh giá trên tập con đã lọc, đồng thời phải tạo lại đặc trưng cú pháp, thực nghiệm chưa tách được ảnh hưởng của chuyển miền, lựa chọn câu và bộ phân tích cú pháp.
-
-\paragraph{Kiểm tra riêng EMC-GCN với hai seed.} Một thí nghiệm riêng dùng hai checkpoint EMC-GCN nguồn 14res, seed 0 và 1, chạy zero-shot trên Beauty và Electronics, không huấn luyện thêm trên DMASTE. Bộ lọc loại cả câu có khía cạnh hoặc ý kiến ẩn, span không hợp lệ, vượt 102 BERT token (kể cả token đặc biệt) hoặc không đạt kiểm tra căn chỉnh WordPiece. Hai seed dùng cùng tập câu và cấu hình tiền xử lý. Bảng~\ref{tab:emcgcn-dmaste-check} ghi kết quả chấm theo văn bản bằng script chung; F1 được tính cho từng seed trước khi lấy trung bình và nửa khoảng cách từ các giá trị chưa làm tròn.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Kiểm tra riêng EMC-GCN nguồn 14res trên DMASTE, seed 0 và 1. F1 (\%) do nhóm tự chạy; cột cuối là trung bình $\pm$ nửa khoảng cách hai seed. Coverage tính trên toàn bộ câu test gốc của từng miền.}
-  \label{tab:emcgcn-dmaste-check}
-  \small
-  \begin{tabular}{lrrccc}
-    \toprule
-    Miền & Câu giữ / test gốc & Giữ lại (\%) & F1 seed 0 & F1 seed 1 & F1 TB \\
-    \midrule
-    beauty & 23 / 154 & 14.94 & 26.09 & 26.98 & 26.54 \sai{0.45} \\
-    electronics & 84 / 399 & 21.05 & 26.58 & 26.22 & 26.40 \sai{0.18} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Kết quả kiểm tra riêng và hồ sơ từng seed nằm tại \nolinkurl{results/dmaste/emcgcn/summary.txt} và hai thư mục \nolinkurl{results/dmaste/emcgcn/14res-seed0/}, \nolinkurl{results/dmaste/emcgcn/14res-seed1/}; công cụ kiểm chứng là \nolinkurl{eval/import_emcgcn_dmaste.py}. Công cụ đối chiếu dữ liệu gốc, gold, dự đoán, điểm chấm lại và sự thống nhất giữa hai seed. Các số ở bảng~\ref{tab:emcgcn-dmaste-check} thuộc tập con khác với benchmark 8 miền dùng \texttt{--implicit drop} ở trên. Coverage thấp, đặc biệt Beauty chỉ còn 23 câu, nên kết quả chỉ mô tả các tập con đã lọc; hai seed chưa đủ để kết luận về độ ổn định thống kê.
-
-\paragraph{Huấn luyện Span-ASTE trên DMASTE.} Các thí nghiệm trên chỉ dùng mô hình huấn luyện trên ASTE-Data-V2. Để biết Span-ASTE đạt bao nhiêu khi được học trên chính DMASTE, nhóm huấn luyện mô hình riêng trên từng miền nguồn (electronics, beauty, fashion, home), mỗi miền 2 seed. Mỗi mô hình được chấm trên tập test cùng miền và trên bốn miền đích không có trong huấn luyện (bảng~\ref{tab:spanaste-indomain}). Theo cấu hình của paper DMASTE, khía cạnh ẩn được giữ lại và biểu diễn bằng token \texttt{[ia]}.
-
-\begin{table}[htbp]
-  \centering
-  \caption{F1 (\%) của Span-ASTE huấn luyện trên từng miền DMASTE, trung bình 2 seed $\pm$ nửa khoảng cách. Tập test đầy đủ, giữ khía cạnh ẩn.}
-  \label{tab:spanaste-indomain}
-  \small
-  \begin{tabular}{lccccc}
-    \toprule
-    Miền huấn luyện & Cùng miền & $\to$ book & $\to$ pet & $\to$ toy & $\to$ grocery \\
-    \midrule
-    electronics & 48.16 \sai{0.31} & 40.41 \sai{0.15} & 41.03 \sai{0.10} & 47.71 \sai{1.06} & 46.11 \sai{0.29} \\
-    beauty      & 44.86 \sai{1.62} & 36.46 \sai{1.99} & 36.62 \sai{0.06} & 41.25 \sai{0.14} & 39.82 \sai{0.58} \\
-    fashion     & 50.48 \sai{0.00} & 41.10 \sai{1.10} & 41.23 \sai{0.34} & 47.76 \sai{1.04} & 44.00 \sai{0.60} \\
-    home        & 49.51 \sai{0.62} & 40.56 \sai{1.33} & 42.19 \sai{0.18} & 47.19 \sai{0.65} & 44.33 \sai{0.35} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-F1 trung bình là 48{,}25 khi test cùng miền và 42{,}36 khi sang miền đích, tức giảm khoảng 6 điểm. Ngay cả khi được huấn luyện cùng miền, F1 vẫn thấp hơn mọi tập của ASTE-Data-V2 (58 đến 73). Điều này gợi ý rằng bản thân DMASTE đã khó, chứ không chỉ do khác miền. Precision (43 đến 62) cao hơn recall (28 đến 47) ở cả 40 lần chấm, nên mô hình chủ yếu bỏ sót. Các số này không so trực tiếp được với bảng~\ref{tab:dmaste}, vì dữ liệu huấn luyện khác và tập test ở đây có thêm các bộ ba có khía cạnh ẩn. Số từng seed nằm tại \nolinkurl{results/SPANASTE_DMASTE_INDOMAIN.csv}.
 
 \subsection{Demo}
 
-Nhóm xây dựng một ứng dụng Gradio chạy trên Google Colab (GPU T4). Người dùng nhập một câu tiếng Anh bất kỳ và xem bộ ba do các phương pháp trích ra cạnh nhau. Sáu phương pháp chạy trực tiếp trên câu tự nhập: luật, CRF, GTS-BiLSTM, GTS-BERT, EMC-GCN và MvP. Câu tự nhập được phân tích cú pháp bằng Stanza để cấp đặc trưng cho luật, CRF và EMC-GCN. MvP chạy trong một tiến trình Python 3.8 riêng vì cần phiên bản Transformers cũ. Span-ASTE cần Python 3.7 nên demo chỉ hiển thị dự đoán đã lưu của nó trên các câu thuộc tập test. Checkpoint seed 0 được tải từ GitHub Releases khi cần (cờ \texttt{--fetch}); script dựng môi trường trên Colab mặc định tải trước tập 14res.
+Nhóm xây dựng một ứng dụng Gradio chạy trên Google Colab (GPU T4): người dùng nhập một câu tiếng Anh bất kỳ và xem bộ ba do các phương pháp trích ra cạnh nhau. Sáu phương pháp chạy trực tiếp trên câu tự nhập (luật, CRF, GTS-BiLSTM, GTS-BERT, EMC-GCN, MvP); Span-ASTE cần Python 3.7 nên demo chỉ hiển thị dự đoán đã lưu của nó trên các câu thuộc tập test. Checkpoint seed 0 được tải từ GitHub Releases khi cần.
+
 
 % =====================================================================
 \section{Kết luận}
@@ -795,48 +493,36 @@ Nhóm xây dựng một ứng dụng Gradio chạy trên Google Colab (GPU T4). 
 Nhóm đã dựng lại năm mô hình của bốn paper trên ASTE-Data-V2, với mọi kết quả lệch dưới 2 điểm F1 so với số công bố, và so sánh chúng cùng hai baseline không học sâu trong cùng điều kiện.
 
 \begin{itemize}
-  \item MvP cho chất lượng tốt nhất trên cả bốn tập (F1 trung bình 69{,}60), nhưng chậm hơn EMC-GCN khoảng 78 lần trong phép đo trên dữ liệu đã tiền xử lý.
-  \item EMC-GCN cân bằng tốt nhất giữa tốc độ và chất lượng; Span-ASTE phù hợp khi cần biên span chính xác.
+  \item MvP cho chất lượng tốt nhất trên cả bốn tập (F1 trung bình 69{,}60), nhưng suy luận chậm hơn các mô hình BERT từ 19 đến 78 lần.
+  \item Trong phạm vi đo (chưa tính tiền xử lý cú pháp), EMC-GCN có vòng suy luận nhanh nhất trong các mô hình BERT; Span-ASTE phù hợp khi cần biên span chính xác.
   \item Thứ hạng quan sát được có xu hướng đi theo mô hình nền; kiểu lỗi khác nhau theo cách đóng khung bài toán, nhưng chưa tách riêng đóng góp của từng yếu tố.
-  \item Ý kiến nhiều từ, cặp ở xa nhau và nhãn NEU vẫn khó với mọi phương pháp; không mô hình nào chuyển miền tốt.
+  \item Ý kiến nhiều từ, cặp ở xa nhau và nhãn NEU vẫn khó với mọi phương pháp. Khi chạy thẳng trên DMASTE, cả ba mô hình được thử chỉ còn 20--27 điểm F1.
 \end{itemize}
 
-\paragraph{Hạn chế.} Mỗi cấu hình chỉ có 2 seed, nên nhiều cặp mô hình chưa phân biệt được và con số sau dấu $\pm$ không phải độ lệch chuẩn. Nhóm không dò siêu tham số. GTS được huấn luyện trên GPU khác nên thời gian huấn luyện không so được. Nguyên nhân EMC-GCN thấp hơn số công bố ở cả bốn tập chưa được xác định. Phân tích theo nhóm trường hợp gộp bốn tập, các nhóm nhỏ (như NEU với 183 bộ ba) có độ tin cậy thấp hơn.
-
-\paragraph{Hướng tiếp theo.} Chạy thêm seed để phân biệt các mô hình BERT; thay mô hình nền của các phương pháp trích xuất bằng một mô hình cùng cỡ với T5-base để tách đóng góp của mô hình nền và cách đóng khung; sửa ngưỡng bỏ phiếu của MvP thành đa số chặt.
+\paragraph{Hạn chế và hướng tiếp theo.} Mỗi cấu hình chỉ có 2 seed, nên nhiều cặp mô hình chưa phân biệt được. Nhóm không dò siêu tham số. Nguyên nhân EMC-GCN thấp hơn số công bố ở cả bốn tập chưa được xác định. Phân tích theo nhóm trường hợp gộp bốn tập, các nhóm nhỏ (như NEU với 183 bộ ba) có độ tin cậy thấp hơn. Hướng tiếp theo là chạy thêm seed và thay mô hình nền của các phương pháp trích xuất bằng một mô hình cùng cỡ với T5-base để tách đóng góp của mô hình nền và cách đóng khung.
 
 % =====================================================================
 \section{Phân chia công việc}
 
-\begin{table}[h]
-  \centering
-  \small
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}p{2.8cm}p{3.4cm}p{8.4cm}@{}}
-    \toprule
-    Thành viên & Mô hình phụ trách & Việc khác \\
-    \midrule
-    \tvA & EMC-GCN & Sửa mã cho thư viện mới, huấn luyện trên 4 tập $\times$ 2 seed; chuẩn bị dữ liệu và kiểm tra zero-shot hai checkpoint 14res seed 0 và 1 trên Beauty/Electronics của DMASTE; kiểm chứng dữ liệu, coverage và điểm chấm \\
-    \raggedright\tvB & Span-ASTE & Dựng môi trường Python 3.7, huấn luyện trên 4 tập $\times$ 2 seed; viết công cụ phân tích lỗi dùng chung; phân tích lỗi Span-ASTE và chọn ví dụ so sánh bốn mô hình; chạy Span-ASTE trên DMASTE (zero-shot và huấn luyện trên từng miền) \\
-    \tvC & MvP & Huấn luyện trên 4 tập $\times$ 2 seed; thử số góc nhìn $K$; phân tích lỗi MvP; chạy MvP trên DMASTE; bản demo đầu tiên \\
-    \tvD & GTS-BiLSTM, GTS-BERT, luật, CRF & Script đánh giá chung và quy ước chung; chạy lại 40 checkpoint trên T4, lập bảng so sánh và bảng chi phí; demo Gradio trên Colab; ghép báo cáo và slide \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\begin{description}[leftmargin=1em,itemsep=1pt,topsep=3pt]
+  \item[\tvA{} (EMC-GCN).] Sửa mã cho thư viện mới, huấn luyện 4 tập $\times$ 2 seed; chạy và kiểm chứng EMC-GCN trên DMASTE.
+  \item[\tvB{} (Span-ASTE).] Dựng môi trường Python 3.7, huấn luyện 4 tập $\times$ 2 seed; công cụ phân tích lỗi dùng chung và chọn ví dụ; Span-ASTE trên DMASTE.
+  \item[\tvC{} (MvP).] Huấn luyện 4 tập $\times$ 2 seed; phân tích lỗi MvP; MvP trên DMASTE; bản demo đầu tiên.
+  \item[\tvD{} (GTS, luật, CRF).] Script đánh giá và quy ước chung; chạy lại 40 checkpoint trên T4, bảng so sánh và chi phí; demo Gradio; ghép báo cáo và slide.
+\end{description}
 
 Mỗi thành viên tự viết phần mô tả và giải thích lỗi của mô hình mình chạy. Mã nguồn, file dự đoán và nhật ký các lần chạy nằm tại \url{https://github.com/maaL6/aste-int3406}.
 
 % =====================================================================
 \begin{thebibliography}{9}
-\bibitem{jet} Lu Xu, Hao Li, Wei Lu, Lidong Bing. Position-Aware Tagging for Aspect Sentiment Triplet Extraction. \emph{EMNLP}, 2020.
-\bibitem{gts} Zhen Wu, Chengcan Ying, Fei Zhao, Zhifang Fan, Xinyu Dai, Rui Xia. Grid Tagging Scheme for Aspect-oriented Fine-grained Opinion Extraction. \emph{Findings of EMNLP}, 2020.
-\bibitem{spanaste} Lu Xu, Yew Ken Chia, Lidong Bing. Learning Span-Level Interactions for Aspect Sentiment Triplet Extraction. \emph{ACL}, 2021.
-\bibitem{emcgcn} Hao Chen, Zepeng Zhai, Fangxiang Feng, Ruifan Li, Xiaojie Wang. Enhanced Multi-Channel Graph Convolutional Network for Aspect Sentiment Triplet Extraction. \emph{ACL}, 2022.
-\bibitem{mvp} Zhibin Gou, Qingyan Guo, Yujiu Yang. MvP: Multi-view Prompting Improves Aspect Sentiment Tuple Prediction. \emph{ACL}, 2023.
-\bibitem{bartabsa} Hang Yan, Junqi Dai, Tuo Ji, Xipeng Qiu, Zheng Zhang. A Unified Generative Framework for Aspect-Based Sentiment Analysis. \emph{ACL}, 2021.
-\bibitem{dmaste} Ting Xu, Huiyun Yang, Zhen Wu, Jiaze Chen, Fei Zhao, Xinyu Dai. Measuring Your ASTE Models in The Wild: A Diversified Multi-domain Dataset For Aspect Sentiment Triplet Extraction. \emph{Findings of ACL}, 2023.
-\bibitem{dp} Guang Qiu, Bing Liu, Jiajun Bu, Chun Chen. Opinion Word Expansion and Target Extraction through Double Propagation. \emph{Computational Linguistics}, 37(1), 2011.
-\bibitem{huliu} Minqing Hu, Bing Liu. Mining and Summarizing Customer Reviews. \emph{KDD}, 2004.
+\bibitem[Chen et~al.(2022)]{emcgcn} Hao Chen, Zepeng Zhai, Fangxiang Feng, Ruifan Li, and Xiaojie Wang. 2022. Enhanced multi-channel graph convolutional network for aspect sentiment triplet extraction. In \emph{Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics}.
+\bibitem[Gou et~al.(2023)]{mvp} Zhibin Gou, Qingyan Guo, and Yujiu Yang. 2023. MvP: Multi-view prompting improves aspect sentiment tuple prediction. In \emph{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics}.
+\bibitem[Hu and Liu(2004)]{huliu} Minqing Hu and Bing Liu. 2004. Mining and summarizing customer reviews. In \emph{Proceedings of the Tenth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}.
+\bibitem[Qiu et~al.(2011)]{dp} Guang Qiu, Bing Liu, Jiajun Bu, and Chun Chen. 2011. Opinion word expansion and target extraction through double propagation. \emph{Computational Linguistics}, 37(1).
+\bibitem[Wu et~al.(2020)]{gts} Zhen Wu, Chengcan Ying, Fei Zhao, Zhifang Fan, Xinyu Dai, and Rui Xia. 2020. Grid tagging scheme for aspect-oriented fine-grained opinion extraction. In \emph{Findings of the Association for Computational Linguistics: EMNLP 2020}.
+\bibitem[Xu et~al.(2020)]{jet} Lu Xu, Hao Li, Wei Lu, and Lidong Bing. 2020. Position-aware tagging for aspect sentiment triplet extraction. In \emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)}.
+\bibitem[Xu et~al.(2021)]{spanaste} Lu Xu, Yew Ken Chia, and Lidong Bing. 2021. Learning span-level interactions for aspect sentiment triplet extraction. In \emph{Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing}.
+\bibitem[Xu et~al.(2023)]{dmaste} Ting Xu, Huiyun Yang, Zhen Wu, Jiaze Chen, Fei Zhao, and Xinyu Dai. 2023. Measuring your ASTE models in the wild: A diversified multi-domain dataset for aspect sentiment triplet extraction. In \emph{Findings of the Association for Computational Linguistics: ACL 2023}.
 \end{thebibliography}
 
 \end{document}
