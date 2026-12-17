@@ -11,7 +11,7 @@ python models/Span-ASTE/prepare_dmaste.py --dmaste /tmp/DMASTE
 /tmp/mc/bin/python models/Span-ASTE/run_dmaste.py zeroshot --tap 14lap --seed 0
 /tmp/mc/bin/python models/Span-ASTE/run_dmaste.py indomain --domain beauty --seed 0
 python models/Span-ASTE/fill_runs_csv.py --dmaste                       # thêm dòng vào results/runs.csv
-python eval/analyze_errors.py --models span-aste --out results/error_analysis/span-aste --md results/SPANASTE_ERRORS.md
+python eval/analyze_errors.py --models span-aste --out results/error_analysis/span-aste --md results/tong-hop/span-aste-errors.md
 ```
 
 ## 1. Ý tưởng chính
@@ -48,11 +48,11 @@ F1 do repo tự in (`test_f1_repo`, đếm theo chỉ số từ) lệch số tr�
 
 Checkpoint do tác giả phát hành cho 14lap đạt 60.40 khi chấm bằng `eval/aste_eval.py` trong cùng môi trường, xác nhận môi trường chạy đúng. Chênh lệch với paper (−1,16 đến +0,66) chưa phân biệt được với dao động giữa các seed: nhóm chỉ chạy 2 seed (paper 5), riêng 15res hai seed lệch nhau 3 điểm; tập test nhỏ (mỗi bộ ba ở 14lap đổi F1 khoảng 0,2 điểm); epoch tốt nhất trên dev dao động 5–9; tính toán trên GPU không tất định hoàn toàn.
 
-**Chi phí** (T4): 110,25 triệu tham số; bộ nhớ GPU tối đa khi train 1.874 MB; train 10 epoch mất 10,1 (15res) đến 20,8 phút (14res). Thời gian suy luận 31,26 ms/câu (batch 1; từ 29,50 đến 35,59 tùy checkpoint), đo lại trên T4 cho cả 8 checkpoint, mỗi checkpoint 3 lượt lấy trung vị (`results/BENCHMARK.md`, các dòng ngày 2026-12-06 trong `results/runs.csv`); bộ nhớ GPU đỉnh khi suy luận 844 MB. Số `ms_moi_cau` ở các dòng train ngày 01/12 (8–18 ms/câu, 14lap seed 0 ra −8,58) bị nhiễu do lần dự đoán đầu tiên còn gồm khởi tạo GPU, không dùng.
+**Chi phí** (T4): 110,25 triệu tham số; bộ nhớ GPU tối đa khi train 1.874 MB; train 10 epoch mất 10,1 (15res) đến 20,8 phút (14res). Thời gian suy luận 31,26 ms/câu (batch 1; từ 29,50 đến 35,59 tùy checkpoint), đo lại trên T4 cho cả 8 checkpoint, mỗi checkpoint 3 lượt lấy trung vị (`results/tong-hop/benchmark.md`, các dòng ngày 2026-12-06 trong `results/runs.csv`); bộ nhớ GPU đỉnh khi suy luận 844 MB. Số `ms_moi_cau` ở các dòng train ngày 01/12 (8–18 ms/câu, 14lap seed 0 ra −8,58) bị nhiễu do lần dự đoán đầu tiên còn gồm khởi tạo GPU, không dùng.
 
 ## 4. DMASTE
 
-**Zero-shot (theo kế hoạch nhóm, so được với `mvp-dmaste`).** Checkpoint `14lap/seed0` chạy thẳng lên book, pet, toy, grocery, không train lại; bỏ bộ ba có khía cạnh ẩn đúng như `prepare_dmaste.py` của MvP (cùng 260/253/297/299 câu và 663/580/818/765 bộ ba). Kết quả: `results/SPANASTE_DMASTE.csv`, cùng cột với `results/MVP_DMASTE.csv`.
+**Zero-shot (theo kế hoạch nhóm, so được với `mvp-dmaste`).** Checkpoint `14lap/seed0` chạy thẳng lên book, pet, toy, grocery, không train lại; bỏ bộ ba có khía cạnh ẩn đúng như `prepare_dmaste.py` của MvP (cùng 260/253/297/299 câu và 663/580/818/765 bộ ba). Kết quả: `results/tong-hop/span-aste-dmaste.csv`, cùng cột với `results/tong-hop/mvp-dmaste.csv`.
 
 | Miền | P | R | F1 |
 |---|---:|---:|---:|
@@ -62,11 +62,11 @@ Checkpoint do tác giả phát hành cho 14lap đạt 60.40 khi chấm bằng `e
 | grocery | 25.00 | 22.61 | 23.75 |
 | Trung bình | | | 20.23 |
 
-F1 giảm từ 58,03 trên test 14lap xuống 18,8–23,8: mô hình học từ vựng khía cạnh của laptop (battery, screen, keyboard) và câu ngắn của ASTE-Data-V2, trong khi câu DMASTE dài hơn nhiều (suy luận cũng chậm hơn: trung bình 48,6 ms/câu so với 31,3 ms/câu trên ASTE-Data-V2, cùng cách đo trong `results/BENCHMARK.md`). Mục 5 cho thấy F1 trên ASTE đã giảm mạnh ở câu dài và ở cặp khía cạnh–ý kiến cách xa nhau, nên mức giảm này phù hợp với phân tích lỗi.
+F1 giảm từ 58,03 trên test 14lap xuống 18,8–23,8: mô hình học từ vựng khía cạnh của laptop (battery, screen, keyboard) và câu ngắn của ASTE-Data-V2, trong khi câu DMASTE dài hơn nhiều (suy luận cũng chậm hơn: trung bình 48,6 ms/câu so với 31,3 ms/câu trên ASTE-Data-V2, cùng cách đo trong `results/tong-hop/benchmark.md`). Mục 5 cho thấy F1 trên ASTE đã giảm mạnh ở câu dài và ở cặp khía cạnh–ý kiến cách xa nhau, nên mức giảm này phù hợp với phân tích lỗi.
 
-**Bảng trên khác số zero-shot trong báo cáo.** Bảng DMASTE của báo cáo (`report/report.tex`, mục "Kiểm tra khác miền trên DMASTE") lấy từ lần chạy lại checkpoint trong `results/BENCHMARK.md`. Lần đó dùng cả 8 checkpoint (4 tập nguồn × 2 seed) và 8 miền đích, và chỉ chấm trên tập câu mà cả ba mô hình MvP, Span-ASTE, EMC-GCN đều có dự đoán (1.644/2.040 câu còn bộ ba tường minh, khoảng 81%, vì EMC-GCN bỏ các câu vượt 102 BERT token hoặc không căn chỉnh được WordPiece). Với nguồn 14lap, F1 trung bình 8 miền và 2 seed ở đó là 24,20. Bảng trên chỉ dùng checkpoint 14lap seed 0, 4 miền và mọi câu, nên hai bộ số không so trực tiếp được với nhau. Khi so Span-ASTE với các mô hình khác, dùng số trong báo cáo.
+**Bảng trên khác số zero-shot trong báo cáo.** Bảng DMASTE của báo cáo (`report/report.tex`, mục "Kiểm tra khác miền trên DMASTE") lấy từ lần chạy lại checkpoint trong `results/tong-hop/benchmark.md`. Lần đó dùng cả 8 checkpoint (4 tập nguồn × 2 seed) và 8 miền đích, và chỉ chấm trên tập câu mà cả ba mô hình MvP, Span-ASTE, EMC-GCN đều có dự đoán (1.644/2.040 câu còn bộ ba tường minh, khoảng 81%, vì EMC-GCN bỏ các câu vượt 102 BERT token hoặc không căn chỉnh được WordPiece). Với nguồn 14lap, F1 trung bình 8 miền và 2 seed ở đó là 24,20. Bảng trên chỉ dùng checkpoint 14lap seed 0, 4 miền và mọi câu, nên hai bộ số không so trực tiếp được với nhau. Khi so Span-ASTE với các mô hình khác, dùng số trong báo cáo.
 
-**Trong miền (mở rộng).** Cấu hình của paper DMASTE: train riêng từng miền electronics/beauty/fashion/home, giữ khía cạnh ẩn bằng token `[ia]` (bản `ia-dataset` của tác giả DMASTE), rồi đem mô hình dự đoán 4 miền đích. Kết quả: `results/SPANASTE_DMASTE_INDOMAIN.csv`. F1 chấm theo văn bản bằng `run_dmaste.py`, trung bình 2 seed ± nửa khoảng:
+**Trong miền (mở rộng).** Cấu hình của paper DMASTE: train riêng từng miền electronics/beauty/fashion/home, giữ khía cạnh ẩn bằng token `[ia]` (bản `ia-dataset` của tác giả DMASTE), rồi đem mô hình dự đoán 4 miền đích. Kết quả: `results/tong-hop/span-aste-dmaste-indomain.csv`. F1 chấm theo văn bản bằng `run_dmaste.py`, trung bình 2 seed ± nửa khoảng:
 
 | Train trên | Test cùng miền | → book | → pet | → toy | → grocery | phút train |
 |---|---:|---:|---:|---:|---:|---:|
@@ -83,7 +83,7 @@ F1 giảm từ 58,03 trên test 14lap xuống 18,8–23,8: mô hình học từ 
 
 ## 5. Lỗi điển hình
 
-Bảng đầy đủ: `results/SPANASTE_ERRORS.md`, sinh bằng `eval/analyze_errors.py`; tên loại lỗi theo `docs/quy-uoc-chung.md` mục 10, số là trung bình 2 seed.
+Bảng đầy đủ: `results/tong-hop/span-aste-errors.md`, sinh bằng `eval/analyze_errors.py`; tên loại lỗi theo `docs/quy-uoc-chung.md` mục 10, số là trung bình 2 seed.
 
 | Tập | F1 | Sai biên | Sai cặp | Sai cảm xúc | Bỏ sót | Dự đoán thừa |
 |---|---:|---:|---:|---:|---:|---:|

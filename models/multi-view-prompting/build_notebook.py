@@ -252,7 +252,7 @@ if RUN_ABLATION:
                         "--runs", "results/runs/mvp", "--out", ".", "--k", str(k)],
                        check=True)
     subprocess.run([PY, "models/multi-view-prompting/ablation_table.py",
-                    "--out", "results/MVP_ABLATION.md"], check=True)
+                    "--out", "results/tong-hop/mvp-ablation.md"], check=True)
 else:
     print("bỏ qua ablation (RUN_ABLATION = False)")
 """)
@@ -302,7 +302,7 @@ if RUN_DMASTE:
 
     assert not failed, "DMASTE lỗi ở: {}".format(", ".join(failed))
     subprocess.run([PY, "models/multi-view-prompting/eval_dmaste.py",
-                    "--csv", "results/MVP_DMASTE.csv"], check=True)
+                    "--csv", "results/tong-hop/mvp-dmaste.csv"], check=True)
 else:
     print("bỏ qua DMASTE (RUN_DMASTE = False)")
 """)

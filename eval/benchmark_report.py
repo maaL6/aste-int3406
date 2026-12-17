@@ -15,7 +15,7 @@ Script này tính lại mọi điểm trên máy (không dùng số repo in ra):
   trên mọi câu nó dự đoán, và trên tập câu chung mà mọi mô hình đều dự đoán.
 * Chi phí: trung vị ms/câu qua các lượt, đỉnh bộ nhớ GPU, mức dùng GPU.
 
-    python3 eval/benchmark_report.py --dmaste-raw <thư mục chứa {miền}.txt> --md results/BENCHMARK.md
+    python3 eval/benchmark_report.py --dmaste-raw <thư mục chứa {miền}.txt> --md results/tong-hop/benchmark.md
 """
 import argparse
 import ast

@@ -3,7 +3,7 @@
 Lệnh chạy: `eval/analyze_errors.py`. Cần Python 3.8+, `pandas`, `matplotlib` (có sẵn trên Kaggle, không dùng Python 3.7 của Span-ASTE).
 
 ```bash
-python eval/analyze_errors.py --models span-aste --out results/error_analysis/span-aste --md results/SPANASTE_ERRORS.md
+python eval/analyze_errors.py --models span-aste --out results/error_analysis/span-aste --md results/tong-hop/span-aste-errors.md
 ```
 
 Danh sách câu mà các mô hình dự đoán khác nhau (nguồn của mục "Ví dụ tiêu biểu" trong báo cáo):

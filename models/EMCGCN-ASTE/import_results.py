@@ -1,8 +1,8 @@
 """Import validated formal EMC-GCN Kaggle ZIPs and check all eight runs.
 
-python eval/import_emcgcn_results.py --dry-run path/to/run.zip
-python eval/import_emcgcn_results.py path/to/run.zip
-python eval/import_emcgcn_results.py --check
+python models/EMCGCN-ASTE/import_results.py --dry-run path/to/run.zip
+python models/EMCGCN-ASTE/import_results.py path/to/run.zip
+python models/EMCGCN-ASTE/import_results.py --check
 """
 
 import argparse
@@ -18,10 +18,12 @@ import tempfile
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
-from aste_eval import FormatError, evaluate_file, print_summary
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "eval"))
+
+from aste_eval import FormatError, evaluate_file, print_summary  # noqa: E402
 
 
-ROOT = Path(__file__).resolve().parents[1]
 DATASETS = {"14lap": "lap14", "14res": "res14", "15res": "res15", "16res": "res16"}
 COUNTS = {"14lap": 328, "14res": 492, "15res": 322, "16res": 326}
 COLUMNS = [

@@ -43,7 +43,7 @@ Người phụ trách kiểm tra lại các số này với mã nguồn trước
 | Số đo chi phí của lần chạy | `results/logs/{mô hình}/{tập}/seed{n}.stats.json` |
 | Log và số đo khi chạy lại checkpoint trên T4 | `results/logs/{mô hình}/{tập}/seed{n}.t4.log`, `seed{n}.t4.stats.json` |
 | Nhật ký các lần chạy | `results/runs.csv` |
-| Số trích từ paper | `results/so-trich-tu-paper.md` |
+| Số trích từ paper | `results/tong-hop/so-trich-tu-paper.md` |
 | Notebook | `notebooks/{mô hình}.ipynb` |
 | Checkpoint | Kaggle Dataset `aste-ckpt-{mô hình}`, file `{tập}-seed{n}`. Không đưa vào git |
 

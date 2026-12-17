@@ -125,7 +125,7 @@ trước khi ghi, nên hai phía của phép so lấy từ cùng một danh sác
 
 ## 5. Lỗi điển hình và giải thích
 
-Chi tiết ở `results/MVP_ERRORS.md` (sinh bằng
+Chi tiết ở `results/tong-hop/mvp-errors.md` (sinh bằng
 `python models/multi-view-prompting/error_report.py`; nhãn loại lỗi theo mục 10 của
 quy ước). Tóm tắt 14lap seed 0 — 541 bộ ba vàng, dự đoán 513, đúng 332:
 
@@ -257,7 +257,7 @@ MODE=infer DATA_OVERRIDE=dmaste_book \
 MAX_SEQ_LENGTH=256 EVAL_BATCH_SIZE=32 \
 CKPT=results/runs/mvp/laptop14/seed0/final \
   bash models/multi-view-prompting/scripts/run_main.sh dmaste_book 0
-python models/multi-view-prompting/eval_dmaste.py --csv results/MVP_DMASTE.csv
+python models/multi-view-prompting/eval_dmaste.py --csv results/tong-hop/mvp-dmaste.csv
 ```
 
 Hai tham số phải đổi so với ASTE-Data-V2, nếu không kết quả sẽ sai:

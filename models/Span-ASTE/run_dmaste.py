@@ -102,7 +102,7 @@ def zeroshot(args):
         rows.append(dict(domain=d, **sc))
         print("{:<8} câu {:4d} gold {:4d} pred {:4d}  P {:6.2f} R {:6.2f} F1 {:6.2f}  ({} ms/câu)".format(
             d, sc["so_cau"], sc["gold"], sc["pred"], sc["p"], sc["r"], sc["f1"], ms))
-    out_csv = ROOT / "results" / ("SPANASTE_DMASTE.csv" if args.seed == 0 else "SPANASTE_DMASTE_seed{}.csv".format(args.seed))
+    out_csv = ROOT / "results" / "tong-hop" / ("span-aste-dmaste.csv" if args.seed == 0 else "span-aste-dmaste-seed{}.csv".format(args.seed))
     with open(str(out_csv), "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["domain", "so_cau", "gold", "p", "r", "f1", "pred"])
@@ -136,7 +136,7 @@ def indomain(args):
             f.unlink()
     metrics = json.load(open(str(run_dir / "weights" / "metrics.json"), encoding="utf-8"))
     phut = parse_duration(metrics.get("training_duration"))
-    out_csv = ROOT / "results" / "SPANASTE_DMASTE_INDOMAIN.csv"
+    out_csv = ROOT / "results" / "tong-hop" / "span-aste-dmaste-indomain.csv"
     new_file = not out_csv.exists()
     with open(str(out_csv), "a", encoding="utf-8", newline="") as f:
         w = csv.writer(f)

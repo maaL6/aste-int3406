@@ -5,7 +5,7 @@
 bằng `eval/aste_eval.py` rồi in bảng markdown. Không đọc số repo in ra.
 
     python models/multi-view-prompting/ablation_table.py
-    python models/multi-view-prompting/ablation_table.py --out results/MVP_ABLATION.md
+    python models/multi-view-prompting/ablation_table.py --out results/tong-hop/mvp-ablation.md
 """
 
 from __future__ import annotations

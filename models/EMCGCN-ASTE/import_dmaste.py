@@ -1,8 +1,8 @@
 """Validate/import EMC-GCN DMASTE output ZIPs; check the two source seeds.
 
-python eval/import_emcgcn_dmaste.py --dry-run path/to/run.zip
-python eval/import_emcgcn_dmaste.py path/to/run.zip
-python eval/import_emcgcn_dmaste.py --check --source 14res
+python models/EMCGCN-ASTE/import_dmaste.py --dry-run path/to/run.zip
+python models/EMCGCN-ASTE/import_dmaste.py path/to/run.zip
+python models/EMCGCN-ASTE/import_dmaste.py --check --source 14res
 """
 
 import argparse
@@ -20,10 +20,12 @@ import sys
 import tempfile
 from zipfile import BadZipFile, ZipFile
 
-from aste_eval import count_index, count_text, make_record, prf
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "eval"))
+
+from aste_eval import count_index, count_text, make_record, prf  # noqa: E402
 
 
-ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {"14lap": "lap14", "14res": "res14", "15res": "res15", "16res": "res16"}
 DOMAINS = {"beauty", "book", "electronics", "fashion", "grocery", "home", "pet", "toy"}
 
