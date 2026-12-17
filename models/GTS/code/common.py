@@ -1,5 +1,5 @@
 """Phần nhóm thêm vào GTS, dùng chung cho BertModel và NNModel: đặt seed, ghi file dự đoán theo
-format chung của nhóm và ghi các số đo chi phí (docs/quy-uoc-chung.md, mục 4 và 6)."""
+format chung của nhóm và ghi các số đo chi phí."""
 
 import json
 import os

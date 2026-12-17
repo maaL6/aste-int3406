@@ -1,4 +1,4 @@
-"""Script đánh giá chung cho mọi mô hình ASTE của nhóm (xem docs/quy-uoc-chung.md, mục 4 và 5).
+"""Script đánh giá chung cho mọi mô hình ASTE của nhóm.
 
 Dùng từ dòng lệnh, chạy từ thư mục gốc của repo:
 

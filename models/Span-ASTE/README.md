@@ -83,7 +83,7 @@ F1 giảm từ 58,03 trên test 14lap xuống 18,8–23,8: mô hình học từ 
 
 ## 5. Lỗi điển hình
 
-Bảng đầy đủ: `results/tong-hop/span-aste-errors.md`, sinh bằng `eval/analyze_errors.py`; tên loại lỗi theo `docs/quy-uoc-chung.md` mục 10, số là trung bình 2 seed.
+Bảng đầy đủ: `results/tong-hop/span-aste-errors.md`, sinh bằng `eval/analyze_errors.py`; tên loại lỗi theo `eval/error_analysis/README.md`, số là trung bình 2 seed.
 
 | Tập | F1 | Sai biên | Sai cặp | Sai cảm xúc | Bỏ sót | Dự đoán thừa |
 |---|---:|---:|---:|---:|---:|---:|

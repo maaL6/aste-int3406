@@ -1,6 +1,6 @@
 # Phân tích lỗi MvP (C)
 
-Sinh bởi `models/multi-view-prompting/error_report.py` từ file dự đoán trong `results/preds/mvp/`. Nhãn loại lỗi theo `docs/quy-uoc-chung.md` mục 10. Số P/R/F1 ở đây khớp với `eval/aste_eval.py` vì cùng đọc một file.
+Sinh bởi `models/multi-view-prompting/error_report.py` từ file dự đoán trong `results/preds/mvp/`. Nhãn loại lỗi theo `eval/error_analysis/README.md`. Số P/R/F1 ở đây khớp với `eval/aste_eval.py` vì cùng đọc một file.
 
 ## 14lap seed0
 

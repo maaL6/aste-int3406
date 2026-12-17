@@ -135,7 +135,7 @@ def write_md(path, analyses, runs, bd, mode, args):
     L = []
     L.append("# {}\n".format(args.title or "Phân tích lỗi: " + ", ".join(models)))
     L.append("Sinh bởi `eval/analyze_errors.py` (công cụ chung của nhóm) từ file trong `{}`. "
-             "Loại lỗi theo `docs/quy-uoc-chung.md` mục 10, so khớp theo **{}**; P/R/F1 khớp với "
+             "Loại lỗi theo `eval/error_analysis/README.md`, so khớp theo **{}**; P/R/F1 khớp với "
              "`eval/aste_eval.py`. Số ghi là trung bình các seed ± một nửa khoảng cách giữa hai seed.\n".format(
                  args.preds_dir, "văn bản" if mode == "text" else "chỉ số"))
     L.append("Cách gán: mỗi bộ ba trong đáp án không được dự đoán đúng nhận đúng một loại trong "

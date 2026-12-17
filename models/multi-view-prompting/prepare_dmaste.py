@@ -12,7 +12,7 @@ chỉ số từ 0, tính cả hai đầu, và ``[-1]`` nghĩa là khía cạnh �
 MvP viết khía cạnh ẩn thành chuỗi ``'it'``; ``extract_spans_para`` đổi ``'it'`` thành
 ``null`` khi chấm, đúng nghĩa của DMASTE.
 
-Hai chế độ, theo `docs/ke-hoach-trien-khai-aste.md` mục 3.2 và 5:
+Hai chế độ:
 
 * ``--keep-implicit``  giữ mọi mẫu (dùng khi muốn số in-domain của paper DMASTE).
 * ``--drop-implicit``  bỏ những bộ ba có khía cạnh ẩn. Kế hoạch của nhóm ghi

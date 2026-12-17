@@ -2,7 +2,7 @@
 
 Các số dưới đây chép từ bảng trong paper, nhóm không tự chạy. Mỗi ô là P / R / F1 (%), bộ ba đúng khi khớp cả khía cạnh, ý kiến và cảm xúc. Mọi số đã được đối chiếu với bản PDF trên ACL Anthology ngày 2026-11-17.
 
-Khi đưa vào bảng so sánh, đánh dấu các hàng này là "trích từ paper" (xem `docs/quy-uoc-chung.md`, mục 5).
+Khi đưa vào bảng so sánh, đánh dấu các hàng này là "trích từ paper".
 
 ## 1. Baseline đời trước
 

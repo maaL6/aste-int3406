@@ -151,7 +151,7 @@ def init_args():
                         default=1.0,
                         type=float,
                         help="low resource data ratio")
-    # MvP-ASTE-TOOLKIT: numbers for the cost table (docs/quy-uoc-chung.md, muc 6)
+    # MvP-ASTE-TOOLKIT: numbers for the cost table
     parser.add_argument("--stats_file",
                         default=None,
                         type=str,
@@ -635,7 +635,7 @@ def evaluate(model, task, data, data_type):
                                                    verbose=True)
 
     # === MvP-ASTE-TOOLKIT: cost numbers for the shared table ===
-    # docs/quy-uoc-chung.md muc 6: phut_train (epoch dau -> het epoch cuoi, gom cham
+    # phut_train (epoch dau -> het epoch cuoi, gom cham
     # dev), trieu_tham_so (ca backbone), ms_moi_cau (du doan test / so cau), mb_gpu.
     if args.stats_file:
         try:
@@ -773,7 +773,7 @@ def train_function(args):
         trainer = pl.Trainer(**train_params)
 
         # MvP-ASTE-TOOLKIT: phut_train = epoch dau -> het epoch cuoi (gom cham dev),
-        # khong tinh cai thu vien/tai backbone (docs/quy-uoc-chung.md muc 6)
+        # khong tinh cai thu vien/tai backbone
         _train_start = time.time()
         trainer.fit(model)
         _train_minutes = (time.time() - _train_start) / 60.0

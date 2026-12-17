@@ -7,7 +7,7 @@ parsed quads::
     {"sent": ..., "gold_raw": ..., "pred_raw": ...,
      "gold": [[ac, at, sp, ot], ...], "pred": [[ac, at, sp, ot], ...]}
 
-``docs/quy-uoc-chung.md`` section 4 asks for::
+The team format (see ``eval/aste_eval.py``) is::
 
     {"id": "14lap-test-0", "tokens": [...],
      "pred": [{"aspect": null, "opinion": null, "sentiment": "POS",

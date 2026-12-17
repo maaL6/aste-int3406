@@ -20,7 +20,7 @@ Mục "Ví dụ" của file markdown lấy seed đầu tiên của các tập tr
 | File | Nội dung |
 |---|---|
 | `data.py` | Đọc file dự đoán theo quy ước chung; tập ASTE-Data-V2 được kiểm tra và lấy đáp án qua `eval/aste_eval.py` |
-| `classify.py` | Gán loại lỗi theo `docs/quy-uoc-chung.md` mục 10 |
+| `classify.py` | Gán loại lỗi (xem "Cách gán loại lỗi" bên dưới) |
 | `analyze.py` | P/R/F1, đếm loại lỗi, F1 theo nhóm, ma trận nhầm lẫn, danh sách lỗi của một file |
 | `plots.py` | Biểu đồ so sánh loại lỗi và F1 theo nhóm giữa các mô hình |
 | `compare.py` | So sánh nhiều mô hình trên từng câu, tìm câu mà các mô hình dự đoán khác nhau (để chọn ví dụ cho báo cáo) |

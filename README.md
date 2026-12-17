@@ -23,7 +23,6 @@ Bảng đầy đủ (khoảng dao động giữa hai seed, chi phí suy luận, 
 ## Cấu trúc
 
 ```
-docs/       bối cảnh đề bài, kế hoạch, phân công, quy ước chung
 data/       ASTE-Data-V2 gốc và script kiểm tra dữ liệu
 models/     mã nguồn của tác giả, mỗi mô hình một thư mục, kèm phần nhóm sửa
 baselines/  hai baseline không học sâu (luật, CRF)
@@ -34,7 +33,7 @@ demo/       ứng dụng Gradio và notebook mở demo trên Colab
 report/     báo cáo và slide (LaTeX, PDF)
 ```
 
-Phần nhóm chỉnh sửa và kết quả chi tiết của Span-ASTE và MvP ghi trong README của hai thư mục đó; baseline ở `baselines/README.md`. Quy ước chung (tên gọi, format file dự đoán, cách chấm, cách đo chi phí) ở `docs/quy-uoc-chung.md`.
+Phần nhóm chỉnh sửa và kết quả chi tiết của Span-ASTE và MvP ghi trong README của hai thư mục đó; baseline ở `baselines/README.md`. Format file dự đoán và cách chấm ghi ở đầu `eval/aste_eval.py`; các loại lỗi ở `eval/error_analysis/README.md`.
 
 ## Cách chạy
 

@@ -1,7 +1,7 @@
 set -ex
 
-# Nhóm sửa (docs/phan-cong-cong-viec.md mục 3): chạy đủ 4 tập của ASTE-Data-V2 và ghi
-# kết quả vào results/ của repo nhóm theo docs/quy-uoc-chung.md.
+# Nhóm sửa: chạy đủ 4 tập của ASTE-Data-V2 và ghi
+# kết quả vào results/ của repo nhóm theo format chung.
 #
 #   bash scripts/run_main.sh                    # 4 tập × 2 seed, train + dự đoán
 #   bash scripts/run_main.sh laptop14 0         # một tập, một seed

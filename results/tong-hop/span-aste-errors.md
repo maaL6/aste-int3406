@@ -1,6 +1,6 @@
 # Phân tích lỗi: span-aste
 
-Sinh bởi `eval/analyze_errors.py` (công cụ chung của nhóm) từ file trong `results/preds`. Loại lỗi theo `docs/quy-uoc-chung.md` mục 10, so khớp theo **văn bản**; P/R/F1 khớp với `eval/aste_eval.py`. Số ghi là trung bình các seed ± một nửa khoảng cách giữa hai seed.
+Sinh bởi `eval/analyze_errors.py` (công cụ chung của nhóm) từ file trong `results/preds`. Loại lỗi theo `eval/error_analysis/README.md`, so khớp theo **văn bản**; P/R/F1 khớp với `eval/aste_eval.py`. Số ghi là trung bình các seed ± một nửa khoảng cách giữa hai seed.
 
 Cách gán: mỗi bộ ba trong đáp án không được dự đoán đúng nhận đúng một loại trong Sai biên, Sai cặp, Sai cảm xúc, Bỏ sót (tổng = số bộ ba bị lỡ); bộ ba dự đoán sai không gắn với bộ ba nào của đáp án là *Dự đoán thừa*. "Sai định dạng" chỉ có ở MvP, không đếm từ file dự đoán.
 

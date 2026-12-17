@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Phân tích lỗi MvP, nhãn loại lỗi theo docs/quy-uoc-chung.md mục 10.
+"""Phân tích lỗi MvP, nhãn loại lỗi như eval/error_analysis/README.md.
 
 Chạy trên file dự đoán đúng format chung (results/preds/mvp/{tập}/seed{n}.jsonl),
 nên số ở đây khớp với `eval/aste_eval.py` và với runs.csv.
@@ -264,7 +264,7 @@ def main(argv=None) -> int:
     out = [f"# Phân tích lỗi MvP (C)\n",
            "Sinh bởi `models/multi-view-prompting/error_report.py` từ file dự đoán "
            "trong `results/preds/mvp/`. Nhãn loại lỗi theo "
-           "`docs/quy-uoc-chung.md` mục 10. Số P/R/F1 ở đây khớp với "
+           "`eval/error_analysis/README.md`. Số P/R/F1 ở đây khớp với "
            "`eval/aste_eval.py` vì cùng đọc một file.\n"]
     for tap in taps:
         gold = read_gold(tap, "test")

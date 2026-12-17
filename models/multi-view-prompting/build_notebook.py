@@ -5,14 +5,12 @@ The upstream repo (ZubinGou/multi-view-prompting) trains with
 
     bash scripts/run_main.sh
 
-and `docs/phan-cong-cong-viec.md` muc 3 asks us to do exactly one thing:
-
-    "MvP (C): ... Sửa `scripts/run_main.sh` để chạy đủ 4 tập.
-     Thêm đoạn ghi file dự đoán (`src/main.py:586`)."
+and the team's plan for MvP was to patch that script to run all 4 datasets and to
+write prediction files.
 
 So the notebook calls `models/multi-view-prompting/scripts/run_main.sh`, the patched
-upstream script — not a wrapper written by us. Layout of the notebook follows
-docs/quy-uoc-chung.md muc 8, same as notebooks/gts-bert.ipynb: declare runs in one
+upstream script — not a wrapper written by us. Layout of the notebook is the
+same as notebooks/gts-bert.ipynb: declare runs in one
 cell, then clone / install / versions / train / write results.
 
     python models/multi-view-prompting/build_notebook.py
@@ -43,7 +41,7 @@ nhìn và DMASTE zero-shot. Bật GPU T4 và Internet trong phần cài đặt, 
 
 Notebook gọi đúng script huấn luyện của repo gốc, `scripts/run_main.sh` (README của
 MvP: *"Train separate models: `bash scripts/run_main.sh`"*). Nhóm chỉ sửa script đó
-để chạy đủ 4 tập và ghi file dự đoán — xem `docs/phan-cong-cong-viec.md` mục 3.
+để chạy đủ 4 tập và ghi file dự đoán.
 
 **Repo đã public**, nên clone không cần token. Ô 1 vẫn đặt `GIT_TERMINAL_PROMPT=0`
 để nếu có sự cố mạng thì báo lỗi ngay thay vì treo chờ nhập username.
@@ -184,7 +182,7 @@ md("""
 ## 4 và 5. Huấn luyện, dự đoán trên test, ghi kết quả
 
 Gọi `scripts/run_main.sh` — script huấn luyện của chính repo MvP, đã sửa để chạy đủ
-4 tập và ghi file dự đoán (`docs/phan-cong-cong-viec.md` mục 3). Script tự lặp seed và
+4 tập và ghi file dự đoán. Script tự lặp seed và
 tự ghi:
 
 - `results/preds/mvp/{tập}/seed{n}.jsonl` — dự đoán, format chung
@@ -326,8 +324,7 @@ md("""
   kết quả. Tham số huấn luyện giữ nguyên bản gốc: 20 epoch, batch 16, lr 1e-4,
   `--save_top_k 0` (checkpoint epoch cuối), 5 góc nhìn, `vote`, `--constrained_decode`.
 - `run_main.sh` ghi `phut_train`, `trieu_tham_so`, `ms_moi_cau`, `mb_gpu` vào
-  `results/logs/mvp/{tập}/seed{n}.stats.json` — định nghĩa ở mục 6 của
-  `docs/quy-uoc-chung.md`. `mb_gpu` để trống vì `pytorch-lightning` không in
+  `results/logs/mvp/{tập}/seed{n}.stats.json`. `mb_gpu` để trống vì `pytorch-lightning` không in
   `max_memory_allocated`.
 - File dự đoán do `export_preds.py` ghi: `aspect`/`opinion` là `null`, chỉ có
   `aspect_text`/`opinion_text` (MvP sinh văn bản, không có chỉ số).

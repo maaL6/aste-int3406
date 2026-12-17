@@ -9,7 +9,7 @@ from classify import ALL  # noqa: E402
 
 # Bảng màu phân loại đã kiểm định (thứ tự cố định). Màu đi theo MÔ HÌNH, không theo thứ hạng.
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-KNOWN_MODELS = ["spanaste", "emcgcn", "mvp", "gtsbert", "gtsbilstm", "crf", "rule"]  # tên ở quy ước mục 1, bỏ dấu gạch
+KNOWN_MODELS = ["spanaste", "emcgcn", "mvp", "gtsbert", "gtsbilstm", "crf", "rule"]  # tên mô hình của nhóm, bỏ dấu gạch
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
 
