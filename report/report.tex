@@ -12,6 +12,7 @@
 \makeatletter
 \patchcmd{\thebibliography}{References\@mkboth}{Tài liệu tham khảo\@mkboth}{}{\PackageWarning{report}{khong doi duoc tieu de tai lieu tham khao}}
 \makeatother
+\usepackage{stfloats}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{multirow}
@@ -22,6 +23,8 @@
 \pgfplotsset{compat=1.17}
 
 \setlist{itemsep=2pt,topsep=4pt,parsep=0pt,partopsep=0pt}
+\widowpenalty=10000 \clubpenalty=150
+\raggedbottom
 \definecolor{chinh}{HTML}{1F3A5F}
 \definecolor{nhan}{HTML}{C8553D}
 \definecolor{xam}{HTML}{6B7280}
@@ -44,7 +47,7 @@
 \title{So sánh các phương pháp trích xuất bộ ba\\ khía cạnh -- ý kiến -- cảm xúc (ASTE)}
 
 \author{
-  \tvD{} \quad \tvA{} \quad \tvB{} \quad \tvC{} \\[3pt]
+  \tvD{} \quad \tvC{} \quad \tvA{} \quad \tvB{} \\[3pt]
   {\normalfont Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}
 }
 
@@ -152,11 +155,11 @@ Bảng~\ref{tab:methods} liệt kê bảy phương pháp. Với mỗi phương p
 
 \subsection{Huấn luyện}
 
-Nhóm dùng mã nguồn chính thức của tác giả cho cả năm mô hình học sâu, giữ siêu tham số mặc định theo lệnh chạy chính thức và không dò lại (bảng~\ref{tab:hyper}). Mỗi mô hình chạy trên 4 tập với 2 seed (0 và 1), tổng cộng 40 checkpoint. Checkpoint được chọn theo cách của tác giả: bốn mô hình đầu lấy checkpoint có F1 cao nhất trên tập dev, MvP lấy epoch cuối. Tập test không bao giờ được dùng để chọn checkpoint hay chọn epoch.
+Nhóm dùng mã nguồn được tác giả công bố cho cả năm mô hình học sâu, hyperparams giữ theo mặc định (bảng~\ref{tab:hyper}). Mỗi mô hình chạy trên 4 tập với 2 seed (0 và 1), tổng cộng 40 checkpoint. Checkpoint được chọn theo cách của tác giả: GTS-BiLSTM, GTS-BERT, EMC-GCN và Span-ASTE lấy checkpoint có F1 cao nhất trên tập dev, MvP lấy epoch cuối. Không dùng tập test để chọn checkpoint hay chọn epoch.
 
 \begin{table*}[t]
   \centering
-  \caption{Siêu tham số, giữ theo mặc định của tác giả.}
+  \caption{Hyperparams, giữ theo mặc định của tác giả.}
   \label{tab:hyper}
   \small
   \begin{tabular}{llrrll}
@@ -172,27 +175,26 @@ Nhóm dùng mã nguồn chính thức của tác giả cho cả năm mô hình h
   \end{tabular}
 \end{table*}
 
-\subsection{Phần nhóm chỉnh sửa và tự viết}
+\subsection{Phần do nhóm xử lý}
 
-Mã của tác giả được chép nguyên trạng vào kho của nhóm trong một commit riêng; mọi chỉnh sửa nằm ở các commit sau nên có thể xem lại bằng \texttt{git diff}. Các chỉnh sửa không đổi mô hình hay thuật toán:
+Mã của tác giả được chép nguyên trạng vào kho của nhóm trong một commit riêng. Các chỉnh sửa không đổi mô hình hay thuật toán:
 
 \begin{itemize}
-  \item sửa các lời gọi thư viện để mã chạy được trên phiên bản PyTorch và Transformers hiện nay (GTS, EMC-GCN);
-  \item dựng môi trường Python 3.7 riêng cho Span-ASTE và Python 3.8 cho MvP, giữ đúng phiên bản thư viện của mã gốc;
-  \item thêm đoạn ghi file dự đoán theo một định dạng chung, đo chi phí, và chế độ chỉ dự đoán từ checkpoint đã lưu;
-  \item với MvP, đệm theo độ dài lớn nhất của batch thay vì cố định 200 token (cùng phép toán, nhanh hơn).
+  \item Sửa các lời gọi thư viện để mã chạy được trên phiên bản PyTorch và Transformers hiện nay (GTS, EMC-GCN);
+  \item Dựng môi trường Python 3.7 riêng cho Span-ASTE và Python 3.8 cho MvP, giữ đúng phiên bản thư viện của mã gốc;
+  \item Thêm phần ghi file dự đoán theo một định dạng chung, đo chi phí và chế độ chỉ dự đoán từ checkpoint đã lưu;
+  \item Với MvP, đệm theo độ dài lớn nhất của batch thay vì cố định 200 token (cùng phép toán, nhanh hơn).
 \end{itemize}
 
-Phần nhóm tự viết gồm: hai baseline không học sâu, script đánh giá chung, công cụ phân tích lỗi, script chạy lại checkpoint để đo chi phí, và demo. Với Span-ASTE, để kiểm tra môi trường, nhóm chấm checkpoint 14lap do tác giả phát hành và được F1 60{,}40 (paper: 59{,}38, trung bình 5 seed).
+Phần nhóm tự viết gồm: hai baseline không học sâu, script đánh giá chung, công cụ phân tích lỗi, script chạy lại checkpoint để đo chi phí, và demo.
 
 \subsection{Đánh giá và đo chi phí}
 
-Mọi số P, R, F1 trong báo cáo lấy từ script đánh giá chung, không lấy số do từng kho mã in ra. Kết quả ghi là trung bình của 2 seed kèm một nửa khoảng cách giữa hai seed; con số sau dấu $\pm$ không phải độ lệch chuẩn vì chỉ có hai lần chạy. Nhóm chỉ mô tả mô hình A cao hơn nhất quán mô hình B trên một tập khi cả hai seed của A đều cao hơn cả hai seed của B. Đây là quy tắc mô tả, không phải kiểm định ý nghĩa thống kê. Hai baseline không học sâu không có tính ngẫu nhiên nên chỉ có một lần chạy.
+Mọi chỉ số P, R, F1 trong báo cáo lấy từ kết quả đánh giá chung, không lấy số do từng kho mã in ra. Kết quả ghi là trung bình của 2 seed kèm một nửa khoảng cách giữa hai seed; con số sau dấu $\pm$ không phải độ lệch chuẩn vì chỉ có hai lần chạy. Nhóm chỉ nói mô hình A cao hơn mô hình B trên một tập khi cả hai lần chạy của A đều cao hơn cả hai lần chạy của B. Hai baseline là tất định nên chỉ có một lần chạy.
 
-Thời gian suy luận là thời gian vòng suy luận trên cả tập test chia cho số câu, với dữ liệu đã tiền xử lý và batch mặc định của từng kho mã, không tính thời gian nạp mô hình. Phạm vi đo không hoàn toàn giống nhau: số đo của EMC-GCN chưa gồm phân tích cú pháp, chuẩn bị đặc trưng và giải mã bộ ba, còn Span-ASTE được đo trên trọn lời gọi dự đoán của mã gốc với batch 1 (gồm đọc câu, tách token, giải mã và ghi kết quả). Vì vậy đây không phải thời gian từ câu thô đến bộ ba, và chênh lệch tốc độ giữa hai mô hình này không chỉ do kiến trúc.
+Thời gian suy luận là thời gian vòng suy luận trên cả tập test chia cho số câu, với dữ liệu đã tiền xử lý và batch mặc định của từng kho mã, không tính thời gian nạp mô hình. Phạm vi đo không hoàn toàn giống nhau: số đo của EMC-GCN chưa gồm phân tích cú pháp, chuẩn bị đặc trưng và giải mã bộ ba, còn Span-ASTE được đo trên trọn lời gọi dự đoán của mã gốc với batch 1 (gồm đọc câu, tách token, giải mã và ghi kết quả). Vì vậy đây không phải thời gian từ câu thô đến bộ ba, và sự chênh lệch tốc độ giữa hai mô hình này không chỉ do kiến trúc.
 
-Để các số so sánh được, nhóm chạy lại cả 40 checkpoint ở chế độ chỉ dự đoán trên cùng một loại GPU (Tesla T4 của Kaggle), mỗi checkpoint 3 lượt, lấy trung vị ms/câu của 3 lượt rồi tính trung bình trên 8 checkpoint của mỗi mô hình. File dự đoán của lần chạy lại trùng khớp hoàn toàn với file của lần huấn luyện ở cả 40 checkpoint. Bộ nhớ GPU là đỉnh do PyTorch cấp phát trong lúc dự đoán.
-
+Để các số so sánh được, nhóm đã chạy lại cả 40 checkpoint ở chế độ chỉ dự đoán trên cùng một loại GPU (Tesla T4 của Kaggle), mỗi checkpoint 3 lượt, lấy trung vị ms/câu của 3 lượt rồi tính trung bình trên 8 checkpoint của mỗi mô hình. File dự đoán của lần chạy lại trùng khớp hoàn toàn với file của lần huấn luyện ở cả 40 checkpoint. Bộ nhớ GPU là đỉnh do PyTorch cấp phát trong lúc dự đoán.
 
 % =====================================================================
 \section{Kết quả}
@@ -244,13 +246,12 @@ Từ bảng~\ref{tab:f1} và~\ref{tab:pr}:
 
 \begin{itemize}
   \item MvP đứng đầu cả bốn tập, và ở tập nào cả hai seed của MvP cũng cao hơn cả hai seed của mọi mô hình khác.
-  \item Thứ hạng theo F1 trung bình là MvP, Span-ASTE, EMC-GCN, GTS-BERT, GTS-BiLSTM, CRF, luật. Tuy nhiên theo quy tắc hai seed, Span-ASTE chỉ cao hơn nhất quán EMC-GCN ở 14res và 15res, còn EMC-GCN chỉ cao hơn nhất quán GTS-BERT ở 14lap và 15res. Ở các tập còn lại, hai seed của hai mô hình đan xen nhau nên chưa phân biệt được.
+  \item Thứ hạng theo F1 trung bình là MvP, Span-ASTE, EMC-GCN, GTS-BERT, GTS-BiLSTM, CRF, luật. Tuy nhiên, Span-ASTE chỉ cao hơn EMC-GCN ở cả hai lần chạy trên 14res và 15res, còn EMC-GCN chỉ cao hơn GTS-BERT ở cả hai lần chạy trên 14lap và 15res. Ở các tập còn lại, điểm của hai lần chạy xen vào nhau nên chưa nói được mô hình nào tốt hơn.
   \item CRF ngang với GTS-BiLSTM trên 14lap (44{,}94 so với 43{,}91 và 45{,}53 của hai seed), và thấp hơn 3 đến 6 điểm trên ba tập nhà hàng.
-  \item 14lap và 15res khó hơn 14res và 16res với mọi phương pháp; nhóm chưa phân tích nguyên nhân.
   \item Thay GloVe bằng BERT trong GTS làm recall tăng 10 đến 16 điểm, trong khi precision không tăng (giảm từ 0 đến 6 điểm).
 \end{itemize}
 
-\begin{table*}[t]
+\begin{table*}[b]
   \centering
   \caption{F1 (\%) của nhóm so với số công bố (P: paper, N: nhóm, $\Delta$: chênh). Số công bố của GTS trên V2 lấy từ paper Span-ASTE \citep{spanaste}, vì paper gốc của GTS dùng bộ dữ liệu khác.}
   \label{tab:paper}
@@ -273,7 +274,7 @@ Từ bảng~\ref{tab:f1} và~\ref{tab:pr}:
 
 \subsection{Chi phí}
 
-\begin{table*}[t]
+\begin{table*}[b]
   \centering
   \caption{Chi phí suy luận trên Tesla T4 (trung bình của trung vị 3 lượt trên mỗi checkpoint, tổng cộng 8 checkpoint) và thời gian huấn luyện một lần chạy. Cột min--max là khoảng trên 8 checkpoint. Số đo dùng dữ liệu đã tiền xử lý; EMC-GCN chưa tính phân tích cú pháp, chuẩn bị đặc trưng và giải mã bộ ba.}
   \label{tab:cost}
@@ -282,9 +283,9 @@ Từ bảng~\ref{tab:f1} và~\ref{tab:pr}:
     \toprule
     Mô hình & ms/câu & min--max & GPU (MB) & Triệu tham số & Phút huấn luyện \\
     \midrule
-    GTS-BiLSTM & 1{,}15 & 1{,}11--1{,}21 & 199 & 3{,}3 & 13--85 (GPU khác) \\
+    GTS-BiLSTM & 1{,}15 & 1{,}11--1{,}21 & 199 & 3{,}3 & 13--85 (H100) \\
     EMC-GCN & 7{,}62 & 7{,}31--7{,}87 & 1793 & 111{,}2 & 24--56 \\
-    GTS-BERT & 28{,}26 & 25{,}91--30{,}96 & 6200 & 111{,}9 & 9--57 (GPU khác) \\
+    GTS-BERT & 28{,}26 & 25{,}91--30{,}96 & 6200 & 111{,}9 & 9--57 (H100) \\
     Span-ASTE & 31{,}26 & 29{,}50--35{,}59 & 844 & 110{,}2 & 10--21 \\
     MvP & 591{,}57 & 530{,}61--732{,}95 & 5323 & 222{,}9 & 35--77 \\
     \bottomrule
@@ -292,8 +293,6 @@ Từ bảng~\ref{tab:f1} và~\ref{tab:pr}:
 \end{table*}
 
 Trong phạm vi phép đo trên dữ liệu đã tiền xử lý này, MvP chậm hơn EMC-GCN khoảng 78 lần và chậm hơn Span-ASTE khoảng 19 lần, vì mỗi câu phải sinh tự hồi quy năm lượt. Đổi lại MvP hơn EMC-GCN 5{,}7 điểm và hơn Span-ASTE 3{,}8 điểm F1 trung bình. EMC-GCN nhanh hơn GTS-BERT gần 4 lần dù cùng mô hình nền (chưa tính tiền xử lý cú pháp của EMC-GCN). GTS-BiLSTM nhỏ hơn các mô hình BERT khoảng 34 lần về số tham số và vẫn hơn CRF 3 điểm.
-
-Về thời gian huấn luyện, EMC-GCN, Span-ASTE và MvP được huấn luyện trên Tesla T4 nên so sánh được với nhau; hai bản GTS được huấn luyện trên một GPU dùng chung khác loại nên không so được với ba mô hình kia. Baseline CRF chạy trên CPU: huấn luyện trong vài giây và dự đoán 0{,}32--0{,}38 ms mỗi câu, chưa tính thời gian phân tích cú pháp để tạo đặc trưng.
 
 
 
@@ -304,8 +303,8 @@ Về thời gian huấn luyện, EMC-GCN, Span-ASTE và MvP được huấn luy�
 Mọi ô trong bảng~\ref{tab:paper} lệch dưới 2 điểm F1 và thứ hạng giữa các mô hình giống với thứ hạng trong các paper, nên nhóm coi là đã dựng lại được kết quả.
 
 \begin{itemize}
-  \item MvP, Span-ASTE và hai bản GTS lệch theo cả hai chiều, với độ lớn tương đương dao động giữa hai seed của nhóm (hai seed của GTS-BERT trên 14res cách nhau 3{,}70 điểm). Dao động do seed là một khả năng giải thích, nhưng hai lần chạy chưa đủ để xác định nguyên nhân.
-  \item EMC-GCN thấp hơn số công bố ở cả bốn tập, từ 0{,}94 đến 1{,}93 điểm. Vì lệch cùng một chiều, khó coi đây chỉ là dao động ngẫu nhiên. Nhóm chưa xác định được nguyên nhân duy nhất; các khác biệt về điều kiện được liệt kê dưới đây.
+  \item MvP, Span-ASTE và hai bản GTS lệch theo cả hai chiều, với độ lớn tương đương dao động giữa hai seed của nhóm (hai seed của GTS-BERT trên 14res cách nhau 3{,}70 điểm).
+  \item EMC-GCN thấp hơn số công bố ở cả bốn tập, từ 0{,}94 đến 1{,}93 điểm. Vì lệch cùng một chiều, khó coi đây chỉ là dao động ngẫu nhiên. Có một số khác biệt về điều kiện được liệt kê dưới đây.
 \end{itemize}
 
 Các điểm khác nhau giữa điều kiện của nhóm và của paper:
@@ -317,7 +316,7 @@ Các điểm khác nhau giữa điều kiện của nhóm và của paper:
   \item \tb{Số công bố của GTS.} Có hai bản số trên V2 do hai nhóm tác giả khác chạy lại (Span-ASTE và EMC-GCN), bản thân hai bản này lệch nhau đến 1{,}55 điểm.
 \end{itemize}
 
-Để đặt kết quả vào bối cảnh: baseline CRF của nhóm (trung bình 52{,}49) ngang với các phương pháp nơ-ron nhiều bước đời đầu như Peng et al. (50{,}22, số trích từ \citep{jet}) và OTE-MTL (52{,}31, số trích từ \citep{spanaste}); nhóm không tự chạy hai phương pháp này.
+Để đặt kết quả vào bối cảnh: baseline CRF của nhóm (trung bình 52{,}49) ngang với hai phương pháp nơ-ron đời đầu: mô hình hai giai đoạn của Peng et al. (50{,}22; số trích từ \citealp{jet}) và mô hình học đa nhiệm OTE-MTL (52{,}31; số trích từ \citealp{spanaste}). Nhóm không tự chạy hai phương pháp này.
 
 % =====================================================================
 \section{Phân tích lỗi và giải thích kết quả}
@@ -419,7 +418,7 @@ Ngoài ra, EMC-GCN là mô hình hưởng lợi nhiều nhất ở câu có quan
     \toprule
     Phương pháp & Giả thuyết & Kết quả \\
     \midrule
-    Luật & Vài quan hệ cú pháp trực tiếp là đủ & \tb{Không đủ.} Precision 50, recall 38; bỏ sót chiếm 81\% số lỗi; ý kiến nhiều từ F1 bằng 0 \\
+    Luật & Vài quan hệ cú pháp trực tiếp là đủ & \tb{Không đủ.} Precision 50, recall 38; bỏ sót chiếm 81\% số bộ ba bị lỡ; ý kiến nhiều từ F1 bằng 0 \\
     CRF & Đặc trưng thủ công học được biên và cách ghép cặp & \tb{Đúng một phần.} Hơn luật 10 điểm, ngang GTS-BiLSTM trên 14lap; nhưng dự đoán thừa nhiều nhất \\
     GTS & Gán nhãn một bước tránh lỗi cộng dồn & \tb{Đúng một phần.} Bản BiLSTM chỉ hơn CRF 3 điểm; phần lớn lợi ích đến từ BERT ($+6{,}5$ điểm) \\
     EMC-GCN & Cú pháp giúp cặp xa và quan hệ một--nhiều & \tb{Phù hợp một phần.} Hơn GTS-BERT 4{,}9 điểm ở câu một--nhiều. Ở cặp xa hơn 3{,}5 điểm, nhưng Span-ASTE không dùng cú pháp còn hơn 4{,}8 điểm; chưa tách riêng đóng góp của cú pháp \\
@@ -432,7 +431,7 @@ Ngoài ra, EMC-GCN là mô hình hưởng lợi nhiều nhất ở câu có quan
 \subsection{Ví dụ tiêu biểu}
 \label{sec:vidu}
 
-Bốn câu dưới đây minh họa các xu hướng ở bảng~\ref{tab:err} và~\ref{tab:group}. Câu được chọn từ danh sách do công cụ phân tích lỗi sinh ra (\texttt{results/error\_analysis/so-sanh/}), so sánh GTS-BERT, EMC-GCN, Span-ASTE và MvP trên tập test 14lap và 14res. Một mô hình được tính là đúng ở một câu khi dự đoán trùng hoàn toàn đáp án ở \emph{cả hai seed}, và sai khi sai ở cả hai seed, nên ví dụ phản ánh đặc điểm của mô hình chứ không phải dao động giữa hai lần chạy. Nhóm xét 763 câu test có đáp án và không quá 30 từ. Ở 97 câu, mỗi mô hình cho kết quả giống nhau ở hai seed nhưng các mô hình không thống nhất với nhau. Trong 97 câu này, MvP là mô hình duy nhất đúng ở 37 câu, nhưng cũng là mô hình duy nhất sai ở 19 câu; các con số tương ứng của EMC-GCN là 4 và 9, của Span-ASTE là 3 và 5, của GTS-BERT là 0 và 4. Như vậy không mô hình nào thắng ở mọi kiểu câu.
+Bốn câu dưới đây minh họa các xu hướng ở bảng~\ref{tab:err} và~\ref{tab:group}. Câu được chọn từ danh sách do công cụ phân tích lỗi sinh ra, so sánh GTS-BERT, EMC-GCN, Span-ASTE và MvP trên tập test 14lap và 14res. Một mô hình được tính là đúng ở một câu khi dự đoán trùng hoàn toàn đáp án ở \emph{cả hai seed}, và sai khi sai ở cả hai seed, nên ví dụ phản ánh đặc điểm của mô hình chứ không phải dao động giữa hai lần chạy. Nhóm xét 763 câu test có đáp án và không quá 30 từ. Ở 97 câu, mỗi mô hình cho kết quả giống nhau ở hai seed nhưng các mô hình không thống nhất với nhau. Trong 97 câu này, MvP là mô hình duy nhất đúng ở 37 câu, nhưng cũng là mô hình duy nhất sai ở 19 câu; các con số tương ứng của EMC-GCN là 4 và 9, của Span-ASTE là 3 và 5, của GTS-BERT là 0 và 4. Như vậy không mô hình nào thắng ở mọi kiểu câu.
 
 \begin{enumerate}[label=\tb{\arabic*.},leftmargin=*]
   \item \tb{Biên span.} \textit{I was pleasantly surprised at the taste.} \\
@@ -479,7 +478,7 @@ DMASTE \citep{dmaste} là một bộ dữ liệu ASTE gồm đánh giá sản ph
   \end{tabular}
 \end{table}
 
-F1 giảm từ khoảng 58--75 xuống 20--27 ở cả ba mô hình. Lợi thế 3{,}8 điểm của MvP so với Span-ASTE trong miền không còn khi sang miền khác: tính trung bình 8 miền, Span-ASTE nhỉnh hơn MvP ở cả bốn tập nguồn. Khoảng cách giữa ba mô hình (khoảng 2 điểm) nhỏ so với mức sụt giảm chung, nên điểm chính là cả ba mô hình đều sụt mạnh khi chạy thẳng trên DMASTE. Kết quả cũng khác nhau đáng kể giữa các miền: EMC-GCN nguồn 14res đạt 29{,}11 trên beauty nhưng chỉ 17{,}06 trên home. Thực nghiệm này chưa tách được phần sụt do khác miền và phần do khác bộ dữ liệu. Bảng theo từng miền nằm tại \nolinkurl{results/BENCHMARK.md}.
+F1 giảm từ khoảng 58--75 xuống 20--27 ở cả ba mô hình. Lợi thế 3{,}8 điểm của MvP so với Span-ASTE trong miền không còn khi sang miền khác: tính trung bình 8 miền, Span-ASTE nhỉnh hơn MvP ở cả bốn tập nguồn. Khoảng cách giữa ba mô hình (khoảng 2 điểm) nhỏ so với mức sụt giảm chung, nên điểm chính là cả ba mô hình đều sụt mạnh khi chạy thẳng trên DMASTE. Kết quả cũng khác nhau đáng kể giữa các miền: EMC-GCN nguồn 14res đạt 29{,}11 trên beauty nhưng chỉ 17{,}06 trên home. Thực nghiệm này chưa tách được phần sụt do khác miền và phần do khác bộ dữ liệu.
 
 
 \subsection{Demo}
@@ -499,30 +498,30 @@ Nhóm đã dựng lại năm mô hình của bốn paper trên ASTE-Data-V2, v�
   \item Ý kiến nhiều từ, cặp ở xa nhau và nhãn NEU vẫn khó với mọi phương pháp. Khi chạy thẳng trên DMASTE, cả ba mô hình được thử chỉ còn 20--27 điểm F1.
 \end{itemize}
 
-\paragraph{Hạn chế và hướng tiếp theo.} Mỗi cấu hình chỉ có 2 seed, nên nhiều cặp mô hình chưa phân biệt được. Nhóm không dò siêu tham số. Nguyên nhân EMC-GCN thấp hơn số công bố ở cả bốn tập chưa được xác định. Phân tích theo nhóm trường hợp gộp bốn tập, các nhóm nhỏ (như NEU với 183 bộ ba) có độ tin cậy thấp hơn. Hướng tiếp theo là chạy thêm seed và thay mô hình nền của các phương pháp trích xuất bằng một mô hình cùng cỡ với T5-base để tách đóng góp của mô hình nền và cách đóng khung.
+\paragraph{Hạn chế và hướng tiếp theo.} Mỗi cấu hình chỉ có 2 seed, nên nhiều cặp mô hình chưa phân biệt được. Nhóm không dò hyperparams. Nguyên nhân EMC-GCN thấp hơn số công bố ở cả bốn tập chưa được xác định. Phân tích theo nhóm trường hợp gộp bốn tập, các nhóm nhỏ (như NEU với 183 bộ ba) có độ tin cậy thấp hơn. Hướng tiếp theo là chạy thêm seed và thay mô hình nền của các phương pháp trích xuất bằng một mô hình cùng cỡ với T5-base để tách đóng góp của mô hình nền và cách đóng khung.
 
 % =====================================================================
 \section{Phân chia công việc}
 
 \begin{description}[leftmargin=1em,itemsep=1pt,topsep=3pt]
+  \item[\tvD{} (GTS, luật, CRF).] Script đánh giá và quy ước chung; chạy lại 40 checkpoint trên T4, bảng so sánh và chi phí; demo Gradio; ghép báo cáo và slide.
+  \item[\tvC{} (MvP).] Huấn luyện 4 tập $\times$ 2 seed; phân tích lỗi MvP; MvP trên DMASTE.
   \item[\tvA{} (EMC-GCN).] Sửa mã cho thư viện mới, huấn luyện 4 tập $\times$ 2 seed; chạy và kiểm chứng EMC-GCN trên DMASTE.
   \item[\tvB{} (Span-ASTE).] Dựng môi trường Python 3.7, huấn luyện 4 tập $\times$ 2 seed; công cụ phân tích lỗi dùng chung và chọn ví dụ; Span-ASTE trên DMASTE.
-  \item[\tvC{} (MvP).] Huấn luyện 4 tập $\times$ 2 seed; phân tích lỗi MvP; MvP trên DMASTE; bản demo đầu tiên.
-  \item[\tvD{} (GTS, luật, CRF).] Script đánh giá và quy ước chung; chạy lại 40 checkpoint trên T4, bảng so sánh và chi phí; demo Gradio; ghép báo cáo và slide.
 \end{description}
 
 Mỗi thành viên tự viết phần mô tả và giải thích lỗi của mô hình mình chạy. Mã nguồn, file dự đoán và nhật ký các lần chạy nằm tại \url{https://github.com/maaL6/aste-int3406}.
 
 % =====================================================================
 \begin{thebibliography}{9}
-\bibitem[Chen et~al.(2022)]{emcgcn} Hao Chen, Zepeng Zhai, Fangxiang Feng, Ruifan Li, and Xiaojie Wang. 2022. Enhanced multi-channel graph convolutional network for aspect sentiment triplet extraction. In \emph{Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics}.
-\bibitem[Gou et~al.(2023)]{mvp} Zhibin Gou, Qingyan Guo, and Yujiu Yang. 2023. MvP: Multi-view prompting improves aspect sentiment tuple prediction. In \emph{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics}.
-\bibitem[Hu and Liu(2004)]{huliu} Minqing Hu and Bing Liu. 2004. Mining and summarizing customer reviews. In \emph{Proceedings of the Tenth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}.
-\bibitem[Qiu et~al.(2011)]{dp} Guang Qiu, Bing Liu, Jiajun Bu, and Chun Chen. 2011. Opinion word expansion and target extraction through double propagation. \emph{Computational Linguistics}, 37(1).
-\bibitem[Wu et~al.(2020)]{gts} Zhen Wu, Chengcan Ying, Fei Zhao, Zhifang Fan, Xinyu Dai, and Rui Xia. 2020. Grid tagging scheme for aspect-oriented fine-grained opinion extraction. In \emph{Findings of the Association for Computational Linguistics: EMNLP 2020}.
-\bibitem[Xu et~al.(2020)]{jet} Lu Xu, Hao Li, Wei Lu, and Lidong Bing. 2020. Position-aware tagging for aspect sentiment triplet extraction. In \emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)}.
-\bibitem[Xu et~al.(2021)]{spanaste} Lu Xu, Yew Ken Chia, and Lidong Bing. 2021. Learning span-level interactions for aspect sentiment triplet extraction. In \emph{Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing}.
-\bibitem[Xu et~al.(2023)]{dmaste} Ting Xu, Huiyun Yang, Zhen Wu, Jiaze Chen, Fei Zhao, and Xinyu Dai. 2023. Measuring your ASTE models in the wild: A diversified multi-domain dataset for aspect sentiment triplet extraction. In \emph{Findings of the Association for Computational Linguistics: ACL 2023}.
+\bibitem[Chen et~al.(2022)]{emcgcn} Hao Chen, Zepeng Zhai, Fangxiang Feng, Ruifan Li, and Xiaojie Wang. 2022. Enhanced multi-channel graph convolutional network for aspect sentiment triplet extraction. In \emph{Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}, pages 2974--2985.
+\bibitem[Gou et~al.(2023)]{mvp} Zhibin Gou, Qingyan Guo, and Yujiu Yang. 2023. MvP: Multi-view prompting improves aspect sentiment tuple prediction. In \emph{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}, pages 4380--4397.
+\bibitem[Hu and Liu(2004)]{huliu} Minqing Hu and Bing Liu. 2004. Mining and summarizing customer reviews. In \emph{Proceedings of the Tenth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, pages 168--177.
+\bibitem[Qiu et~al.(2011)]{dp} Guang Qiu, Bing Liu, Jiajun Bu, and Chun Chen. 2011. Opinion word expansion and target extraction through double propagation. \emph{Computational Linguistics}, 37(1):9--27.
+\bibitem[Wu et~al.(2020)]{gts} Zhen Wu, Chengcan Ying, Fei Zhao, Zhifang Fan, Xinyu Dai, and Rui Xia. 2020. Grid tagging scheme for aspect-oriented fine-grained opinion extraction. In \emph{Findings of the Association for Computational Linguistics: EMNLP 2020}, pages 2576--2585.
+\bibitem[Xu et~al.(2020)]{jet} Lu Xu, Hao Li, Wei Lu, and Lidong Bing. 2020. Position-aware tagging for aspect sentiment triplet extraction. In \emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 2339--2349.
+\bibitem[Xu et~al.(2021)]{spanaste} Lu Xu, Yew Ken Chia, and Lidong Bing. 2021. Learning span-level interactions for aspect sentiment triplet extraction. In \emph{Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)}, pages 4755--4766.
+\bibitem[Xu et~al.(2023)]{dmaste} Ting Xu, Huiyun Yang, Zhen Wu, Jiaze Chen, Fei Zhao, and Xinyu Dai. 2023. Measuring your ASTE models in the wild: A diversified multi-domain dataset for aspect sentiment triplet extraction. In \emph{Findings of the Association for Computational Linguistics: ACL 2023}, pages 2837--2853.
 \end{thebibliography}
 
 \end{document}
