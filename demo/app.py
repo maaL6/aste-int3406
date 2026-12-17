@@ -10,21 +10,20 @@ Span-ASTE cần Python 3.7 và allennlp nên chỉ hiện dự đoán đã lưu 
     python demo/app.py --parser-check 100              # Stanza lệch bao nhiêu so với bản phân tích sẵn
 
 MvP cần môi trường riêng (Python 3.8, transformers 4.14.1): chỉ đường dẫn tới Python đó bằng
-`--mvp-python` hoặc biến `ASTE_MVP_PYTHON`. Trên Colab, `notebooks/demo-colab.ipynb` dựng sẵn.
+`--mvp-python` hoặc biến `ASTE_MVP_PYTHON`. Trên Colab, `demo/demo-colab.ipynb` dựng sẵn.
 """
 
 import argparse
 import html
 import json
 import os
-import pathlib
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import predictors                                                   # noqa: E402
-from predictors import LABEL, MAX_TOKENS, MODELS, ROOT, TAPS, Hub, log, tokenize   # noqa: E402
+from predictors import LABEL, MAX_TOKENS, MODELS, ROOT, TAPS, Hub, log   # noqa: E402
 
 SENTIMENT_NAME = {"POS": "tích cực", "NEG": "tiêu cực", "NEU": "trung tính"}
 # nền của khía cạnh, màu gạch chân của ý kiến

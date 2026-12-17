@@ -31,7 +31,7 @@ CKPT=results/runs/mvp/laptop14/seed0/final \
 # chứng minh fast padding không đổi kết quả (chạy trên CPU, exit 0 = PASS)
 cd models/multi-view-prompting/src && python ../check_fast_padding.py
 
-# demo (MvP chạy trực tiếp, ba mô hình còn lại hiện dự đoán lưu sẵn)
+# demo (xem mục 8)
 python demo/app.py --share
 ```
 
@@ -216,33 +216,18 @@ Bốn điều phải nói rõ trong báo cáo, nếu không người đọc sẽ
 
 ## 8. Demo Gradio
 
-`demo/app.py`. Hai mô hình MvP chạy **trực tiếp** từ checkpoint; năm mô hình còn lại
-(`span-aste`, `gts-bert`, `emcgcn`, `rule`, `crf`) hiện **dự đoán đã lưu** trong
-`results/preds/`, nên chỉ trả lời được câu có trong tập test. Cách này tránh phải nạp
-bốn bộ thư viện khác nhau vào cùng một tiến trình (đúng như `phan-cong-cong-viec.md`
-mục 6 dự phòng).
+Demo nằm ở `demo/` và dùng chung cho 7 phương pháp. MvP chạy trực tiếp trên câu bất kỳ trong
+một tiến trình riêng (`demo/mvp_worker.py`, Python 3.8 và transformers 4.14.1), cùng với
+luật, CRF, GTS-BiLSTM, GTS-BERT và EMC-GCN; Span-ASTE chỉ hiện dự đoán đã lưu của tập test.
+Checkpoint seed 0 tải từ GitHub Releases bằng `demo/fetch_checkpoints.py`.
 
 ```bash
-python demo/app.py --share                     # mở link *.gradio.live
-python demo/app.py --self-test                 # kiểm tra backend, không cần Gradio
-python demo/app.py --self-test --domain book   # kiểm tra nhánh DMASTE
-python demo/app.py --no-mvp                    # chỉ hiện dự đoán lưu sẵn
+python demo/fetch_checkpoints.py 14res         # tải checkpoint
+python demo/app.py --share --mvp-python <python 3.8 của MvP>   # mở link *.gradio.live
+python demo/app.py --self-test 30              # so với dự đoán đã commit, không cần Gradio
 ```
 
-Trong UI có dropdown **Domain**: `aste` dùng checkpoint ASTE-Data-V2 với
-`max_seq_length 200`; `book`/`pet`/`toy`/`grocery` dùng **cùng checkpoint đó** nhưng
-chạy zero-shot với `max_seq_length 256`, đúng cấu hình lúc chấm điểm.
-
-Ba điểm cần biết khi chạy trên Kaggle:
-
-- **Cần GPU** cho phần MvP trực tiếp. Không có GPU thì `demo/app.py` vẫn mở và hiện dự
-  đoán lưu sẵn, chỉ hai dòng MvP báo "không có checkpoint để nạp".
-- **Checkpoint không nằm trong git** (`.gitignore` chặn `*.bin`). Phải Add Input
-  Kaggle Dataset `aste-ckpt-mvp` hoặc output session đã train; `discover_checkpoints`
-  tự tìm trong `/kaggle/input` nếu `results/runs/` rỗng.
-- **`force_tokens.json`** phải khớp task đang chạy. Script tự tạo file này nếu thiếu,
-  nhưng nếu file cũ còn sót từ lần chạy DMASTE thì chuỗi `[A] x [O] y [S] z` vẫn đúng
-  nên không ảnh hưởng.
+Trên Google Colab dùng `demo/demo-colab.ipynb`.
 
 ## 9. DMASTE zero-shot
 

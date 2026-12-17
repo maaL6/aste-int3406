@@ -12,9 +12,9 @@ data/       ASTE-Data-V2 gốc và script kiểm tra dữ liệu
 models/     mã nguồn của tác giả (mỗi mô hình một thư mục) và script riêng của từng mô hình
 baselines/  baseline không dùng học sâu do nhóm tự viết (luật, CRF)
 eval/       script đánh giá chung, phân tích lỗi, báo cáo benchmark
-notebooks/  notebook và script chạy trên Kaggle/Colab
+notebooks/  notebook và script chạy trên Kaggle
 results/    runs.csv, bảng tổng hợp (tong-hop/), file dự đoán (preds/{mô hình}/{tập}/seed{n}.jsonl), log, benchmark
-demo/       ứng dụng Gradio
+demo/       ứng dụng Gradio và notebook mở demo trên Colab
 report/     báo cáo và slide (LaTeX, PDF)
 ```
 
@@ -53,7 +53,8 @@ Các file chính, theo thứ tự làm việc:
 | `results/tong-hop/mvp-dmaste.csv`, `results/tong-hop/span-aste-dmaste.csv` | MvP và Span-ASTE trên DMASTE (zero-shot) |
 | `results/tong-hop/so-trich-tu-paper.md` | Số của các baseline trích từ paper |
 | **Demo và báo cáo** | |
-| `demo/app.py` | Demo Gradio: 2 mô hình MvP chạy trực tiếp (ASTE-Data-V2 và DMASTE zero-shot), 5 mô hình còn lại hiện dự đoán lưu sẵn |
+| `demo/app.py` | Demo Gradio cho 7 phương pháp: luật, CRF, GTS-BiLSTM, GTS-BERT, EMC-GCN và MvP chạy trực tiếp trên câu bất kỳ; Span-ASTE chỉ hiện dự đoán lưu sẵn cho câu của tập test |
+| `demo/demo-colab.ipynb` | Notebook mở demo trên Google Colab (gọi `demo/colab_setup.sh` rồi `demo/app.py`) |
 | `report/report.tex`, `report/slides/slides.tex` | Báo cáo (mẫu ACL) và slide |
 
 ## Nguồn mã
