@@ -161,11 +161,11 @@
         \item Ô trên đường chéo cho biết từ thuộc khía cạnh hay ý kiến; ô ngoài đường chéo cho biết cảm xúc của cặp.
         \item Một mô hình, một bước; có vài vòng suy luận lặp để các ô tham khảo nhau.
       \end{itemize}
-      \nhan{Giả thuyết:} gộp ba việc vào một lần gán nhãn sẽ tránh lỗi cộng dồn của cách làm nhiều bước.
+      \nhan{Giả thuyết:} học chung ba việc bằng gán nhãn giúp giảm lỗi cộng dồn của cách làm nhiều bước.
 
       \vspace{4pt}
       \tb{Ưu điểm:} đơn giản, nhanh (BiLSTM: 1{,}2 ms/câu, 3{,}3 triệu tham số)\\
-      \tb{Hạn chế:} mỗi ô chỉ nhìn một cặp \emph{từ}: cụm nhiều từ phải đúng mọi ô mới ra đúng span
+      \tb{Hạn chế:} quyết định ở mức cặp \emph{từ}; nhãn trong cụm nhiều từ có thể không nhất quán
     \end{column}
     \begin{column}{0.42\textwidth}
       \centering
@@ -186,7 +186,7 @@
       {\footnotesize\mo{(battery life, long, POS)}}
 
       \vspace{8pt}
-      \raggedright\small Hai bản: \tb{GTS-BiLSTM} (GloVe) và \tb{GTS-BERT}. Chênh lệch giữa hai bản đo phần đóng góp của BERT.
+      \raggedright\small Hai bản: \tb{GTS-BiLSTM} (GloVe) và \tb{GTS-BERT}. Hai bản giúp so sánh tác động của việc đổi bộ mã hóa.
     \end{column}
   \end{columns}
 \end{frame}
@@ -212,7 +212,7 @@
 
   \vspace{8pt}
   \tb{Ưu điểm:} nhanh nhất trong các mô hình BERT (7{,}6 ms/câu); nhãn đầu/giữa giúp tách span liền kề\\[2pt]
-  \tb{Hạn chế:} cần bộ phân tích cú pháp khi suy luận (câu phân tích lỗi thì không chạy được); vẫn quyết định theo từng cặp từ
+  \tb{Hạn chế:} cần phân tích cú pháp trước suy luận; vẫn quyết định theo từng cặp từ
 \end{frame}
 
 % ------------------------------------------------------------------ 7
@@ -249,7 +249,7 @@
           {\small\texttt{[A] battery life [O] long [S] great}}
         \item Thứ tự các phần tử (\texttt{[A][O][S]}, \texttt{[O][A][S]}, \dots) là một ``góc nhìn''. Huấn luyện với nhiều thứ tự.
         \item Suy luận: sinh với 5 thứ tự, \tb{bỏ phiếu}, giữ bộ ba được quá nửa số góc nhìn đồng ý.
-        \item Giải mã có ràng buộc: chỉ được sinh từ có trong câu.
+        \item Giải mã có ràng buộc: khía cạnh/ý kiến lấy từ câu; thêm marker và từ cảm xúc quy ước.
       \end{itemize}
     \end{column}
     \begin{column}{0.37\textwidth}
@@ -260,7 +260,7 @@
   \end{columns}
 
   \vspace{8pt}
-  \tb{Ưu điểm:} không cần thiết kế nhãn hay cắt tỉa; tận dụng tri thức của T5\\[2pt]
+  \tb{Ưu điểm:} không cần nhãn lưới hay cắt tỉa span; tận dụng tri thức của T5\\[2pt]
   \tb{Hạn chế:} chậm (5 lượt sinh, 592 ms/câu), 223 triệu tham số; đầu ra là văn bản, không có vị trí trong câu
 \end{frame}
 
@@ -292,7 +292,7 @@
     \item \tb{MvP đứng đầu cả 4 tập}, cả hai seed đều cao hơn mọi mô hình khác; nhưng chậm hơn EMC-GCN \tb{78 lần}.
     \item Thứ hạng trung bình: MvP $>$ Span-ASTE $>$ EMC-GCN $>$ GTS-BERT $>$ GTS-BiLSTM $>$ CRF $>$ luật.
     \item Span-ASTE chỉ cao hơn EMC-GCN ở cả hai lần chạy trên 14res, 15res; EMC-GCN chỉ cao hơn GTS-BERT ở cả hai lần chạy trên 14lap, 15res.
-    \item EMC-GCN cân bằng tốt nhất giữa tốc độ và điểm; CRF ngang GTS-BiLSTM trên 14lap.
+    \item EMC-GCN cho lựa chọn nhanh trong nhóm BERT; CRF gần GTS-BiLSTM trên 14lap.
   \end{itemize}
 \end{frame}
 
@@ -379,8 +379,8 @@
   \vspace{8pt}
   \normalsize
   \begin{itemize}
-    \item \tb{Dựng lại được}: mọi ô lệch dưới 2 điểm, thứ hạng các mô hình giống paper.
-    \item MvP, Span-ASTE, GTS lệch cả hai chiều: cỡ dao động giữa các seed.
+    \item \tb{Dựng lại được}: mọi ô lệch dưới 2 điểm; thứ hạng F1 trung bình giống công bố.
+    \item MvP, Span-ASTE, GTS lệch cả hai chiều; dao động seed có thể góp phần giải thích.
     \item EMC-GCN thấp hơn đều ở cả 4 tập (0{,}9 đến 1{,}9 điểm). Nhóm chưa xác định được nguyên nhân duy nhất.
     \item Khác biệt về điều kiện: nhóm chạy 2 seed (paper: 5 seed), thư viện mới hơn, và chấm bằng script chung so trên văn bản.
   \end{itemize}
@@ -395,7 +395,7 @@
       \begin{tikzpicture}
         \begin{axis}[
           xbar stacked, width=7.4cm, height=5.8cm, bar width=8pt,
-          xmin=0, xmax=1650, xlabel={Số bộ ba đáp án bị lỡ (gộp 4 tập test, 2534 bộ ba)},
+          xmin=0, xmax=1650, xlabel={Bộ ba đáp án bị lỡ (2534 bộ ba; lỗi TB 2 seed)},
           label style={font=\scriptsize}, tick label style={font=\scriptsize},
           symbolic y coords={Luật,CRF,GTS-BiLSTM,GTS-BERT,EMC-GCN,Span-ASTE,MvP},
           ytick=data, y dir=reverse,
@@ -418,7 +418,7 @@
         \item \tb{BERT} thay GloVe: bỏ sót giảm 44\% (908 $\rightarrow$ 505), recall tăng 12 điểm.
         \item \tb{Span-ASTE} ít sai biên nhất (137, bằng nửa GTS-BERT), nhưng bỏ sót ngang GTS-BERT (511) và sai cảm xúc nhiều nhất (189).
         \item \tb{EMC-GCN} bỏ sót ít hơn GTS-BERT, đổi lại dự đoán thừa nhiều nhất trong các mô hình BERT (577).
-        \item \tb{MvP} sai cặp nhiều gấp 2{,}5 lần các mô hình khác (57): đầu ra không gắn với vị trí trong câu.
+        \item \tb{MvP} có 57 lỗi sai cặp, khoảng 2{,}5 lần nhóm BERT. Đầu ra thiếu vị trí là một khả năng giải thích.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -438,10 +438,10 @@
     \midrule
     Luật & Vài quan hệ cú pháp là đủ & \nhan{Không đủ}: bỏ sót 81\% số bộ ba bị lỡ; ý kiến nhiều từ F1 $=0$ \\
     CRF & Đặc trưng thủ công học được biên, cặp & \tb{Một phần}: hơn luật 10 điểm, nhưng dự đoán thừa nhiều nhất \\
-    GTS & Gán nhãn một bước tránh lỗi cộng dồn & \tb{Một phần}: BiLSTM chỉ hơn CRF 3 điểm; BERT thêm $6{,}5$ điểm \\
+    GTS & Gán nhãn chung giảm lỗi cộng dồn & \tb{Một phần}: BiLSTM chỉ hơn CRF 3 điểm; BERT thêm $6{,}5$ điểm \\
     EMC-GCN & Cú pháp giúp cặp xa và một--nhiều & \tb{Phù hợp một phần}: hơn GTS-BERT 4{,}9 điểm ở câu một--nhiều \\
     Span-ASTE & Xét cả cụm cho biên chính xác hơn & \dung{Đúng} về biên: sai biên ít nhất; bỏ sót và sai cảm xúc còn nhiều \\
-    MvP & T5 + bỏ phiếu loại lỗi lẻ & \dung{Đúng} về tổng thể; chưa tách riêng đóng góp của bỏ phiếu \\
+    MvP & T5 + bỏ phiếu loại lỗi lẻ & F1 cao nhất; chưa tách đóng góp của T5 và bỏ phiếu \\
     \bottomrule
   \end{tabular}
 
@@ -451,7 +451,7 @@
     \setlength{\itemsep}{1pt}
     \item Dựng lại được 5 mô hình của 4 paper, mọi kết quả lệch \tb{dưới 2 điểm F1} so với công bố.
     \item \tb{MvP tốt nhất} trên cả 4 tập (F1 trung bình 69{,}6) nhưng chậm hơn EMC-GCN 78 lần; \tb{Span-ASTE} sai biên ít nhất.
-    \item Thứ hạng có xu hướng đi theo \tb{mô hình nền} (không có $\rightarrow$ BERT $\rightarrow$ T5); \tb{kiểu lỗi} khác nhau theo cách đóng khung bài toán.
+    \item Chất lượng có liên hệ với \tb{mô hình nền}; \tb{kiểu lỗi} khác nhau theo cách biểu diễn. Chưa tách được quan hệ nhân quả.
     \item Còn khó với mọi mô hình: ý kiến nhiều từ, cặp ở xa nhau, nhãn NEU. Chạy thẳng trên DMASTE (khác miền), cả ba mô hình được thử chỉ còn 20--27 điểm F1.
     \item \muc{Hạn chế:} chỉ 2 seed mỗi cấu hình, nhiều cặp mô hình chưa phân biệt được; không dò hyperparams.
   \end{itemize}
