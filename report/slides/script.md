@@ -2,29 +2,31 @@
 
 Tổng thời gian: 13 phút cho 13 trang. Tốc độ nói khoảng 190 tiếng mỗi phút. Trang 1 và trang 13 chỉ lướt qua, mỗi trang khoảng 10 giây.
 
-| Trang | Nội dung | Thời lượng | Mốc kết thúc |
-|---|---|---|---|
-| 1 | Tiêu đề | 0:10 | 0:10 |
-| 2 | Bài toán và dữ liệu | 1:00 | 1:10 |
-| 3 | Bốn hướng tiếp cận | 1:20 | 2:30 |
-| 4 | GTS | 0:50 | 3:20 |
-| 5 | EMC-GCN | 1:10 | 4:30 |
-| 6 | Span-ASTE | 1:00 | 5:30 |
-| 7 | MvP | 1:10 | 6:40 |
-| 8 | Kết quả F1 | 1:15 | 7:55 |
-| 9 | Chi phí suy luận | 1:00 | 8:55 |
-| 10 | So sánh với số công bố | 1:00 | 9:55 |
-| 11 | Phân tích lỗi | 1:25 | 11:20 |
-| 12 | Đối chiếu giả thuyết và kết luận | 1:30 | 12:50 |
-| 13 | Phân chia công việc | 0:10 | 13:00 |
+Hai người nói: **người 1** trình bày bài toán và các phương pháp (trang 1 đến 7, 6 phút 40 giây); **người 2** trình bày kết quả, phân tích và kết luận (trang 8 đến 13, 6 phút 20 giây).
+
+| Trang | Người nói | Nội dung | Thời lượng | Mốc kết thúc |
+|---|---|---|---|---|
+| 1 | Người 1 | Tiêu đề | 0:10 | 0:10 |
+| 2 | Người 1 | Bài toán và dữ liệu | 1:00 | 1:10 |
+| 3 | Người 1 | Bốn hướng tiếp cận | 1:20 | 2:30 |
+| 4 | Người 1 | GTS | 0:50 | 3:20 |
+| 5 | Người 1 | EMC-GCN | 1:10 | 4:30 |
+| 6 | Người 1 | Span-ASTE | 1:00 | 5:30 |
+| 7 | Người 1 | MvP | 1:10 | 6:40 |
+| 8 | Người 2 | Kết quả F1 | 1:15 | 7:55 |
+| 9 | Người 2 | Chi phí suy luận | 1:00 | 8:55 |
+| 10 | Người 2 | So sánh với số công bố | 1:00 | 9:55 |
+| 11 | Người 2 | Phân tích lỗi | 1:25 | 11:20 |
+| 12 | Người 2 | Đối chiếu giả thuyết và kết luận | 1:30 | 12:50 |
+| 13 | Người 2 | Phân chia công việc | 0:10 | 13:00 |
 
 ---
 
-## Trang 1. Tiêu đề (0:10)
+## Trang 1 (người 1). Tiêu đề (0:10)
 
-Em xin chào cô và các bạn. Nhóm em trình bày đề tài so sánh các phương pháp trích xuất bộ ba khía cạnh, ý kiến, cảm xúc, gọi tắt là ASTE.
+Chúng em xin chào cô và các bạn. Nhóm em trình bày đề tài so sánh các phương pháp trích xuất bộ ba khía cạnh, ý kiến, cảm xúc, gọi tắt là ASTE.
 
-## Trang 2. Bài toán và dữ liệu (1:00)
+## Trang 2 (người 1). Bài toán và dữ liệu (1:00)
 
 Trước hết là bài toán. Đầu vào là một câu đánh giá. Đầu ra là tập các bộ ba, mỗi bộ ba gồm khía cạnh được nhắc tới, từ ngữ ý kiến về khía cạnh đó, và cảm xúc là tích cực, tiêu cực hay trung tính.
 
@@ -34,7 +36,7 @@ Cái khó là mô hình phải đúng ba việc cùng lúc: tìm đúng biên c�
 
 Nhóm dùng bộ ASTE-Data-V2, gồm bốn tập: một tập về laptop và ba tập về nhà hàng, mỗi tập khoảng một nghìn câu huấn luyện. Độ đo là precision, recall và F1 trên tập test.
 
-## Trang 3. Bốn hướng tiếp cận (1:20)
+## Trang 3 (người 1). Bốn hướng tiếp cận (1:20)
 
 Bài toán này đã được giải theo nhiều hướng, và nhóm chọn bảy phương pháp thuộc bốn hướng.
 
@@ -48,7 +50,7 @@ Baseline thứ hai dùng CRF để đánh dấu khía cạnh và ý kiến, sau 
 
 Với mỗi phương pháp, nhóm đều nêu giả thuyết đứng sau nó, và cuối bài sẽ đối chiếu lại với kết quả.
 
-## Trang 4. GTS (0:50)
+## Trang 4 (người 1). GTS (0:50)
 
 Đầu tiên là GTS. Ý tưởng là lập một cái lưới từ nhân từ như hình bên phải. Ô trên đường chéo cho biết một từ thuộc khía cạnh hay ý kiến. Ô ngoài đường chéo cho biết hai từ đó có tạo thành bộ ba không và cảm xúc là gì. Trong hình, "battery life" được đánh dấu là khía cạnh, "long" là ý kiến, và các ô giao nhau mang nhãn tích cực.
 
@@ -56,7 +58,7 @@ Giả thuyết của GTS là gộp cả ba việc vào một lần gán nhãn th
 
 Hai bản BiLSTM và BERT dùng cùng một cách gán nhãn, nên chênh lệch giữa chúng cho biết BERT đóng góp bao nhiêu.
 
-## Trang 5. EMC-GCN (1:10)
+## Trang 5 (người 1). EMC-GCN (1:10)
 
 EMC-GCN vẫn gán nhãn trên lưới nhưng bổ sung hai thứ.
 
@@ -68,7 +70,7 @@ Giả thuyết là cú pháp và từ loại giúp nối đúng khía cạnh v�
 
 Ưu điểm là nhanh nhất trong các mô hình BERT, khoảng 7,6 mili giây một câu. Hạn chế là phải phân tích cú pháp trước khi suy luận, và mô hình vẫn quyết định theo từng cặp từ.
 
-## Trang 6. Span-ASTE (1:00)
+## Trang 6 (người 1). Span-ASTE (1:00)
 
 Span-ASTE đi theo hướng khác: quyết định trên cả cụm từ thay vì từng từ.
 
@@ -78,7 +80,7 @@ Giả thuyết là quyết định trên cả cụm sẽ cho biên chính xác h
 
 Hạn chế là cụm nào bị loại ở bước cắt tỉa thì mất hẳn, không có cách lấy lại.
 
-## Trang 7. MvP (1:10)
+## Trang 7 (người 1). MvP (1:10)
 
 Phương pháp cuối cùng là MvP, theo hướng sinh văn bản. Mô hình T5 đọc câu rồi viết thẳng ra chuỗi bộ ba, như ví dụ trên màn hình: A là "battery life", O là "long", S là "great".
 
@@ -88,9 +90,11 @@ Giả thuyết gồm hai ý: mô hình sinh huấn luyện sẵn hiểu ngữ ng
 
 Hạn chế là chậm vì phải sinh năm lượt, số tham số gấp đôi các mô hình BERT, và đầu ra là văn bản, không gắn với vị trí trong câu.
 
-## Trang 8. Kết quả F1 (1:15)
+Đó là bảy phương pháp của nhóm. Phần kết quả xin mời bạn em trình bày tiếp.
 
-Sang phần kết quả. Cả năm mô hình học sâu đều chạy bằng mã nguồn của tác giả với tham số mặc định, trên bốn tập, mỗi tập hai seed, tổng cộng 40 lần huấn luyện. Mọi kết quả được chấm bằng một script chung của nhóm.
+## Trang 8 (người 2). Kết quả F1 (1:15)
+
+Em xin tiếp tục với phần kết quả. Cả năm mô hình học sâu đều chạy bằng mã nguồn của tác giả với tham số mặc định, trên bốn tập, mỗi tập hai seed, tổng cộng 40 lần huấn luyện. Mọi kết quả được chấm bằng một script chung của nhóm.
 
 Nhìn vào bảng, MvP đứng đầu cả bốn tập với F1 trung bình 69,6. Ở tập nào thì cả hai lần chạy của MvP cũng cao hơn cả hai lần chạy của mọi mô hình khác.
 
@@ -100,7 +104,7 @@ Tuy nhiên vì chỉ có hai seed, nhóm thận trọng khi so các mô hình g�
 
 Một điểm thú vị là baseline CRF ngang với GTS-BiLSTM trên tập laptop.
 
-## Trang 9. Chi phí suy luận (1:00)
+## Trang 9 (người 2). Chi phí suy luận (1:00)
 
 Chất lượng cao thì phải trả giá bằng tốc độ. Nhóm chạy lại cả 40 checkpoint trên cùng một loại GPU là Tesla T4 để đo.
 
@@ -110,7 +114,7 @@ EMC-GCN nhanh hơn GTS-BERT gần bốn lần dù cùng dùng BERT. Span-ASTE d�
 
 Lưu ý là các số này đo trên dữ liệu đã tiền xử lý, số của EMC-GCN chưa tính thời gian phân tích cú pháp.
 
-## Trang 10. So sánh với số công bố (1:00)
+## Trang 10 (người 2). So sánh với số công bố (1:00)
 
 Mục tiêu đầu tiên của nhóm là dựng lại kết quả của các paper. Bảng này ghi chênh lệch giữa F1 của nhóm và số trong paper.
 
@@ -122,7 +126,7 @@ Riêng EMC-GCN thấp hơn số công bố ở cả bốn tập, từ 0,9 đến
 
 Điều kiện của nhóm khác paper ở ba điểm: nhóm chạy 2 seed trong khi paper chạy 5, thư viện mới hơn, và nhóm chấm bằng script chung so trên văn bản.
 
-## Trang 11. Phân tích lỗi (1:25)
+## Trang 11 (người 2). Phân tích lỗi (1:25)
 
 Để hiểu vì sao mô hình này hơn mô hình kia, nhóm phân loại từng bộ ba đáp án mà mô hình không dự đoán đúng vào bốn loại: sai biên, sai cặp, sai cảm xúc, và bỏ sót hoàn toàn. Biểu đồ gộp cả bốn tập test.
 
@@ -136,7 +140,7 @@ Thứ tư, EMC-GCN bỏ sót ít hơn GTS-BERT, đổi lại dự đoán thừa 
 
 Cuối cùng, MvP ít lỗi nhất về tổng thể, nhưng sai cặp nhiều gấp 2,5 lần các mô hình khác. Khi câu có nhiều khía cạnh và nhiều ý kiến, mô hình sinh thường không viết đủ mọi tổ hợp.
 
-## Trang 12. Đối chiếu giả thuyết và kết luận (1:30)
+## Trang 12 (người 2). Đối chiếu giả thuyết và kết luận (1:30)
 
 Quay lại các giả thuyết ban đầu.
 
@@ -154,6 +158,6 @@ Bốn, ý kiến nhiều từ, cặp ở xa nhau và nhãn trung tính vẫn kh�
 
 Hạn chế chính là mỗi cấu hình chỉ có 2 seed, nên nhiều cặp mô hình chưa phân biệt được.
 
-## Trang 13. Phân chia công việc (0:10)
+## Trang 13 (người 2). Phân chia công việc (0:10)
 
-Phân công của nhóm như trên màn hình, mỗi bạn phụ trách một mô hình. Phần trình bày của nhóm em đến đây là hết, em cảm ơn cô và các bạn đã lắng nghe.
+Phân công của nhóm như trên màn hình, mỗi bạn phụ trách một mô hình. Phần trình bày của nhóm em đến đây là hết, chúng em cảm ơn cô và các bạn đã lắng nghe.
